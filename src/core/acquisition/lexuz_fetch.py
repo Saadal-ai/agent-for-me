@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import ssl
 import time
 import urllib.request
 from datetime import datetime, timezone
@@ -15,6 +16,16 @@ from pathlib import Path
 USER_AGENT = "PersonalLegalAgent/0.1 (personal, non-commercial; respects robots.txt)"
 MIN_DELAY_S = 2.5
 _last_request = 0.0
+
+
+def _ssl_context() -> ssl.SSLContext:
+    """Проверка сертификата всегда включена. На Windows цепочка lex.uz не собирается
+    из встроенного набора Python, поэтому берём хранилище ОС через truststore (PyPI)."""
+    try:
+        import truststore
+        return truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    except ImportError:
+        return ssl.create_default_context()
 
 
 class FetchError(RuntimeError):
@@ -28,7 +39,7 @@ def fetch(url: str, out_dir: Path, name: str, *, timeout: int = 120) -> tuple[Pa
         time.sleep(wait)
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with urllib.request.urlopen(req, timeout=timeout, context=_ssl_context()) as r:
             body = r.read()
             final_url = r.geturl()
             status = r.status

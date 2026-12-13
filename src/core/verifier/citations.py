@@ -1,6 +1,8 @@
 """Детерминированная проверка ответа (PLATFORM.md, раздел 11, шаг 1).
 
 Формат ссылки в ответе: [КоАП ст. 289 ч. 2] или [KoAP 289:2] (en/uz: [KoAP art. 289 p. 2], [MJtK 289-modda 2-qism]).
+ПДД делятся на пункты: [ПДД п. 7 ч. 2], [ПДД 7-band], приложения к Правилам [ПДД прил. 3 ч. 5],
+пункты самого постановления [ПДД пост. 1 ч. 2]. Закон «Об органах внутренних дел»: [ОВД ст. 20 ч. 1].
 Цитата: текст в «ёлочках» на той же строке, что и ссылка, должна дословно
 (с точностью до пробелов и регистра) входить в текст процитированной части.
 """
@@ -15,10 +17,13 @@ from ..knowledge.store import get_part
 CODE_ALIASES = {
     "коап": "KoAP", "koap": "KoAP", "mjtk": "KoAP", "мжтк": "KoAP",
     "ук": "UK", "упк": "UPK", "пдд": "PDD", "нк": "NK", "тк": "TK",
+    "pdd": "PDD", "yhq": "PDD", "йҳқ": "PDD", "овд": "OVD", "ovd": "OVD", "iio": "OVD", "иио": "OVD",
 }
+_APPL_ALIASES = {"прил": "прил", "ilova": "прил", "илова": "прил", "пост": "пост", "qaror": "пост", "қарор": "пост"}
 CITE_RE = re.compile(
-    r"\[(?P<code>КоАП|KoAP|MJtK|МЖтК|УК|УПК|ПДД|НК|ТК)\s*"
-    r"(?:ст\.|art\.)?\s*(?P<art>\d+(?:\^\d+)?)(?:-modda|-модда)?"
+    r"\[(?P<code>КоАП|KoAP|MJtK|МЖтК|УК|УПК|ПДД|PDD|YHQ|ЙҲҚ|ОВД|OVD|IIO|ИИО|НК|ТК)\s*"
+    r"(?:ст\.|art\.|п\.)?\s*(?:(?P<appl>прил|ilova|илова|пост|qaror|қарор)\.?\s*)?"
+    r"(?P<art>\d+(?:\^\d+)?)(?:-modda|-модда|-band|-банд)?"
     r"(?:\s*(?:ч\.|p\.|:)\s*(?P<part>\d+)|\s*,?\s*(?P<part2>\d+)-(?:qism|қисм))?"
     r"(?P<lang>\s*\((?:ru|uz)\))?\]", re.I)
 QUOTE_RE = re.compile(r"«([^»]{15,})»")
@@ -43,6 +48,8 @@ def check_answer(con, answer: str, *, quote_language: str = "ru") -> CheckResult
         for m in cites:
             code = CODE_ALIASES[m.group("code").lower()]
             art = m.group("art")
+            if m.group("appl"):
+                art = _APPL_ALIASES[m.group("appl").lower()] + art
             part = m.group("part") or m.group("part2")
             lang = (m.group("lang") or "").strip(" ()") or quote_language
             rows = get_part(con, code, art, int(part) if part else None, language=lang)

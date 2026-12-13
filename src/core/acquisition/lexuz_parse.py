@@ -1,4 +1,5 @@
-"""Разбор HTML-страницы акта с lex.uz на статьи и части.
+"""Разбор HTML-страницы акта с lex.uz на статьи и части (кодексы, законы)
+или на пункты (постановления: ПДД и подобные, structure="points").
 
 Падает громко (LexuzParseError), если структура страницы изменилась,
 а не возвращает мусор (LEGAL_AGENT_SPEC.md, раздел 6).
@@ -37,7 +38,9 @@ CHAPTER_CLASSES = {"CHAPTER", "SECTION", "TEXT_HEADER_DEFAULT", "ACT_TITLE", "AC
                    "PART", "SUBSECTION", "PARAGRAPH", "ACT_TITLE_DEFAULT", "TITLE"}
 NOTE_CLASSES = {"CHANGES_ORIGINS", "COMMENT", "COMMENTLEXUZ", "PUBLICATION_ORIGIN", "SIGNATURE",
                 "ACCEPTING_BODY", "ACT_EMBLEM", "APPL_BANNER", "APPL_BANNER_TABLE", "TABLE_STD",
-                "ACT_SIGNATURE", "NUMBER_DATE", "SIGNATURE_LONG", "INDEXES_ON_REF"}
+                "ACT_SIGNATURE", "NUMBER_DATE", "SIGNATURE_LONG", "INDEXES_ON_REF",
+                "UNOFFIAL", "GRIF_PARLAMENT", "ACT_ESSENTIAL_ELEMENTS_NUM", "APPL_BANNER_LANDSCAPE_TITLE",
+                "APPL_BANNER", "TEXT_CENTER", "TEXT_BOLD_CENTER", "FOOTNOTE"}
 
 
 class LexuzParseError(RuntimeError):
@@ -90,7 +93,13 @@ def match_article(text: str):
 
 
 def parse_act(page_html: str, *, code: str, act_id: str, language: str, source_url: str,
-              fetched_at: str, edition_date: str = "", min_articles: int = 1) -> list[Fragment]:
+              fetched_at: str, edition_date: str = "", min_articles: int = 1,
+              structure: str = "articles") -> list[Fragment]:
+    if structure == "points":
+        return parse_points(page_html, code=code, act_id=act_id, language=language, source_url=source_url,
+                            fetched_at=fetched_at, edition_date=edition_date, min_points=min_articles)
+    if structure != "articles":
+        raise LexuzParseError(f"Неизвестная структура акта: {structure}")
     frags: list[Fragment] = []
     chapter = ""
     cur_art: tuple[str, str] | None = None
@@ -150,3 +159,132 @@ def future_change_dates(page_html: str) -> list[str]:
     """Даты будущих редакций (ссылки lx_next_ver «изменения, вступающие в силу с …»)."""
     dates = set(re.findall(r'ONDATE=(\d\d\.\d\d\.\d{4})[^"]*" class="lx_next_ver"', page_html))
     return sorted(dates, key=lambda d: d[6:] + d[3:5] + d[:2])
+
+
+# ---------------------------------------------------------------------------
+# Постановления, разбитые на пункты (ПДД: постановление КМ № 172 и приложения).
+#
+# Идентификаторы (поле article):
+#   "1".."N"        пункты самих Правил (приложение № 1 к постановлению);
+#   "прил1".."прилK" приложения к Правилам (знаки, разметка, неисправности…), части = абзацы;
+#   "пост1".."постM" пункты самого постановления (там, например, ограничения скорости).
+# Прочие приложения к постановлению (перечень утративших силу актов) пропускаются.
+# Нумерация пунктов Правил обязана строго возрастать: иначе вёрстка изменилась → ошибка.
+
+# «117.Текст» без пробела тоже встречается (узб. ПДД); «1.2.» (подпункт знака) не пункт.
+POINT_RE = re.compile(r"^(\d+(?:\^\d+)?)\.(?!\d)\s*(.*)$", re.S)
+BANNER_CLASSES = {"APPL_BANNER_LANDSCAPE_TITLE", "APPL_BANNER"}
+_RESOLUTION_RE = re.compile(r"постановлени|қарорига|qaroriga", re.I)
+_APPL_NUM_RE = re.compile(r"№\s*(\d+)|(\d+)\s*-\s*(?:ИЛОВА|илова|ilova)", re.I)
+POINT_TEXT_CLASSES = TEXT_CLASSES | {"FOOTNOTE"}
+POINT_SKIP_CLASSES = NOTE_CLASSES - {"FOOTNOTE"} | HEADER_CLASSES
+
+
+def _point_key(num: str) -> tuple[int, int]:
+    a, _, b = num.partition("^")
+    return int(a), int(b or 0)
+
+
+def _banner(text: str) -> tuple[str, int]:
+    m = _APPL_NUM_RE.search(text)
+    if not m:
+        raise LexuzParseError(f"Не понял баннер приложения: {text[:80]!r}")
+    n = int(m.group(1) or m.group(2))
+    return ("resolution" if _RESOLUTION_RE.search(text) else "rules"), n
+
+
+def parse_points(page_html: str, *, code: str, act_id: str, language: str, source_url: str,
+                 fetched_at: str, edition_date: str = "", min_points: int = 1) -> list[Fragment]:
+    frags: list[Fragment] = []
+    segment = "body"  # body → rules (прил. 1 к постановлению) → appl:N (прил. к Правилам) → skip
+    seg_title = ""
+    chapter = ""
+    cur: str | None = None
+    part = 0
+    last_key: tuple[int, int] | None = None
+    unofficial_doc = False
+    unknown: dict[str, int] = {}
+    pending_future = ""
+    seen_rules = False
+
+    def add(article: str, text: str, elem_id: str, title: str) -> None:
+        nonlocal part
+        part += 1
+        f = Fragment(code=code, act_id=act_id, article=article, article_title=title, part=part, text=text,
+                     language=language, source_url=source_url, fetched_at=fetched_at, chapter=chapter,
+                     elem_id=elem_id, edition_from=edition_date, unofficial_translation=unofficial_doc)
+        nonlocal pending_future
+        if pending_future:
+            f.notes.append(pending_future)
+            pending_future = ""
+        f.hash = hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+        frags.append(f)
+
+    for cls, elem_id, text in iter_blocks(page_html):
+        if cls == "UNOFFIAL" and not frags:
+            unofficial_doc = True  # пометка lex.uz над всем документом
+            continue
+        if not text:
+            continue
+        if cls in BANNER_CLASSES:
+            level, n = _banner(text)
+            if level == "resolution" and n == 1:
+                segment, seen_rules = "rules", True
+            elif level == "rules" and seen_rules:
+                segment = f"appl{n}"
+            else:
+                segment = "skip"
+            cur, part, chapter, seg_title = None, 0, "", text
+            if segment.startswith("appl"):
+                cur = "прил" + segment[4:]  # у некоторых приложений нет отдельного заголовка
+            continue
+        if segment == "skip":
+            continue
+        if cls == "ACT_TITLE_APPL":
+            seg_title = text
+            continue
+        if cls in CHAPTER_CLASSES:
+            chapter = text
+            continue
+        if cls in NOTE_CLASSES and cls != "FOOTNOTE":
+            if text.startswith("Смотрите на изменения, вступающие в силу"):
+                pending_future = text
+            if cls == "CHANGES_ORIGINS" and frags and cur and frags[-1].article == cur:
+                frags[-1].notes.append(text)
+            continue
+        if cls not in POINT_TEXT_CLASSES:
+            unknown[cls] = unknown.get(cls, 0) + 1
+            continue
+        if segment.startswith("appl"):
+            add(cur, text, elem_id, seg_title)
+            continue
+        m = POINT_RE.match(text) if cls == "ACT_TEXT" else None
+        if segment == "rules" and m:
+            key = _point_key(m.group(1))
+            if last_key is not None and key <= last_key:
+                raise LexuzParseError(
+                    f"Нумерация пунктов не возрастает: {m.group(1)} после {last_key}. Вёрстка изменилась?")
+            last_key = key
+            cur, part = m.group(1), 0
+            add(cur, m.group(2).strip(), elem_id, chapter)
+            continue
+        if segment == "body" and m:
+            cur, part = "пост" + m.group(1), 0
+            add(cur, m.group(2).strip(), elem_id, "")
+            continue
+        if cur is None:
+            continue  # преамбула постановления, текст до первого пункта
+        add(cur, text, elem_id, frags[-1].article_title if frags else "")
+    big = {k: v for k, v in unknown.items() if v > 3}
+    if big:
+        raise LexuzParseError(f"Незнакомые классы блоков lex.uz: {big}. Обнови парсер.")
+    nums = {_point_key(f.article)[0] for f in frags if f.article[:1].isdigit()}
+    gaps = sorted(set(range(1, max(nums, default=0) + 1)) - nums)
+    if gaps:
+        raise LexuzParseError(f"Пропущены пункты Правил: {gaps[:20]}. Парсер не узнал их заголовки.")
+    n_points = len({f.article for f in frags if f.article[:1].isdigit()})
+    if not seen_rules or n_points < min_points:
+        raise LexuzParseError(
+            f"Найдено пунктов Правил: {n_points}, ожидалось не меньше {min_points}. "
+            "Страница не та или вёрстка изменилась.")
+    return frags
