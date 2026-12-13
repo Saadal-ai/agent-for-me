@@ -25,7 +25,7 @@ RAW = ROOT / "data/raw/lexuz"
 MANUAL = ROOT / "data/raw/manual"
 
 
-def export_markdown(code: str, lang: str, frags) -> None:
+def export_markdown(code: str, lang: str, frags, structure: str = "articles") -> None:
     """Статьи в виде markdown-файлов: их читает субагент verifier (у него нет командной строки)."""
     out = ROOT / "knowledge/laws/export" / f"{code}_{lang}"
     out.mkdir(parents=True, exist_ok=True)
@@ -33,7 +33,8 @@ def export_markdown(code: str, lang: str, frags) -> None:
     for f in frags:
         by_art.setdefault(f.article, []).append(f)
     for art, parts in by_art.items():
-        lines = [f"# {code} ст. {art}. {parts[0].article_title}", f"Источник: {parts[0].source_url} · загружено {parts[0].fetched_at}", ""]
+        unit = "п." if structure == "points" and art[:1].isdigit() else ("" if structure == "points" else "ст.")
+        lines = [f"# {code} {unit} {art}. {parts[0].article_title}".replace("  ", " "), f"Источник: {parts[0].source_url} · загружено {parts[0].fetched_at}", ""]
         for f in parts:
             mark = " [неофициальный перевод]" if f.unofficial_translation else ""
             lines.append(f"ч. {f.part}{mark}: {f.text}")
@@ -63,14 +64,22 @@ def main() -> int:
             page = path.read_text("utf-8")
             frags = parse_act(page, code=act["code"], act_id=act["act_id"][lang], language=lang,
                               source_url=url, fetched_at=meta["fetched_at"],
-                              edition_date=meta["fetched_at"][:10], min_articles=act.get("min_articles", 1))
+                              edition_date=meta["fetched_at"][:10], min_articles=act.get("min_articles", 1),
+                              structure=act.get("structure", "articles"))
             meta.update(act_id=act["act_id"][lang], title=act["title"], source_url=url,
                         future_changes=",".join(future_change_dates(page)))
             n = store.replace_act(con, act["code"], lang, [f.to_dict() for f in frags], meta)
             arts = len({f.article for f in frags})
             fut = meta["future_changes"] or "нет"
-            export_markdown(act["code"], lang, frags)
-            print(f"{name}: {arts} статей, {n} частей; будущие редакции: {fut}")
+            structure = act.get("structure", "articles")
+            export_markdown(act["code"], lang, frags, structure)
+            if structure == "points":
+                pts = len({f.article for f in frags if f.article[:1].isdigit()})
+                other = len({f.article for f in frags}) - pts
+                print(f"{name}: {pts} пунктов Правил, ещё {other} блоков (пункты постановления, приложения), "
+                      f"{n} частей; будущие редакции: {fut}")
+            else:
+                print(f"{name}: {arts} статей, {n} частей; будущие редакции: {fut}")
     return 0
 
 
