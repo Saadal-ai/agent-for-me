@@ -1,0 +1,3 @@
+reviewer: none   # специалиста пока нет (решение владельца, декабрь 2026)
+high_risk_label: "не проверено специалистом"
+sample_for_specialist: 0.2

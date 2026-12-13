@@ -1,0 +1,3 @@
+mode: claude_code_only   # владелец 13.12.2026: ключа API нет (режим A)
+plan: pro                # тариф Claude владельца
+workflow: hybrid_github  # код пишется в облачной сессии, владелец забирает репозиторий на Windows

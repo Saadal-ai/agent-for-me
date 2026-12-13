@@ -1,0 +1,18 @@
+# Разрешённые источники юридического агента. Уровни: config/trust_tiers.yaml
+domains:
+  - {domain: lex.uz, tier: T1, refresh: weekly, robots: "нет robots.txt (404) на 13.12.2026", note: "Национальная база данных законодательства"}
+  - {domain: gov.uz, tier: T1, refresh: monthly}
+  - {domain: my.soliq.uz, tier: T1, refresh: monthly, note: "официальные разъяснения, этап налогов"}
+  - {domain: sud.uz, tier: T1, refresh: monthly}
+  - {domain: buxgalter.uz, tier: T3, note: "только подсказки, перепроверять по T1"}
+  - {domain: norma.uz, tier: T3}
+acts:
+  - code: KoAP
+    title: Кодекс Республики Узбекистан об административной ответственности
+    min_articles: 600
+    act_id: {ru: "97661", uz: "97664"}
+    urls:
+      ru: https://lex.uz/docs/97661
+      uz: https://lex.uz/docs/97664   # официальный текст (кириллица)
+  # Следующие (L1): ПДД (постановление КМ № 172 от 12.04.2022, https://lex.uz/docs/5953887),
+  # закон «Об органах внутренних дел» (id на lex.uz ещё не найден), УПК, УК.

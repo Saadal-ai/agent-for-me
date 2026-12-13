@@ -1,0 +1,3 @@
+enabled: false              # этап L4
+max_auto_runs_per_day: 30
+run_timeout_min: 10

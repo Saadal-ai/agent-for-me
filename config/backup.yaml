@@ -1,0 +1,4 @@
+destinations:
+  - {name: local, path: backups/, keep: 7}
+include: [knowledge/, learning/, data/, agents/, config/]
+exclude: [.env]

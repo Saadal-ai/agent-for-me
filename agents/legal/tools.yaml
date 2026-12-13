@@ -1,0 +1,5 @@
+tools:
+  - {name: search, cmd: "python -X utf8 -m src.cli search"}
+  - {name: article, cmd: "python -X utf8 -m src.cli article"}
+  - {name: check, cmd: "python -X utf8 -m src.cli check"}
+  - {name: brv, cmd: "python -X utf8 -m src.cli brv"}
