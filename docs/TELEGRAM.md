@@ -15,11 +15,12 @@
 ```
 TELEGRAM_BOT_TOKEN=токен от BotFather
 TELEGRAM_OWNER_ID=ваш числовой ID
-CLAUDE_BIN=claude
+CLAUDE_CLI=claude
 ```
-`CLAUDE_BIN`: на этом компьютере команды `claude` сейчас нет в PATH. Нужен Claude Code CLI
+`CLAUDE_CLI`: на этом компьютере команды `claude` сейчас нет в PATH. Нужен Claude Code CLI
 (установка по официальной инструкции на code.claude.com). Если он установлен в другом месте,
-впишите сюда полный путь к `claude.exe`. `.env` в git не попадает.
+впишите сюда полный путь к `claude.exe`. Если CLI не найден, бот не падает: он пишет вам об этом в Telegram,
+принимает вопросы в очередь и ответит, когда CLI появится. `.env` в git не попадает.
 
 ## 4. Включить и запустить
 1. В `config/telegram.yaml` поставьте `enabled: true`.

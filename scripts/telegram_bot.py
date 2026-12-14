@@ -1,7 +1,7 @@
 """Telegram-приёмник владельца (aiogram 3, long polling, открытых портов нет).
 
   .venv\\Scripts\\python.exe -X utf8 scripts\\telegram_bot.py
-Нужны в .env: TELEGRAM_BOT_TOKEN, TELEGRAM_OWNER_ID, при необходимости CLAUDE_BIN (путь к claude).
+Нужны в .env: TELEGRAM_BOT_TOKEN, TELEGRAM_OWNER_ID, при необходимости CLAUDE_CLI (путь к claude.exe).
 Включается в config/telegram.yaml (enabled: true). Инструкция: docs/TELEGRAM.md.
 """
 from __future__ import annotations
@@ -16,8 +16,8 @@ sys.path.insert(0, str(ROOT))
 
 from src.core.llm.session_backend import run_task  # noqa: E402
 from src.core.queue import Queue  # noqa: E402
-from src.transport.telegram_logic import (Config, RedactFilter, Secrets, State, handle_text,  # noqa: E402
-                                          is_owner, log_stranger, process_one, read_dotenv, split_message)
+from src.transport.telegram_logic import (CLI_MISSING, Config, RedactFilter, Secrets, State, find_cli,  # noqa: E402
+                                          handle_text, is_owner, log_stranger, process_one, read_dotenv, split_message)
 
 LOG = ROOT / "logs" / "telegram.log"
 
@@ -49,6 +49,8 @@ async def main() -> int:
     dp = Dispatcher()
     queue = Queue(ROOT)
     state = State(ROOT)
+    state.cli_path = find_cli(secrets.claude_bin)
+    logging.info("Claude Code CLI: %s", "найден" if state.cli_path else "не найден")
     lock = asyncio.Lock()  # один запуск Claude Code за раз
 
     async def send(text: str) -> None:
@@ -67,7 +69,7 @@ async def main() -> int:
         await message.answer(handle_text(message.text or "", state=state, queue=queue, cfg=cfg))
 
     async def runner(task_id: str):
-        return await run_task(ROOT, secrets.claude_bin, task_id, timeout_s=cfg.run_timeout_min * 60,
+        return await run_task(ROOT, state.cli_path, task_id, timeout_s=cfg.run_timeout_min * 60,
                               max_turns=cfg.max_turns)
 
     async def worker() -> None:
@@ -79,10 +81,14 @@ async def main() -> int:
                     logging.exception("worker")
                     what = "error"
             logging.info("worker: %s", what)
+            if what == "no_cli":  # CLI могли поставить без перезапуска бота
+                state.cli_path = find_cli(secrets.claude_bin)
             await asyncio.sleep(cfg.pause_between_runs_s if what in ("done", "retry", "failed", "error") else 10)
 
     try:
         await send("Бот запущен. Если вы писали, пока компьютер был выключен, и не получили ответа, повторите вопрос.")
+        if not state.cli_path:
+            await send(CLI_MISSING.format(cli=secrets.claude_bin))
     except Exception:  # noqa: BLE001
         logging.exception("startup message")
     asyncio.create_task(worker())

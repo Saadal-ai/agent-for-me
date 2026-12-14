@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+import shutil
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
@@ -47,7 +48,8 @@ class Secrets:
         owner = (env.get("TELEGRAM_OWNER_ID") or "").strip()
         if not token or not owner.isdigit():
             raise ValueError("В .env нет TELEGRAM_BOT_TOKEN или числового TELEGRAM_OWNER_ID (см. docs/TELEGRAM.md)")
-        return cls(token, int(owner), (env.get("CLAUDE_BIN") or "claude").strip())
+        cli = (env.get("CLAUDE_CLI") or env.get("CLAUDE_BIN") or "claude").strip()  # CLAUDE_BIN: старое имя
+        return cls(token, int(owner), cli)
 
 
 def read_dotenv(path: Path) -> dict:
@@ -86,6 +88,7 @@ class State:
     runs_today: int = 0
     runs_day: str = field(default_factory=lambda: date.today().isoformat())
     strangers: int = 0
+    cli_path: str | None = None  # None: CLI не найден, автоответы невозможны
 
     @property
     def pause_file(self) -> Path:
@@ -105,6 +108,19 @@ class State:
         if date.today().isoformat() != self.runs_day:
             return cfg.max_auto_runs_per_day
         return max(0, cfg.max_auto_runs_per_day - self.runs_today)
+
+
+def find_cli(cli: str, which=shutil.which) -> str | None:
+    """Полный путь к Claude Code CLI или None. Путь из .env проверяется как файл, имя ищется в PATH."""
+    p = Path(cli)
+    if p.is_absolute() or len(p.parts) > 1:
+        return str(p) if p.is_file() else None
+    return which(cli)
+
+
+CLI_MISSING = ("Claude Code CLI не найден ({cli}). Вопросы принимаю в очередь, но ответить пока не могу. "
+               "Установите Claude Code или впишите полный путь к claude.exe в CLAUDE_CLI в файле .env "
+               "и перезапустите бота (docs/TELEGRAM.md).")
 
 
 def is_owner(user_id: int | None, secrets: Secrets) -> bool:
@@ -145,7 +161,12 @@ def handle_text(text: str, *, state: State, queue: Queue, cfg: Config) -> str:
         return "Пауза снята."
     if cmd in ("/status", "/start"):
         q = queue.pending()
-        mode = "пауза" if state.paused else ("автоответы включены" if cfg.auto_run else "автоответы выключены")
+        if state.paused:
+            mode = "пауза"
+        elif not state.cli_path:
+            mode = "Claude Code CLI не найден, вопросы копятся в очереди"
+        else:
+            mode = "автоответы включены" if cfg.auto_run else "автоответы выключены"
         return (f"Состояние: {mode}. В очереди: {len(q)}. Запусков сегодня: {state.runs_today} "
                 f"из {cfg.max_auto_runs_per_day}.")
     if cmd == "/queue":
@@ -166,7 +187,12 @@ def handle_text(text: str, *, state: State, queue: Queue, cfg: Config) -> str:
     else:
         note = ""
     task = queue.enqueue(text)
-    when = "Отвечу, когда снимете паузу." if state.paused else "Отвечу, как только освободится Claude Code."
+    if state.paused:
+        when = "Отвечу, когда снимете паузу."
+    elif not state.cli_path:
+        when = "Claude Code CLI не найден: отвечу, когда он появится (см. /status)."
+    else:
+        when = "Отвечу, как только освободится Claude Code."
     return f"Принял вопрос, задача {task['id']}. {when}{note}"
 
 
@@ -188,6 +214,8 @@ async def process_one(*, root: Path, queue: Queue, state: State, cfg: Config, ru
         return "paused"
     if not cfg.auto_run:
         return "auto_off"
+    if not state.cli_path:
+        return "no_cli"
     task = queue.next_task()
     if task is None:
         return "empty"
