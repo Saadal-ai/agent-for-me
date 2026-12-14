@@ -12,8 +12,11 @@ from __future__ import annotations
 
 import asyncio
 import os
+import shutil
 from dataclasses import dataclass
 from pathlib import Path
+
+from ..anonymize import scrub_tree
 
 AUTO_SETTINGS = ".claude/settings.auto.json"
 
@@ -41,6 +44,14 @@ def build_command(claude_bin: str, task_id: str, *, max_turns: int = 40) -> list
     ]
 
 
+def find_cli(cli: str, which=shutil.which) -> str | None:
+    """Полный путь к Claude Code CLI или None. Путь из .env проверяется как файл, имя ищется в PATH."""
+    p = Path(cli)
+    if p.is_absolute() or len(p.parts) > 1:
+        return str(p) if p.is_file() else None
+    return which(cli)
+
+
 @dataclass
 class RunResult:
     ok: bool
@@ -55,6 +66,13 @@ def child_env() -> dict:
         if k.startswith("TELEGRAM_"):
             env.pop(k)
     return env
+
+
+def scrub_learning(root: Path) -> dict:
+    """После фонового запуска: всё, что агент записал в learning/ и knowledge/ (кроме законов), без персональных данных."""
+    out = scrub_tree(root / "learning")
+    out.update(scrub_tree(root / "knowledge", skip=("laws", "reference")))
+    return out
 
 
 async def run_task(root: Path, claude_bin: str, task_id: str, *, timeout_s: int = 600,
@@ -72,6 +90,7 @@ async def run_task(root: Path, claude_bin: str, task_id: str, *, timeout_s: int 
         proc.kill()
         await proc.wait()
         return RunResult(False, error=f"таймаут {timeout_s} с")
+    scrub_learning(root)
     answer_file = root / "outbox" / f"{task_id}.md"
     if answer_file.exists():
         return RunResult(True, answer=answer_file.read_text("utf-8"))

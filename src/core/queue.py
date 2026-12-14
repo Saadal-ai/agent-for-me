@@ -11,6 +11,8 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .anonymize import anonymize
+
 
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -31,7 +33,9 @@ class Queue:
     def enqueue(self, question: str, *, source: str = "telegram", agent: str = "legal",
                 chat_id: int | None = None) -> dict:
         tid = datetime.now().strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:6]
-        task = {"id": tid, "created": _now(), "source": source, "agent": agent, "question": question,
+        clean = anonymize(question)  # в файл задачи персональные данные не попадают (CLAUDE.md, раздел 3)
+        task = {"id": tid, "created": _now(), "source": source, "agent": agent, "question": clean.text,
+                "redacted": clean.found,
                 "status": "queued", "attempts": 0, "history": [], "chat_id": chat_id}
         self._write(self.dir / f"{tid}.json", task)
         return task

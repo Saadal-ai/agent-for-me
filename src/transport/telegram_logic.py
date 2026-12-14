@@ -10,13 +10,13 @@ import json
 import logging
 import os
 import re
-import shutil
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
 import yaml
 
+from ..core.llm.session_backend import find_cli  # noqa: F401  (переехал в core/llm)
 from ..core.queue import Queue
 
 TG_LIMIT = 4000  # Telegram режет сообщения длиннее 4096 символов
@@ -169,7 +169,7 @@ class State:
     runs_today: int = 0
     runs_day: str = field(default_factory=lambda: date.today().isoformat())
     strangers: int = 0
-    cli_path: str | None = None  # None: CLI не найден, автоответы невозможны
+    cli_path: str | None = None  # None: бэкенд core/llm недоступен (в режиме A: CLI не найден)
 
     @property
     def pause_file(self) -> Path:
@@ -189,14 +189,6 @@ class State:
         if date.today().isoformat() != self.runs_day:
             return cfg.max_auto_runs_per_day
         return max(0, cfg.max_auto_runs_per_day - self.runs_today)
-
-
-def find_cli(cli: str, which=shutil.which) -> str | None:
-    """Полный путь к Claude Code CLI или None. Путь из .env проверяется как файл, имя ищется в PATH."""
-    p = Path(cli)
-    if p.is_absolute() or len(p.parts) > 1:
-        return str(p) if p.is_file() else None
-    return which(cli)
 
 
 CLI_MISSING = ("Claude Code CLI не найден ({cli}). Вопросы принимаю в очередь, но ответить пока не могу. "
@@ -274,6 +266,9 @@ def handle_text(text: str, *, state: State, queue: Queue, cfg: Config, chat_id: 
         when = "Claude Code CLI не найден: отвечу, когда он появится (см. /status)."
     else:
         when = "Отвечу, как только освободится Claude Code."
+    if task.get("redacted"):
+        note += (" Из вопроса убрал персональные данные (" + ", ".join(task["redacted"]) +
+                 "): для ответа они не нужны и не хранятся.")
     return f"Принял вопрос, задача {task['id']}. {when}{note}"
 
 
