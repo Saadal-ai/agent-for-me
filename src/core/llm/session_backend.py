@@ -15,6 +15,8 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
+from ..anonymize import scrub_tree
+
 AUTO_SETTINGS = ".claude/settings.auto.json"
 
 
@@ -57,6 +59,13 @@ def child_env() -> dict:
     return env
 
 
+def scrub_learning(root: Path) -> dict:
+    """После фонового запуска: всё, что агент записал в learning/ и knowledge/ (кроме законов), без персональных данных."""
+    out = scrub_tree(root / "learning")
+    out.update(scrub_tree(root / "knowledge", skip=("laws", "reference")))
+    return out
+
+
 async def run_task(root: Path, claude_bin: str, task_id: str, *, timeout_s: int = 600,
                    max_turns: int = 40) -> RunResult:
     cmd = build_command(claude_bin, task_id, max_turns=max_turns)
@@ -72,6 +81,7 @@ async def run_task(root: Path, claude_bin: str, task_id: str, *, timeout_s: int 
         proc.kill()
         await proc.wait()
         return RunResult(False, error=f"таймаут {timeout_s} с")
+    scrub_learning(root)
     answer_file = root / "outbox" / f"{task_id}.md"
     if answer_file.exists():
         return RunResult(True, answer=answer_file.read_text("utf-8"))

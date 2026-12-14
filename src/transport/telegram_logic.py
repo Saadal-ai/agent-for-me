@@ -274,6 +274,9 @@ def handle_text(text: str, *, state: State, queue: Queue, cfg: Config, chat_id: 
         when = "Claude Code CLI не найден: отвечу, когда он появится (см. /status)."
     else:
         when = "Отвечу, как только освободится Claude Code."
+    if task.get("redacted"):
+        note += (" Из вопроса убрал персональные данные (" + ", ".join(task["redacted"]) +
+                 "): для ответа они не нужны и не хранятся.")
     return f"Принял вопрос, задача {task['id']}. {when}{note}"
 
 
