@@ -38,7 +38,8 @@ def main(argv=None) -> int:
         else:
             total, v = brv.fine_in_sum(args.multiple, day)
         flag = "" if v.verified else "  [?] НЕ ПРОВЕРЕНО по официальному акту"
-        print(f"БРВ на {args.date}: {v.value:,} сум (с {v.valid_from:%d.%m.%Y}; {v.basis}){flag}".replace(",", " "))
+        value = f"{v.value:,}".replace(",", " ")
+        print(f"БРВ на {args.date}: {value} сум (с {v.valid_from:%d.%m.%Y}; {v.basis}){flag}")
         if total is not None:
             print(f"Штраф {args.multiple:g} БРВ = {total:,} сум".replace(",", " "))
         return 0
