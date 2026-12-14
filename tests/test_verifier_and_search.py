@@ -70,3 +70,17 @@ def test_detect_language():
     assert detect_language("Меня остановили") == "ru"
     assert detect_language("Мени тўхтатишди") == "uz"
     assert detect_language("I was stopped by police") == "en"
+
+
+def test_cite_re_uk_upk_aliases():
+    from src.core.verifier.citations import CITE_RE, CODE_ALIASES
+    for text, code, art, part in [
+        ("[УК ст. 168 ч. 1]", "UK", "168", "1"),
+        ("[УПК ст. 226 ч. 3]", "UPK", "226", "3"),
+        ("[ЖК 168-модда 1-қисм (uz)]", "UK", "168", "1"),
+        ("[JPK 226-modda 3-qism (uz)]", "UPK", "226", "3"),
+    ]:
+        m = CITE_RE.search(text)
+        assert m, text
+        assert CODE_ALIASES[m.group("code").lower()] == code
+        assert m.group("art") == art and (m.group("part") or m.group("part2")) == part
