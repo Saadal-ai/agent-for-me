@@ -1,4 +1,9 @@
+# Резервные копии (OPERATIONS.md, раздел 13; docs/BACKUP.md). Запуск: scripts/backup.py
+# Внешний диск или облачная папка добавляются одной строкой, например:
+#   - {name: usb, path: "E:/AgentBackups", keep: 14}
+# Если диск не подключён, этот пункт пропускается, остальные копируются.
 destinations:
   - {name: local, path: backups/, keep: 7}
-include: [knowledge/, learning/, data/, agents/, config/]
-exclude: [.env]
+include: [knowledge/, learning/, data/, agents/, config/, work/, outbox/, docs/, .claude/]
+exclude: [.env, "*.tmp", locks/, logs/]   # .env исключается всегда, даже если убрать отсюда
+min_interval_hours: 20                     # чаще не нужно: планировщик может запускать при каждом входе
