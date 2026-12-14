@@ -19,6 +19,7 @@ CODE_ALIASES = {
     "ук": "UK", "упк": "UPK", "пдд": "PDD", "нк": "NK", "тк": "TK",
     "pdd": "PDD", "yhq": "PDD", "йҳқ": "PDD", "овд": "OVD", "ovd": "OVD", "iio": "OVD", "иио": "OVD",
     "jk": "UK", "жк": "UK", "jpk": "UPK", "жпк": "UPK",
+    "кас": "KAS", "kas": "KAS", "мсиютк": "KAS", "msiyutk": "KAS", "зоо": "OBR", "obr": "OBR",
 }
 _APPL_ALIASES = {"прил": "прил", "ilova": "прил", "илова": "прил", "пост": "пост", "qaror": "пост", "қарор": "пост"}
 def _unit(code: str) -> str:
@@ -26,7 +27,7 @@ def _unit(code: str) -> str:
 
 
 CITE_RE = re.compile(
-    r"\[(?P<code>КоАП|KoAP|MJtK|МЖтК|УПК|УК|ЖПК|JPK|ЖК|JK|ПДД|PDD|YHQ|ЙҲҚ|ОВД|OVD|IIO|ИИО|НК|ТК)\s*"
+    r"\[(?P<code>КоАП|KoAP|MJtK|МЖтК|УПК|УК|ЖПК|JPK|ЖК|JK|КАС|KAS|МСИЮТК|MSIYuTK|ЗОО|OBR|ПДД|PDD|YHQ|ЙҲҚ|ОВД|OVD|IIO|ИИО|НК|ТК)\s*"
     r"(?:ст\.|art\.|п\.)?\s*(?:(?P<appl>прил|ilova|илова|пост|qaror|қарор)\.?\s*)?"
     r"(?P<art>\d+(?:\^\d+)?)(?:-modda|-модда|-band|-банд)?"
     r"(?:\s*(?:ч\.|p\.|:)\s*(?P<part>\d+)|\s*,?\s*(?P<part2>\d+)-(?:qism|қисм))?"
