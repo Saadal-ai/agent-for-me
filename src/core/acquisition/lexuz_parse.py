@@ -25,10 +25,11 @@ WS_RE = re.compile(r"[ \t\xa0]+")
 # Заголовки статей на трёх языках lex.uz.
 ARTICLE_RES = [
     re.compile(r"^Статья\s+(\d+(?:\^\d+)?)\.\s*(.*)$"),  # ru
-    re.compile(r"^(\d+(?:\^\d+)?)-модда\.\s*(.*)$"),  # uz кириллица
-    re.compile(r"^(\d+(?:\^\d+)?)-modda\.\s*(.*)$"),  # uz латиница
+    re.compile(r"^(\d+(?:\^\d+)?)\s*-\s*модда\.\s*(.*)$"),  # uz кириллица («184<sup>3</sup> -модда» с пробелом)
+    re.compile(r"^(\d+(?:\^\d+)?)\s*-\s*modda\.\s*(.*)$"),  # uz латиница
     re.compile(r"^Article\s+(\d+(?:\^\d+)?)\.\s*(.*)$"),  # en
 ]
+HEADING_LIKE_RE = re.compile(r"^(?:Статья|Article)\s+\d|^\d+(?:\^\d+)?\s*-?\s*(?:модда|modda)", re.I)
 CHAPTER_RE = re.compile(r"^(Глава|Раздел|Боб|Bob|Бўлим|Bo‘lim|Bo'lim|Chapter|Section)\b", re.I)
 
 # Классы блоков. Неизвестный класс с текстом = изменилась вёрстка → ошибка.
@@ -113,6 +114,10 @@ def parse_act(page_html: str, *, code: str, act_id: str, language: str, source_u
         if art:
             cur_art, part = art, 0
             continue
+        if cls in HEADER_CLASSES and HEADING_LIKE_RE.match(text):
+            # заголовок статьи, который ни одно правило не узнало: иначе статья тихо пропадёт,
+            # а её части припишутся предыдущей (так было со ст. 184^3 в узбекском КоАП)
+            raise LexuzParseError(f"Нераспознанный заголовок статьи: {text[:80]!r}. Обнови ARTICLE_RES.")
         if cls in CHAPTER_CLASSES or (cls in TEXT_CLASSES and CHAPTER_RE.match(text) and len(text) < 200):
             chapter = text
             continue

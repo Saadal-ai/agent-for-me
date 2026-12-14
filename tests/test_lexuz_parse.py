@@ -36,3 +36,23 @@ def test_fails_loudly_on_unknown_layout():
     junk = '<div class="NEW_LAYOUT x"><div name="1" id="1">текст</div></div>' * 5
     with pytest.raises(LexuzParseError):
         _parse(FIX.read_text("utf-8") + junk)
+
+
+def _blk(cls, eid, text):
+    return (f'<div class="{cls} lx_elem"><div class="lx_elem2"><span>кнопки</span></div>'
+            f'<div name="{eid}" id="{eid}">{text}</div></div>')
+
+
+def test_uz_heading_with_space_before_hyphen():
+    # так на lex.uz записан заголовок ст. 184^3 узбекского КоАП: «184<sup>3</sup> -модда.»
+    html = (_blk("CLAUSE_DEFAULT", 1, "184<sup>2</sup>-модда. Биринчи") + _blk("ACT_TEXT", 2, "Матн А")
+            + _blk("CLAUSE_DEFAULT", 3, "184<sup>3</sup> -модда. Иккинчи") + _blk("ACT_TEXT", 4, "Матн Б"))
+    frags = parse_act(html, code="KoAP", act_id="97664", language="uz", source_url="u", fetched_at="d")
+    assert [(f.article, f.text) for f in frags] == [("184^2", "Матн А"), ("184^3", "Матн Б")]
+
+
+def test_unrecognized_article_heading_fails_loudly():
+    html = (_blk("CLAUSE_DEFAULT", 1, "Статья 10. Первая") + _blk("ACT_TEXT", 2, "Текст")
+            + _blk("CLAUSE_DEFAULT", 3, "Статья 11 Вторая без точки") + _blk("ACT_TEXT", 4, "Текст"))
+    with pytest.raises(LexuzParseError):
+        _parse(html)
