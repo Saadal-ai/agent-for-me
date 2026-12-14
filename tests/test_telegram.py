@@ -273,3 +273,27 @@ def test_answer_goes_to_asker(env):
 
     assert _run(process_one(root=root, queue=q, state=st, cfg=cfg, runner=runner, send=send)) == "done"
     assert sent == [("ответ", 200)]
+
+
+def test_queue_and_telegram_anonymize_question(env):
+    root, q, st, cfg = env
+    reply = handle_text("Инспектор Каримов А.Б. забрал права, мой телефон +998 90 123 45 67", state=st, queue=q,
+                        cfg=cfg, chat_id=1)
+    task = q.pending()[0]
+    assert "Каримов" not in task["question"] and "123 45 67" not in task["question"]
+    assert "[ФИО]" in task["question"] and task["redacted"] == {"ТЕЛЕФОН": 1, "ФИО": 1}
+    raw = (root / "work" / "queue" / f"{task['id']}.json").read_text("utf-8")
+    assert "Каримов" not in raw
+    assert "убрал персональные данные" in reply
+
+
+def test_session_backend_scrubs_learning(tmp_path):
+    from src.core.llm.session_backend import scrub_learning
+    (tmp_path / "learning" / "cases").mkdir(parents=True)
+    (tmp_path / "knowledge" / "laws").mkdir(parents=True)
+    case = tmp_path / "learning" / "cases" / "c.md"
+    case.write_text("свидетель Петров, ПИНФЛ 31234567890123", "utf-8")
+    law = tmp_path / "knowledge" / "laws" / "x.md"
+    law.write_text("гражданин Петров", "utf-8")
+    scrub_learning(tmp_path)
+    assert "Петров" not in case.read_text("utf-8") and "Петров" in law.read_text("utf-8")

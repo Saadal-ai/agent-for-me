@@ -16,3 +16,4 @@ locks/*
 PAUSE
 knowledge/laws/*.sqlite
 knowledge/laws/export/
+restore/

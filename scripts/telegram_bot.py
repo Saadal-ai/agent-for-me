@@ -15,10 +15,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.core.llm.session_backend import run_task  # noqa: E402
+from src.core.llm import get_backend, read_mode  # noqa: E402
 from src.core.queue import Queue  # noqa: E402
 from src.transport.telegram_logic import (CLI_MISSING, Config, RedactFilter, Secrets, State, authorize,  # noqa: E402
-                                          find_cli, handle_text, log_stranger, pair, process_one, read_dotenv,
+                                          handle_text, log_stranger, pair, process_one, read_dotenv,
                                           split_message)
 
 LOG = ROOT / "logs" / "telegram.log"
@@ -52,8 +52,19 @@ async def main() -> int:
     dp = Dispatcher()
     queue = Queue(ROOT)
     state = State(ROOT)
-    state.cli_path = find_cli(secrets.claude_bin)
-    logging.info("Claude Code CLI: %s", "найден" if state.cli_path else "не найден")
+    # все вызовы модели только через core/llm: режим из config/mode.yaml (A: claude -p, B: API)
+    mode = read_mode(ROOT)
+    backend = get_backend(ROOT, mode, claude_bin=secrets.claude_bin, timeout_s=cfg.run_timeout_min * 60,
+                          max_turns=cfg.max_turns)
+
+    def refresh_backend() -> None:
+        if hasattr(backend, "refresh"):
+            backend.refresh()
+        ok, why = backend.available()
+        state.cli_path = backend.name if ok else None
+        logging.info("бэкенд %s: %s", backend.name, why)
+
+    refresh_backend()
     lock = asyncio.Lock()  # один запуск Claude Code за раз
 
     async def send(text: str, chat_id: int | None = None) -> None:
@@ -83,9 +94,7 @@ async def main() -> int:
             return
         await message.answer(handle_text(message.text or "", state=state, queue=queue, cfg=cfg, chat_id=message.chat.id))
 
-    async def runner(task_id: str):
-        return await run_task(ROOT, state.cli_path, task_id, timeout_s=cfg.run_timeout_min * 60,
-                              max_turns=cfg.max_turns)
+    runner = backend.run
 
     async def worker() -> None:
         while True:
@@ -97,13 +106,14 @@ async def main() -> int:
                     what = "error"
             logging.info("worker: %s", what)
             if what == "no_cli":  # CLI могли поставить без перезапуска бота
-                state.cli_path = find_cli(secrets.claude_bin)
+                refresh_backend()
             await asyncio.sleep(cfg.pause_between_runs_s if what in ("done", "retry", "failed", "error") else 10)
 
     try:
         await send("Бот запущен. Если вы писали, пока компьютер был выключен, и не получили ответа, повторите вопрос.")
         if not state.cli_path:
-            await send(CLI_MISSING.format(cli=secrets.claude_bin))
+            await send(CLI_MISSING.format(cli=secrets.claude_bin) if mode == "claude_code_only"
+                       else backend.available()[1])
     except Exception:  # noqa: BLE001
         logging.exception("startup message")
     asyncio.create_task(worker())
