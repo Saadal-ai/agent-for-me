@@ -20,6 +20,10 @@ CODE_ALIASES = {
     "pdd": "PDD", "yhq": "PDD", "йҳқ": "PDD", "овд": "OVD", "ovd": "OVD", "iio": "OVD", "иио": "OVD",
 }
 _APPL_ALIASES = {"прил": "прил", "ilova": "прил", "илова": "прил", "пост": "пост", "qaror": "пост", "қарор": "пост"}
+def _unit(code: str) -> str:
+    return "п." if code == "PDD" else "ст."
+
+
 CITE_RE = re.compile(
     r"\[(?P<code>КоАП|KoAP|MJtK|МЖтК|УК|УПК|ПДД|PDD|YHQ|ЙҲҚ|ОВД|OVD|IIO|ИИО|НК|ТК)\s*"
     r"(?:ст\.|art\.|п\.)?\s*(?:(?P<appl>прил|ilova|илова|пост|qaror|қарор)\.?\s*)?"
@@ -56,14 +60,14 @@ def check_answer(con, answer: str, *, quote_language: str = "ru") -> CheckResult
             entry = {"line": ln, "code": code, "article": art, "part": part, "language": lang, "found": bool(rows)}
             res.citations.append(entry)
             if not rows:
-                res.errors.append(f"строка {ln}: нет в базе {code} ст. {art}" + (f" ч. {part}" if part else "") + f" ({lang})")
+                res.errors.append(f"строка {ln}: нет в базе {code} {_unit(code)} {art}" + (f" ч. {part}" if part else "") + f" ({lang})")
                 continue
             for r in rows:
                 parts_text.append(normalize_quote(r["text"]))
                 if r["unofficial_translation"]:
-                    res.warnings.append(f"строка {ln}: {code} ст. {art} ч. {r['part']} на русском это неофициальный перевод; официальный текст узбекский")
+                    res.warnings.append(f"строка {ln}: {code} {_unit(code)} {art} ч. {r['part']} на русском это неофициальный перевод; официальный текст узбекский")
                 if r["status"] != "действует":
-                    res.errors.append(f"строка {ln}: {code} ст. {art} ч. {r['part']} имеет статус «{r['status']}»")
+                    res.errors.append(f"строка {ln}: {code} {_unit(code)} {art} ч. {r['part']} имеет статус «{r['status']}»")
         for q in QUOTE_RE.finditer(line):
             nq = normalize_quote(q.group(1))
             if not cites:
