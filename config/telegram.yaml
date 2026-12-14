@@ -1,4 +1,4 @@
-enabled: false              # этап L4: владелец включает сам после заполнения .env (docs/TELEGRAM.md)
+enabled: true               # включено 14.12.2026 по просьбе владельца (прислал токен); нужен .env (docs/TELEGRAM.md)
 auto_run: true              # вопрос из Telegram сразу отвечается фоновым claude -p
 max_auto_runs_per_day: 30
 run_timeout_min: 10

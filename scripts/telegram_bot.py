@@ -1,7 +1,8 @@
 """Telegram-приёмник владельца (aiogram 3, long polling, открытых портов нет).
 
   .venv\\Scripts\\python.exe -X utf8 scripts\\telegram_bot.py
-Нужны в .env: TELEGRAM_BOT_TOKEN, TELEGRAM_OWNER_ID, при необходимости CLAUDE_CLI (путь к claude.exe).
+Нужны в .env: TELEGRAM_BOT_TOKEN и TELEGRAM_OWNER_ID или TELEGRAM_ALLOWED_USERNAMES (привязка при первом /start,
+id пишутся в TELEGRAM_ALLOWED_IDS), при необходимости CLAUDE_CLI (путь к claude.exe).
 Включается в config/telegram.yaml (enabled: true). Инструкция: docs/TELEGRAM.md.
 """
 from __future__ import annotations
@@ -16,10 +17,12 @@ sys.path.insert(0, str(ROOT))
 
 from src.core.llm.session_backend import run_task  # noqa: E402
 from src.core.queue import Queue  # noqa: E402
-from src.transport.telegram_logic import (CLI_MISSING, Config, RedactFilter, Secrets, State, find_cli,  # noqa: E402
-                                          handle_text, is_owner, log_stranger, process_one, read_dotenv, split_message)
+from src.transport.telegram_logic import (CLI_MISSING, Config, RedactFilter, Secrets, State, authorize,  # noqa: E402
+                                          find_cli, handle_text, log_stranger, pair, process_one, read_dotenv,
+                                          split_message)
 
 LOG = ROOT / "logs" / "telegram.log"
+ENV = ROOT / ".env"
 
 
 def setup_logging(token: str) -> None:
@@ -36,7 +39,7 @@ async def main() -> int:
         print("Telegram выключен: config/telegram.yaml, enabled: false")
         return 1
     try:
-        secrets = Secrets.from_env(read_dotenv(ROOT / ".env"))
+        secrets = Secrets.from_env(read_dotenv(ENV))
     except ValueError as e:
         print(e)
         return 1
@@ -53,20 +56,32 @@ async def main() -> int:
     logging.info("Claude Code CLI: %s", "найден" if state.cli_path else "не найден")
     lock = asyncio.Lock()  # один запуск Claude Code за раз
 
-    async def send(text: str) -> None:
-        for part in split_message(text):
-            await bot.send_message(secrets.owner_id, part)
+    async def send(text: str, chat_id: int | None = None) -> None:
+        """Ответ тому, кто спросил; без chat_id: всем привязанным аккаунтам."""
+        targets = [chat_id] if chat_id is not None else sorted(secrets.allowed_ids)
+        for target in targets:
+            for part in split_message(text):
+                try:
+                    await bot.send_message(target, part)
+                except Exception:  # noqa: BLE001 — один недоступный чат не мешает другим
+                    logging.exception("send")
 
     @dp.message()
     async def on_message(message: Message) -> None:
         uid = message.from_user.id if message.from_user else None
-        if not is_owner(uid, secrets) or message.chat.id != secrets.owner_id:
+        uname = message.from_user.username if message.from_user else None
+        who = authorize(secrets, user_id=uid, username=uname, chat_id=message.chat.id, text=message.text or "")
+        if who == "stranger":
             log_stranger(ROOT, state)  # чужим не отвечаем
             return
+        if who == "pair":
+            pair(secrets, user_id=uid, username=uname, env_path=ENV)
+            logging.info("привязан разрешённый аккаунт (%d из %d)", len(secrets.paired), len(secrets.allowed_usernames))
+            await message.answer("Аккаунт привязан. Теперь можно задавать вопросы: просто текстом или /legal <вопрос>.")
         if message.document or message.photo or message.voice or message.video:
             await message.answer("Вложения пока не принимаю: они пойдут через inbox и читателя (этап L5).")
             return
-        await message.answer(handle_text(message.text or "", state=state, queue=queue, cfg=cfg))
+        await message.answer(handle_text(message.text or "", state=state, queue=queue, cfg=cfg, chat_id=message.chat.id))
 
     async def runner(task_id: str):
         return await run_task(ROOT, state.cli_path, task_id, timeout_s=cfg.run_timeout_min * 60,

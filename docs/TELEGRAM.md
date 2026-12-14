@@ -1,34 +1,39 @@
 # Telegram-бот владельца: как включить
 
 Бот только транспорт: ваш вопрос встаёт в очередь `work/queue/`, Claude Code в фоне отвечает
-по базе законов, ответ приходит вам в Telegram. Чужим бот не отвечает. Открытых портов нет (long polling).
+по базе законов, ответ приходит вам в Telegram. Отвечает только двум разрешённым аккаунтам. Открытых портов нет (long polling).
 
 ## 1. Создать бота (2 минуты)
 1. В Telegram откройте **@BotFather**, отправьте `/newbot`, придумайте имя и адрес бота (на `bot`).
 2. BotFather пришлёт токен вида `123456789:AA...`. **Никому его не пересылайте, в том числе в чат с Claude.**
 
-## 2. Узнать свой Telegram ID
-Напишите боту **@userinfobot** любое сообщение: он ответит числом `Id`. Это и есть ваш ID.
+## 2. Кому бот отвечает
+Владелец разрешил два аккаунта: `@nonideality` и `@andyaiien` (решение 14.12.2026, docs/DECISIONS.md).
+Числовой ID узнавать не нужно: при первом `/start` с разрешённого имени бот сам запишет его числовой id
+в `.env` (`TELEGRAM_ALLOWED_IDS=имя:id`) и дальше проверяет только id. Смена имени в Telegram доступ
+не отнимает; если имя потом займёт кто-то другой, он доступа не получит (имя привязывается один раз).
+Перепривязать: удалить пару `имя:id` из `TELEGRAM_ALLOWED_IDS` и перезапустить бота.
+Можно по-старому указать `TELEGRAM_OWNER_ID` (число от **@userinfobot**).
 
-## 3. Заполнить `.env` (сами, в Блокноте)
-Скопируйте `.env.example` в `.env` в папке `D:\Agent - For me` и впишите:
+## 3. Заполнить `.env`
+Команды в PowerShell в папке `D:\Agent - For me` (значение не печатается; если `.env` нет, он создаётся из `.env.example`):
 ```
-TELEGRAM_BOT_TOKEN=токен от BotFather
-TELEGRAM_OWNER_ID=ваш числовой ID
-CLAUDE_CLI=claude
+"ТОКЕН" | .venv\Scripts\python.exe -X utf8 scripts\env_set.py TELEGRAM_BOT_TOKEN
+"nonideality,andyaiien" | .venv\Scripts\python.exe -X utf8 scripts\env_set.py TELEGRAM_ALLOWED_USERNAMES
 ```
+Или вручную в Блокноте: `TELEGRAM_BOT_TOKEN=...`, `TELEGRAM_ALLOWED_USERNAMES=nonideality,andyaiien`, `CLAUDE_CLI=claude`.
 `CLAUDE_CLI`: на этом компьютере команды `claude` сейчас нет в PATH. Нужен Claude Code CLI
 (установка по официальной инструкции на code.claude.com). Если он установлен в другом месте,
 впишите сюда полный путь к `claude.exe`. Если CLI не найден, бот не падает: он пишет вам об этом в Telegram,
 принимает вопросы в очередь и ответит, когда CLI появится. `.env` в git не попадает.
 
 ## 4. Включить и запустить
-1. В `config/telegram.yaml` поставьте `enabled: true`.
+1. В `config/telegram.yaml` уже `enabled: true` (с 14.12.2026).
 2. Запуск (окно можно свернуть):
 ```
 .venv\Scripts\python.exe -X utf8 scripts\telegram_bot.py
 ```
-3. Напишите боту `/status`. Потом обычный вопрос.
+3. С каждого из двух аккаунтов отправьте боту `/start` (привязка), потом обычный вопрос.
 
 Автозапуск при входе в Windows (Планировщик заданий) настрою по вашему слову.
 
@@ -39,7 +44,8 @@ CLAUDE_CLI=claude
 - `/pause` и `/resume`: остановить и возобновить фоновые запуски (файл `PAUSE` в папке).
 
 ## Как защищено
-- Отвечает только `TELEGRAM_OWNER_ID`; сообщения чужих только считаются (`logs/telegram_strangers.json`), без текста.
+- Отвечает только привязанным аккаунтам и только в личном чате (не в группах); ответ приходит тому, кто спросил;
+  сообщения чужих только считаются (`logs/telegram_strangers.json`), без текста.
 - Фоновый `claude -p` работает с узким профилем `.claude/settings.auto.json`: читать папку, запускать
   только `src.cli`, писать только в `outbox/`, `learning/cases/`, `work/`, `logs/`; без сети, без git,
   без удаления. Всё прочее отклоняется (`--permission-mode dontAsk`). Текст вопроса не попадает в командную
