@@ -1,12 +1,14 @@
 """Логика Telegram-приёмника без сети (OPERATIONS.md, раздел 13; CLAUDE.md, раздел 4, п. 6).
 
 Бот только транспорт: сообщения владельца → очередь work/queue/, ответы → владельцу.
-Чужим бот не отвечает (только счётчик). /pause и /resume создают и удаляют файл PAUSE.
+Отвечает только разрешённым аккаунтам (владелец разрешил два, привязка по имени при первом /start),
+чужим не отвечает (только счётчик). /pause и /resume создают и удаляют файл PAUSE.
 """
 from __future__ import annotations
 
 import json
 import logging
+import os
 import re
 import shutil
 from dataclasses import dataclass, field
@@ -39,17 +41,78 @@ class Config:
 @dataclass
 class Secrets:
     token: str
-    owner_id: int
+    owner_id: int | None = None
     claude_bin: str = "claude"
+    allowed_usernames: list[str] = field(default_factory=list)  # без @, в нижнем регистре
+    paired: dict[str, int] = field(default_factory=dict)  # имя → числовой id (привязка один раз)
 
     @classmethod
     def from_env(cls, env: dict) -> "Secrets":
         token = (env.get("TELEGRAM_BOT_TOKEN") or "").strip()
         owner = (env.get("TELEGRAM_OWNER_ID") or "").strip()
-        if not token or not owner.isdigit():
-            raise ValueError("В .env нет TELEGRAM_BOT_TOKEN или числового TELEGRAM_OWNER_ID (см. docs/TELEGRAM.md)")
+        names = [_norm_name(n) for n in (env.get("TELEGRAM_ALLOWED_USERNAMES") or "").split(",") if _norm_name(n)]
+        paired = parse_paired(env.get("TELEGRAM_ALLOWED_IDS") or "")
+        if not token or not (owner.isdigit() or names or paired):
+            raise ValueError("В .env нет TELEGRAM_BOT_TOKEN или разрешённых аккаунтов: TELEGRAM_OWNER_ID "
+                             "либо TELEGRAM_ALLOWED_USERNAMES (см. docs/TELEGRAM.md)")
         cli = (env.get("CLAUDE_CLI") or env.get("CLAUDE_BIN") or "claude").strip()  # CLAUDE_BIN: старое имя
-        return cls(token, int(owner), cli)
+        return cls(token, int(owner) if owner.isdigit() else None, cli, names, paired)
+
+    @property
+    def allowed_ids(self) -> set[int]:
+        ids = set(self.paired.values())
+        if self.owner_id is not None:
+            ids.add(self.owner_id)
+        return ids
+
+
+def _norm_name(name: str | None) -> str:
+    return (name or "").strip().lstrip("@").lower()
+
+
+def parse_paired(raw: str) -> dict[str, int]:
+    """TELEGRAM_ALLOWED_IDS: «имя:id,имя:id». Запись без имени (просто id) хранится под ключом «#id»."""
+    out: dict[str, int] = {}
+    for item in raw.split(","):
+        item = item.strip()
+        if not item:
+            continue
+        name, _, num = item.rpartition(":")
+        if num.isdigit():
+            out[_norm_name(name) or f"#{num}"] = int(num)
+    return out
+
+
+def format_paired(paired: dict[str, int]) -> str:
+    return ",".join(f"{n}:{i}" if not n.startswith("#") else str(i) for n, i in paired.items())
+
+
+def authorize(secrets: Secrets, *, user_id: int | None, username: str | None, chat_id: int | None,
+              text: str) -> str:
+    """Кто пишет: «allowed» (id уже разрешён), «pair» (первый /start от разрешённого имени), «stranger».
+
+    Только личный чат (chat_id == user_id). После привязки проверяется только id: смена имени
+    не отнимает доступ, а новый владелец старого имени не получает его, потому что имя привязывается один раз.
+    """
+    if user_id is None or chat_id != user_id:
+        return "stranger"
+    if user_id in secrets.allowed_ids:
+        return "allowed"
+    name = _norm_name(username)
+    first = (text or "").strip().split(maxsplit=1)[:1]
+    is_start = bool(first) and first[0].split("@")[0].lower() == "/start"
+    if is_start and name and name in secrets.allowed_usernames and name not in secrets.paired:
+        return "pair"
+    return "stranger"
+
+
+def pair(secrets: Secrets, *, user_id: int, username: str, env_path: Path) -> None:
+    """Записывает привязку в память и в .env (TELEGRAM_ALLOWED_IDS). Значения не печатаются."""
+    name = _norm_name(username)
+    if name in secrets.paired or user_id in secrets.allowed_ids:
+        return
+    secrets.paired[name] = user_id
+    update_dotenv(env_path, "TELEGRAM_ALLOWED_IDS", format_paired(secrets.paired))
 
 
 def read_dotenv(path: Path) -> dict:
@@ -64,6 +127,24 @@ def read_dotenv(path: Path) -> dict:
         k, v = line.split("=", 1)
         out[k.strip()] = v.strip().strip('"').strip("'")
     return out
+
+
+def update_dotenv(path: Path, key: str, value: str) -> None:
+    """Меняет или добавляет одну строку KEY=VALUE, остальные строки не трогает. Запись атомарная."""
+    lines = path.read_text("utf-8").splitlines() if path.exists() else []
+    out, done = [], False
+    for line in lines:
+        st = line.strip()
+        if not done and not st.startswith("#") and st.split("=", 1)[0].strip() == key:
+            out.append(f"{key}={value}")
+            done = True
+        else:
+            out.append(line)
+    if not done:
+        out.append(f"{key}={value}")
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text("\n".join(out) + "\n", "utf-8")
+    os.replace(tmp, path)
 
 
 class RedactFilter(logging.Filter):
@@ -124,7 +205,7 @@ CLI_MISSING = ("Claude Code CLI не найден ({cli}). Вопросы при
 
 
 def is_owner(user_id: int | None, secrets: Secrets) -> bool:
-    return user_id is not None and user_id == secrets.owner_id
+    return user_id is not None and user_id in secrets.allowed_ids
 
 
 def split_message(text: str, limit: int = TG_LIMIT) -> list[str]:
@@ -148,7 +229,7 @@ def split_message(text: str, limit: int = TG_LIMIT) -> list[str]:
 COMMANDS_LATER = {"/usage", "/report", "/finance", "/research"}
 
 
-def handle_text(text: str, *, state: State, queue: Queue, cfg: Config) -> str:
+def handle_text(text: str, *, state: State, queue: Queue, cfg: Config, chat_id: int | None = None) -> str:
     """Ответ бота на сообщение владельца. Вопросы ставятся в очередь, команды выполняются."""
     text = (text or "").strip()
     cmd = text.split(maxsplit=1)[0].split("@")[0].lower() if text.startswith("/") else ""
@@ -186,7 +267,7 @@ def handle_text(text: str, *, state: State, queue: Queue, cfg: Config) -> str:
         note = " Ссылки в вопросе агент не открывает сам: это недоверенные данные (CLAUDE.md, раздел 4)."
     else:
         note = ""
-    task = queue.enqueue(text)
+    task = queue.enqueue(text, chat_id=chat_id)
     if state.paused:
         when = "Отвечу, когда снимете паузу."
     elif not state.cli_path:
@@ -208,7 +289,8 @@ def log_stranger(root: Path, state: State) -> None:
 
 
 async def process_one(*, root: Path, queue: Queue, state: State, cfg: Config, runner, send) -> str:
-    """Один шаг обработчика очереди. runner(task_id) -> RunResult, send(text) -> отправка владельцу.
+    """Один шаг обработчика очереди. runner(task_id) -> RunResult, send(text, chat_id) -> отправка тому,
+    кто задал вопрос (chat_id из задачи; None: всем разрешённым аккаунтам).
     Возвращает, что произошло (для журнала и тестов). Один запуск за раз обеспечивает вызывающий цикл."""
     if state.paused:
         return "paused"
@@ -224,17 +306,18 @@ async def process_one(*, root: Path, queue: Queue, state: State, cfg: Config, ru
     state.count_run()
     queue.update(task, status="running", attempts=task["attempts"] + 1)
     res = await runner(task["id"])
+    chat = task.get("chat_id")
     if res.ok:
         queue.finish(task, "done")
         for part in split_message(res.answer):
-            await send(part)
+            await send(part, chat)
         return "done"
     if task["attempts"] >= cfg.max_attempts:
         queue.finish(task, "failed", error=res.error[:300])
         await send(f"Не смог ответить на задачу {task['id']} после {task['attempts']} попыток. "
-                   "Задача в work/done/, разберу в ближайшей сессии.")
+                   "Задача в work/done/, разберу в ближайшей сессии.", chat)
         return "failed"
     queue.update(task, status="queued", error=res.error[:300])
     if task["attempts"] == 1:
-        await send(f"Сейчас не смог ответить на задачу {task['id']}, поставил в очередь и повторю позже.")
+        await send(f"Сейчас не смог ответить на задачу {task['id']}, поставил в очередь и повторю позже.", chat)
     return "retry"

@@ -28,10 +28,11 @@ class Queue:
         tmp.write_text(json.dumps(task, ensure_ascii=False, indent=2), "utf-8")
         os.replace(tmp, path)  # атомарная замена: файл не бывает наполовину записан
 
-    def enqueue(self, question: str, *, source: str = "telegram", agent: str = "legal") -> dict:
+    def enqueue(self, question: str, *, source: str = "telegram", agent: str = "legal",
+                chat_id: int | None = None) -> dict:
         tid = datetime.now().strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:6]
         task = {"id": tid, "created": _now(), "source": source, "agent": agent, "question": question,
-                "status": "queued", "attempts": 0, "history": []}
+                "status": "queued", "attempts": 0, "history": [], "chat_id": chat_id}
         self._write(self.dir / f"{tid}.json", task)
         return task
 

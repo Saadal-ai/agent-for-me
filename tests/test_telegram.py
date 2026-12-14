@@ -79,7 +79,7 @@ def test_worker_success_sends_answer_and_moves_to_done(env):
     async def runner(tid):
         return RunResult(True, answer="ответ " + "x" * 5000)
 
-    async def send(t):
+    async def send(t, chat=None):
         sent.append(t)
 
     assert _run(process_one(root=root, queue=q, state=st, cfg=cfg, runner=runner, send=send)) == "done"
@@ -95,7 +95,7 @@ def test_worker_retry_then_fail(env):
     async def runner(tid):
         return RunResult(False, error="лимит")
 
-    async def send(t):
+    async def send(t, chat=None):
         sent.append(t)
 
     kw = dict(root=root, queue=q, state=st, cfg=cfg, runner=runner, send=send)
@@ -112,7 +112,7 @@ def test_worker_respects_pause_and_daily_limit(env):
     async def runner(tid):
         return RunResult(True, answer="ok")
 
-    async def send(t):
+    async def send(t, chat=None):
         pass
 
     kw = dict(root=root, queue=q, state=st, cfg=cfg, runner=runner, send=send)
@@ -190,8 +190,86 @@ def test_no_cli_keeps_queue_and_says_so(env):
     async def runner(tid):  # не должен вызываться
         raise AssertionError
 
-    async def send(t):
+    async def send(t, chat=None):
         pass
 
     assert _run(process_one(root=root, queue=q, state=st, cfg=cfg, runner=runner, send=send)) == "no_cli"
     assert q.pending()[0]["status"] == "queued"
+
+
+# --- привязка двух разрешённых аккаунтов по имени (решение владельца 14.12.2026) ---
+
+def _two(tmp_path, paired=""):
+    from src.transport.telegram_logic import update_dotenv
+    envp = tmp_path / "dotenv_test"
+    update_dotenv(envp, "TELEGRAM_BOT_TOKEN", TOKEN)
+    update_dotenv(envp, "TELEGRAM_ALLOWED_USERNAMES", "@Nonideality, andyaiien")
+    if paired:
+        update_dotenv(envp, "TELEGRAM_ALLOWED_IDS", paired)
+    return envp, Secrets.from_env(read_dotenv(envp))
+
+
+def test_pairing_on_first_start_writes_id(tmp_path):
+    from src.transport.telegram_logic import authorize, pair
+    envp, s = _two(tmp_path)
+    assert s.allowed_usernames == ["nonideality", "andyaiien"] and not s.allowed_ids
+    # до /start: имя разрешено, но обычное сообщение не привязывает
+    assert authorize(s, user_id=100, username="nonideality", chat_id=100, text="привет") == "stranger"
+    assert authorize(s, user_id=100, username="NonIdeality", chat_id=100, text="/start") == "pair"
+    pair(s, user_id=100, username="NonIdeality", env_path=envp)
+    assert authorize(s, user_id=100, username="nonideality", chat_id=100, text="вопрос") == "allowed"
+    env = read_dotenv(envp)
+    assert env["TELEGRAM_ALLOWED_IDS"] == "nonideality:100" and env["TELEGRAM_BOT_TOKEN"] == TOKEN
+    # после перезапуска бота привязка читается из файла
+    s2 = Secrets.from_env(env)
+    assert s2.allowed_ids == {100} and is_owner(100, s2)
+
+
+def test_pairing_once_per_name_and_username_change(tmp_path):
+    from src.transport.telegram_logic import authorize, pair
+    envp, s = _two(tmp_path, paired="nonideality:100")
+    # кто-то другой занял имя: не пускаем, имя уже привязано
+    assert authorize(s, user_id=999, username="nonideality", chat_id=999, text="/start") == "stranger"
+    # владелец сменил имя: доступ по id остаётся
+    assert authorize(s, user_id=100, username="new_name", chat_id=100, text="/status") == "allowed"
+    assert authorize(s, user_id=100, username=None, chat_id=100, text="вопрос") == "allowed"
+    # второй аккаунт привязывается отдельно, первый не теряется
+    pair(s, user_id=200, username="andyaiien", env_path=envp)
+    assert read_dotenv(envp)["TELEGRAM_ALLOWED_IDS"] == "nonideality:100,andyaiien:200"
+    # уже привязанный id не может занять второе имя
+    pair(s, user_id=100, username="andyaiien", env_path=envp)
+    assert s.paired == {"nonideality": 100, "andyaiien": 200}
+
+
+def test_strangers_groups_and_unknown_names(tmp_path):
+    from src.transport.telegram_logic import authorize
+    _, s = _two(tmp_path, paired="nonideality:100")
+    assert authorize(s, user_id=5, username="someone", chat_id=5, text="/start") == "stranger"
+    assert authorize(s, user_id=6, username=None, chat_id=6, text="/start") == "stranger"
+    assert authorize(s, user_id=None, username="andyaiien", chat_id=1, text="/start") == "stranger"
+    # только личный чат: из группы ни привязки, ни ответов
+    assert authorize(s, user_id=7, username="andyaiien", chat_id=-100123, text="/start") == "stranger"
+    assert authorize(s, user_id=100, username="nonideality", chat_id=-100123, text="вопрос") == "stranger"
+
+
+def test_update_dotenv_keeps_other_lines(tmp_path):
+    from src.transport.telegram_logic import update_dotenv
+    p = tmp_path / "dotenv_test"
+    p.write_text("# комментарий\nCLAUDE_CLI=claude\nTELEGRAM_ALLOWED_IDS=old:1\n", "utf-8")
+    update_dotenv(p, "TELEGRAM_ALLOWED_IDS", "a:2")
+    assert p.read_text("utf-8") == "# комментарий\nCLAUDE_CLI=claude\nTELEGRAM_ALLOWED_IDS=a:2\n"
+
+
+def test_answer_goes_to_asker(env):
+    root, q, st, cfg = env
+    handle_text("вопрос", state=st, queue=q, cfg=cfg, chat_id=200)
+    sent = []
+
+    async def runner(tid):
+        return RunResult(True, answer="ответ")
+
+    async def send(t, chat=None):
+        sent.append((t, chat))
+
+    assert _run(process_one(root=root, queue=q, state=st, cfg=cfg, runner=runner, send=send)) == "done"
+    assert sent == [("ответ", 200)]
