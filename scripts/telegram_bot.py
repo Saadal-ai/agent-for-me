@@ -1,0 +1,94 @@
+"""Telegram-приёмник владельца (aiogram 3, long polling, открытых портов нет).
+
+  .venv\\Scripts\\python.exe -X utf8 scripts\\telegram_bot.py
+Нужны в .env: TELEGRAM_BOT_TOKEN, TELEGRAM_OWNER_ID, при необходимости CLAUDE_BIN (путь к claude).
+Включается в config/telegram.yaml (enabled: true). Инструкция: docs/TELEGRAM.md.
+"""
+from __future__ import annotations
+
+import asyncio
+import logging
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from src.core.llm.session_backend import run_task  # noqa: E402
+from src.core.queue import Queue  # noqa: E402
+from src.transport.telegram_logic import (Config, RedactFilter, Secrets, State, handle_text,  # noqa: E402
+                                          is_owner, log_stranger, process_one, read_dotenv, split_message)
+
+LOG = ROOT / "logs" / "telegram.log"
+
+
+def setup_logging(token: str) -> None:
+    LOG.parent.mkdir(parents=True, exist_ok=True)
+    handler = logging.FileHandler(LOG, encoding="utf-8")
+    handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s"))
+    handler.addFilter(RedactFilter(token))
+    logging.basicConfig(level=logging.INFO, handlers=[handler])
+
+
+async def main() -> int:
+    cfg = Config.load(ROOT / "config" / "telegram.yaml")
+    if not cfg.enabled:
+        print("Telegram выключен: config/telegram.yaml, enabled: false")
+        return 1
+    try:
+        secrets = Secrets.from_env(read_dotenv(ROOT / ".env"))
+    except ValueError as e:
+        print(e)
+        return 1
+    setup_logging(secrets.token)
+
+    from aiogram import Bot, Dispatcher
+    from aiogram.types import Message
+
+    bot = Bot(secrets.token)
+    dp = Dispatcher()
+    queue = Queue(ROOT)
+    state = State(ROOT)
+    lock = asyncio.Lock()  # один запуск Claude Code за раз
+
+    async def send(text: str) -> None:
+        for part in split_message(text):
+            await bot.send_message(secrets.owner_id, part)
+
+    @dp.message()
+    async def on_message(message: Message) -> None:
+        uid = message.from_user.id if message.from_user else None
+        if not is_owner(uid, secrets) or message.chat.id != secrets.owner_id:
+            log_stranger(ROOT, state)  # чужим не отвечаем
+            return
+        if message.document or message.photo or message.voice or message.video:
+            await message.answer("Вложения пока не принимаю: они пойдут через inbox и читателя (этап L5).")
+            return
+        await message.answer(handle_text(message.text or "", state=state, queue=queue, cfg=cfg))
+
+    async def runner(task_id: str):
+        return await run_task(ROOT, secrets.claude_bin, task_id, timeout_s=cfg.run_timeout_min * 60,
+                              max_turns=cfg.max_turns)
+
+    async def worker() -> None:
+        while True:
+            async with lock:
+                try:
+                    what = await process_one(root=ROOT, queue=queue, state=state, cfg=cfg, runner=runner, send=send)
+                except Exception:  # noqa: BLE001 — обработчик не должен умирать
+                    logging.exception("worker")
+                    what = "error"
+            logging.info("worker: %s", what)
+            await asyncio.sleep(cfg.pause_between_runs_s if what in ("done", "retry", "failed", "error") else 10)
+
+    try:
+        await send("Бот запущен. Если вы писали, пока компьютер был выключен, и не получили ответа, повторите вопрос.")
+    except Exception:  # noqa: BLE001
+        logging.exception("startup message")
+    asyncio.create_task(worker())
+    await dp.start_polling(bot, allowed_updates=["message"])
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(asyncio.run(main()))

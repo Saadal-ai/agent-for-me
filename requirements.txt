@@ -2,4 +2,4 @@ pyyaml>=6
 snowballstemmer>=2.2
 pytest>=8
 truststore>=0.9   # проверка SSL через хранилище сертификатов Windows
-# позже, этап L4: aiogram>=3
+aiogram>=3.13,<4   # этап L4: Telegram-транспорт
