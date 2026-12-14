@@ -1,0 +1,36 @@
+{
+  "permissions": {
+    "defaultMode": "dontAsk",
+    "allow": [
+      "Read(./**)",
+      "Edit(./outbox/**)",
+      "Edit(./learning/cases/**)",
+      "Edit(./work/**)",
+      "Edit(./logs/**)",
+      "Bash(.venv/Scripts/python.exe -X utf8 -m src.cli *)",
+      "Bash(python -X utf8 -m src.cli *)",
+      "Skill",
+      "Agent"
+    ],
+    "deny": [
+      "Read(./.env)", "Edit(./.env)",
+      "Read(//c/**)", "Edit(//c/**)",
+      "Read(~/**)", "Edit(~/**)",
+      "WebFetch", "WebSearch",
+      "Bash(git *)", "Bash(curl *)", "Bash(pip *)", "Bash(rm *)", "Bash(del *)",
+      "Bash(Remove-Item *)", "Bash(powershell *)", "Bash(cmd *)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Write|Edit|MultiEdit|Glob|Grep|NotebookEdit",
+        "hooks": [{"type": "command", "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_paths.py\""}]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [{"type": "command", "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_bash.py\""}]
+      }
+    ]
+  }
+}
