@@ -14,7 +14,9 @@ TOKEN = "123456:TEST-token-not-real"
 
 @pytest.fixture()
 def env(tmp_path):
-    return tmp_path, Queue(tmp_path), State(tmp_path), Config(enabled=True, max_attempts=2, max_auto_runs_per_day=2)
+    st = State(tmp_path)
+    st.cli_path = "claude"  # мок: CLI «найден»
+    return tmp_path, Queue(tmp_path), st, Config(enabled=True, max_attempts=2, max_auto_runs_per_day=2)
 
 
 def test_secrets_required_and_owner_check():
@@ -160,3 +162,36 @@ def test_auto_settings_profile_is_narrow():
                              "Bash(.venv/Scripts/python.exe -X utf8 -m src.cli", "Bash(python -X utf8 -m src.cli",
                              "Skill", "Agent")) for a in allow)
     assert "WebFetch" in deny and "Read(./.env)" in deny
+
+
+def test_cli_name_from_env_and_alias():
+    base = {"TELEGRAM_BOT_TOKEN": TOKEN, "TELEGRAM_OWNER_ID": "1"}
+    assert Secrets.from_env({**base, "CLAUDE_CLI": "D:/x/claude.exe"}).claude_bin == "D:/x/claude.exe"
+    assert Secrets.from_env({**base, "CLAUDE_BIN": "old.exe"}).claude_bin == "old.exe"
+
+
+def test_find_cli_with_mock(tmp_path):
+    from src.transport.telegram_logic import find_cli
+    assert find_cli("claude", which=lambda n: None) is None
+    assert find_cli("claude", which=lambda n: "C:/bin/claude.exe") == "C:/bin/claude.exe"
+    exe = tmp_path / "claude.exe"
+    assert find_cli(str(exe)) is None
+    exe.write_text("x", "utf-8")
+    assert find_cli(str(exe)) == str(exe)
+
+
+def test_no_cli_keeps_queue_and_says_so(env):
+    root, q, st, cfg = env
+    st.cli_path = None
+    reply = handle_text("вопрос", state=st, queue=q, cfg=cfg)
+    assert "CLI не найден" in reply and len(q.pending()) == 1
+    assert "CLI не найден" in handle_text("/status", state=st, queue=q, cfg=cfg)
+
+    async def runner(tid):  # не должен вызываться
+        raise AssertionError
+
+    async def send(t):
+        pass
+
+    assert _run(process_one(root=root, queue=q, state=st, cfg=cfg, runner=runner, send=send)) == "no_cli"
+    assert q.pending()[0]["status"] == "queued"
