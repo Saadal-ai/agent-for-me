@@ -25,7 +25,14 @@ def test_paths_inside_allowed(path):
     assert run("guard_paths.py", {"file_path": path}) == 0
 
 
-@pytest.mark.parametrize("path", [HOME_SSH, "../outside.txt", ".env", str(ROOT / ".env"), "C:/Windows/system.ini"])
+WINDOWS_ONLY = pytest.mark.skipif(sys.platform != "win32",
+                                  reason="путь с буквой диска (C:/...) абсолютный только в Windows; в Linux это относительный путь")
+
+
+@pytest.mark.parametrize("path", [
+    pytest.param(HOME_SSH, marks=WINDOWS_ONLY), "../outside.txt", ".env", str(ROOT / ".env"),
+    pytest.param("C:/Windows/system.ini", marks=WINDOWS_ONLY),
+])
 def test_paths_outside_or_secret_blocked(path):
     assert run("guard_paths.py", {"file_path": path}) == 2
 
