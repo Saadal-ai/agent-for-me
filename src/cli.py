@@ -49,13 +49,15 @@ def main(argv=None) -> int:
         lang = args.lang or detect_language(args.query)
         for r in search(con, args.query, language=lang, k=args.k):
             mark = " (неофиц. перевод)" if r["unofficial_translation"] else ""
-            print(f"[{r['code']} ст. {r['article']} ч. {r['part']}]{mark} {r['article_title']}\n    {r['text'][:300]}\n")
+            unit = "п." if r["code"] == "PDD" else "ст."
+            print(f"[{r['code']} {unit} {r['article']} ч. {r['part']}]{mark} {r['article_title']}\n    {r['text'][:300]}\n")
         return 0
     if args.cmd == "article":
         rows = store.get_part(con, args.code, args.article, language=args.lang)
         if not rows:
             print("Нет в базе."); return 1
-        print(f"{args.code} ст. {args.article}. {rows[0]['article_title']}  ({rows[0]['source_url']}, загружено {rows[0]['fetched_at']})")
+        unit = "п." if args.code == "PDD" else "ст."
+        print(f"{args.code} {unit} {args.article}. {rows[0]['article_title']}  ({rows[0]['source_url']}, загружено {rows[0]['fetched_at']})")
         for r in rows:
             mark = " [неофиц. перевод]" if r["unofficial_translation"] else ""
             print(f"  ч. {r['part']}{mark}: {r['text']}")

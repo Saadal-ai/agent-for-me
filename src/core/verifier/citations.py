@@ -64,7 +64,7 @@ def check_answer(con, answer: str, *, quote_language: str = "ru") -> CheckResult
                 continue
             for r in rows:
                 parts_text.append(normalize_quote(r["text"]))
-                if r["unofficial_translation"]:
+                if r["unofficial_translation"] and "неофиц" not in line.lower():
                     res.warnings.append(f"строка {ln}: {code} {_unit(code)} {art} ч. {r['part']} на русском это неофициальный перевод; официальный текст узбекский")
                 if r["status"] != "действует":
                     res.errors.append(f"строка {ln}: {code} {_unit(code)} {art} ч. {r['part']} имеет статус «{r['status']}»")
