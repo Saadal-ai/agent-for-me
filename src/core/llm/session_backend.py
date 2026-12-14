@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -41,6 +42,14 @@ def build_command(claude_bin: str, task_id: str, *, max_turns: int = 40) -> list
         "--output-format", "text",
         "--no-session-persistence",
     ]
+
+
+def find_cli(cli: str, which=shutil.which) -> str | None:
+    """Полный путь к Claude Code CLI или None. Путь из .env проверяется как файл, имя ищется в PATH."""
+    p = Path(cli)
+    if p.is_absolute() or len(p.parts) > 1:
+        return str(p) if p.is_file() else None
+    return which(cli)
 
 
 @dataclass
