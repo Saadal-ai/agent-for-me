@@ -4,6 +4,7 @@
   article KoAP 289 [--lang uz]                 текст статьи
   check outbox/ответ.md [--lang ru]            детерминированная проверка ссылок и цитат
   brv 15.09.2026 [кратность]                   БРВ на дату и сумма штрафа
+  research-apply work/research/<файл>.json     кандидаты в источники и запросы владельцу (из субагента research)
 Ответ по смыслу пишет сессия Claude Code по .claude/skills/legal-answer.
 """
 from __future__ import annotations
@@ -28,7 +29,23 @@ def main(argv=None) -> int:
     c = sub.add_parser("check"); c.add_argument("file"); c.add_argument("--lang", default="ru")
     b = sub.add_parser("brv"); b.add_argument("date"); b.add_argument("multiple", nargs="?", type=float)
     cd = sub.add_parser("cards"); cd.add_argument("task_id")
+    rs = sub.add_parser("research-apply"); rs.add_argument("file")
     args = ap.parse_args(argv)
+
+    if args.cmd == "research-apply":
+        from .core.research import apply_file
+        from .core.review_queue import ReviewQueue
+        p = Path(args.file).resolve()
+        if Path("work/research").resolve() not in p.parents:
+            print("файл должен лежать в work/research/"); return 1
+        res = apply_file(Path("."), p, ReviewQueue(Path(".")))
+        for e in res["errors"]:
+            print("  ошибка схемы:", e)
+        for cid, status, url in res["sources"]:
+            print(f"  источник {cid}: {status} ({url})")
+        for topic, why in res["requests"]:
+            print(f"  запрос «{topic}»: {why}")
+        return 1 if res["errors"] else 0
 
     if args.cmd == "cards":
         import re as _re

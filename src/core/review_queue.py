@@ -73,6 +73,9 @@ class ReviewQueue:
         self._write(item)
         if item["kind"] == "example":
             self._apply_example(item)
+        elif item["kind"] in ("source", "request"):
+            from .research import apply_decision
+            apply_decision(self.root, item)
         return item
 
     def _apply_example(self, item: dict) -> None:
@@ -117,10 +120,20 @@ def digest_due(now: datetime, *, digest_time: str, quiet_hours: str, last_sent_d
     return local.time() >= _hm(digest_time)
 
 
+MAX_REQUESTS_PER_DIGEST = 3  # PLATFORM.md, раздел 9: не более 3 запросов владельцу в день (дайджест раз в день)
+
+
 def digest_cards(items: list[dict], limit: int = 10) -> list[tuple[str, str]]:
-    """(текст карточки, id) для первых limit карточек; текст без разметки."""
+    """(текст карточки, id) для первых limit карточек; запросов владельцу не больше 3; текст без разметки."""
     out = []
-    for i in items[:limit]:
+    picked, n_req = [], 0
+    for i in items:
+        if i.get("kind") == "request":
+            if n_req >= MAX_REQUESTS_PER_DIGEST:
+                continue
+            n_req += 1
+        picked.append(i)
+    for i in picked[:limit]:
         text = f"[{i['level']}] {i['title']}\n{i['summary']}"
         if i.get("ref"):
             text += f"\nСсылка: {i['ref']}"

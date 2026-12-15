@@ -27,11 +27,13 @@ def main() -> int:
         rows = [r for r in rows if r["split"] == a.split]
     con = store.connect(ROOT / store.DEFAULT_DB)
     ok = 0
+    ok_agent = 0
     by: dict[str, list[int]] = {}
     for r in rows:
         rt = route(con, r["text"])
         good = rt.agent == r["agent"] and rt.domain == r["domain"]
         ok += good
+        ok_agent += rt.agent == r["agent"]
         by.setdefault(r["domain"], [0, 0])
         by[r["domain"]][0] += good
         by[r["domain"]][1] += 1
@@ -39,7 +41,8 @@ def main() -> int:
             print(f"{r['id']}: ждали {r['agent']}/{r['domain']}, получили {rt.agent}/{rt.domain} "
                   f"({rt.confidence}) {r['text'][:70]}")
     print(f"маршруты {a.split}: {ok}/{len(rows)} = {ok / len(rows):.0%}; "
-          + ", ".join(f"{d}: {v[0]}/{v[1]}" for d, v in sorted(by.items())))
+          + ", ".join(f"{d}: {v[0]}/{v[1]}" for d, v in sorted(by.items()))
+          + f"; только агент: {ok_agent}/{len(rows)}")
     return 0
 
 
