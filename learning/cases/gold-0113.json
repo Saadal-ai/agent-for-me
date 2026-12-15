@@ -1,0 +1,43 @@
+{
+ "id": "case-gold-0113",
+ "gold_id": "gold-0113",
+ "lang": "uz",
+ "origin": "nk",
+ "split": "test",
+ "risk": "medium",
+ "question": "Soliq auditi natijasi bo'yicha qarorga qancha muddatda shikoyat qilsa bo'ladi?",
+ "answer_file": "outbox/gold_test/gold-0113.uz.md",
+ "sources_used": [
+  "KAS 186:1",
+  "KAS 186:3",
+  "NK 159:8",
+  "NK 160:1",
+  "NK 160:3",
+  "NK 230:4",
+  "NK 231:1",
+  "NK 231:3",
+  "NK 231:7",
+  "NK 232:1",
+  "NK 232:2",
+  "NK 232:3",
+  "NK 232:4",
+  "NK 233:1",
+  "NK 233:2",
+  "NK 233:3",
+  "NK 233:8",
+  "NK 235:13",
+  "NK 235:16"
+ ],
+ "gaps_marked_unknown": [
+  "Mutaxassis tomonidan tekshirilmagan.** Umumiy ma’lumot, yurist maslahati emas. Manba: Soliq kodeksi (SK) va Ma’muriy sud ishlarini yuritish to‘g‘risidagi kodeks (MSIYuTK), lex.uz, 15.12.2026 da yuklan",
+  "1. Qaror sizga qachon topshirilganini aniqlang (imzo qo‘yilgan sana yoki pochta orqali kelgan bo‘lsa, quyidagi qoida). Muddatni shu sanadan hisoblash xavfsizroq. [?] (Qonunda muddat “bilgan yoki bilis",
+  "Soliq qarori uchun sudga boshqa (maxsus) muddat bormi va avval yuqori soliq organiga shikoyat qilish majburiymi, bazada aniq norma topmadim. [?] Shuning uchun xavfsizroq yo‘l: bir oylik muddatni o‘tka",
+  "Sudga umumiy muddat: 6 oy, agar qonunda boshqa muddat bo‘lmasa ([MSIYuTK 186-modda 1-qism (uz)]) [T1]; soliq ishlari uchun maxsus muddat topilmadi [?].",
+  "Umumiy ma’lumot, yurist maslahati emas · SK va MSIYuTK, lex.uz, 15.12.2026 da yuklangan rasmiy o‘zbekcha matn; voqea sanasi 15.12.2026 deb olindi · Mutaxassis tomonidan tekshirilmagan · `[T1]` SK 159,"
+ ],
+ "verification": {
+  "deterministic": "ПРОЙДЕНО",
+  "specialist": "нет"
+ },
+ "owner_feedback": null
+}

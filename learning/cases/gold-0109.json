@@ -1,0 +1,42 @@
+{
+ "id": "case-gold-0109",
+ "gold_id": "gold-0109",
+ "lang": "uz",
+ "origin": "nk",
+ "split": "test",
+ "risk": "medium",
+ "question": "Soliq inspeksiyasi 5 yil oldingi soliq uchun jarima solmoqchi. Mumkinmi?",
+ "answer_file": "outbox/gold_test/gold-0109.uz.md",
+ "sources_used": [
+  "KoAP 36:1",
+  "NK 140:10",
+  "NK 156:24",
+  "NK 159:5",
+  "NK 213:1",
+  "NK 213:4",
+  "NK 217:1",
+  "NK 217:2",
+  "NK 217:3",
+  "NK 217:4",
+  "NK 217:5",
+  "NK 224:1",
+  "NK 224:2",
+  "NK 231:3",
+  "NK 232:3",
+  "NK 88:2",
+  "NK 88:3",
+  "NK 88:4"
+ ],
+ "gaps_marked_unknown": [
+  "Qisqacha.** Umumiy qoidaga ko'ra yo'q: Soliq kodeksi bo'yicha javobgarlikka tortish muddati uch yil [NK 217-modda 1-qism (uz)] [T1]. Soliqni to'lamaslik uchun bu uch yil soliq davri tugaganidan keying",
+  "4. Barcha hujjatlar va konvertlarni sanasi bilan saqlang [?] (amaliy maslahat, norma topilmadi).",
+  "Agar jarima ma'muriy (MJtK bo'yicha, Soliq kodeksi bo'yicha emas) bo'lsa: «Маъмурий жазо ҳуқуқбузарлик содир этилган кундан бошлаб, давом этаётган ҳуқуқбузарликлар учун эса, ҳуқуқбузарлик аниқланган к",
+  "Agar qarorda muddat to'xtatilgani ko'rsatilgan bo'lsa, soliq imtiyoz yoki to'lov muddatini o'zgartirish bilan bog'liq bo'lsa (da'vo muddati uzoqroq bo'lishi mumkin), yoki summa katta bo'lsa: jinoiy ja",
+  "Umumiy ma'lumot, advokat maslahati emas. O'zbekiston Respublikasi Soliq kodeksi va Ma'muriy javobgarlik to'g'risidagi kodeks, lex.uz dan rasmiy o'zbekcha matn, bazaga 15.12.2026 da yuklangan; bazada a"
+ ],
+ "verification": {
+  "deterministic": "ПРОЙДЕНО",
+  "specialist": "нет"
+ },
+ "owner_feedback": null
+}

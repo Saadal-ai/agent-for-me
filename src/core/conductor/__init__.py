@@ -14,15 +14,36 @@ from ..knowledge.normalize import detect_language
 from ..retrieval.search import search
 
 DOMAIN_OF_CODE = {"KoAP": "admin", "PDD": "admin", "OVD": "admin", "KAS": "admin", "OBR": "admin",
-                  "UK": "criminal", "UPK": "criminal", "PROK": "criminal", "TK": "labor"}
+                  "UK": "criminal", "UPK": "criminal", "PROK": "criminal", "TK": "labor",
+                  "NK": "tax"}
 DOMAIN_TITLES = {"admin": "административное (КоАП, ПДД, ОВД)", "criminal": "уголовное (УК, УПК)",
-                 "labor": "трудовое (ТК)"}
+                 "labor": "трудовое (ТК)",
+                 "tax": "налоговое право в части прав, проверок, ответственности и обжалования (НК)"}
 
 URGENT_RE = re.compile(
     r"задерж|арест|под страж|повестк|обыск|допрос|доставил|увез|отвез.*отдел|"
     r"ushla|qamo|tintuv|so.?roq|чақирув|ушла|қамо|тинтув|сўроқ|"
     r"прямо сейчас|сейчас.*(полиц|милиц|инспектор|сотрудник)", re.I)
+# «ushlab qoldi» про деньги это «удержал», а не «задержал»
+WITHHOLD_RE = re.compile(r"(oylik|maosh|ish haqi|soliq|pul|ойлик|маош|иш ҳақи|солиқ|пул)\w*\W+(\w+\W+)?(ushla|ушла)", re.I)
 # Темы других агентов и вне области: правила раньше поиска (поиск всегда что-то найдёт).
+# Налоги: права, проверки, пеня, санкции, давность, обжалование это право (юрист, НК);
+# расчёты, ставки, заполнение отчётности, бухгалтерия это финансовый агент (вне области сейчас).
+TAX_LEGAL_RE = re.compile(
+    r"налогов\w* (проверк|орган|инспек|правонаруш|аудит|задолжен|закон|кодекс|документ|деклараци)|"
+    r"налоговая|налоговую|налоговой|по налогам|"
+    r"пен[ияюе]\b|пеню|финансов\w* санкц|штраф|оштраф|давност|обжал|жалоб|налогоплательщ|недоимк|"
+    r"требовани\w* о погашени|отсрочк|рассрочк|срок|когда платить|до какого|вернуть|возврат|хранить|"
+    r"толку|неясност|суд\b|в суд|"
+    r"солиқ (текшир|органи|инспекц)|soliq (tekshir|organ|inspeks|audit)|солиқ аудит|"
+    r"солиқ тўловчи|soliq to.?lovchi|penya|пеня|jarima|жарима|шикоят|shikoyat|муддат|muddat|"
+    r"qachon|қачон|qaytar|қайтар|bo.?lib-bo.?lib|бўлиб-бўлиб|kechiktir|кечиктир", re.I)
+TAX_CALC_RE = re.compile(
+    r"посчитай|рассчитай|рассчитать|сколько (налога|платить|составит|будет)|ставк|заполн|проводк|бухгалт|"
+    r"баланс|оптимизир|сэкономить на налог|hisoblab|ҳисоблаб|hisoblang|qancha soliq|қанча солиқ|"
+    r"soliq qancha|солиқ қанча|stavka", re.I)
+TAX_WORD_RE = re.compile(r"налог|ндс|ндфл|солиқ|soliq|qqs|ққс", re.I)
+
 OUT_RULES = [
     ("finance", re.compile(r"налог|ндс|ндфл|соцналог|бухгалт|проводк|баланс|декларац|солиқ|soliq|"
                            r"qqs|ққс|кредит|ипотек|депозит|курс доллар|инвестиц", re.I)),
@@ -42,6 +63,7 @@ DOMAIN_HINTS = {
                            r"залог|повестк|взятк|оборон|преступлен|судимост|"
                            r"вред\w* здоров|телесн|подрал|драк|"
                            r"tergov|jinoy|жиноий|терговчи|гумон|гаров|mudofaa|мудофаа|qamoq|қамоқ|ehtiyot chora", re.I),
+    "tax": re.compile(r"налог|солиқ|soliq|ндс|ндфл|пеня|пени\b|финансов\w* санкц|налогоплательщ", re.I),
     "admin": re.compile(r"штраф|инспектор|дпс|гаи|протокол|водительск|права (забрал|отобрал)|машин|"
                         r"скорост|пдд|парков|пешеход|ремен|jarima|инспектор|haydovchi|ҳайдовчи|тезлик|tezlik", re.I),
 }
@@ -52,7 +74,7 @@ LABOR_PRIOR = 0.3
 @dataclass
 class Route:
     agent: str                     # legal | finance | none
-    domain: str                    # admin | criminal | labor | finance | civil_family | other
+    domain: str                    # admin | criminal | labor | tax | finance | civil_family | other
     language: str
     urgent: bool
     risk: str                      # low | medium | high
@@ -64,8 +86,11 @@ class Route:
 
 def route(con, text: str, *, k: int = 10) -> Route:
     lang = detect_language(text)
-    urgent = bool(URGENT_RE.search(text))
+    urgent = bool(URGENT_RE.search(text)) and not WITHHOLD_RE.search(text)
+    tax_legal = bool(TAX_WORD_RE.search(text) and TAX_LEGAL_RE.search(text) and not TAX_CALC_RE.search(text))
     for domain, rx in OUT_RULES:
+        if domain == "finance" and tax_legal:
+            continue
         if rx.search(text):
             # срочное правовое (задержали и т. п.) всё равно к юристу, даже если упомянут налог
             if urgent:
@@ -83,6 +108,8 @@ def route(con, text: str, *, k: int = 10) -> Route:
             votes[d] = votes.get(d, 0.0) + 1.0 / (i + 1)
     s_total = sum(votes.values()) or 1.0
     votes = {d: v / s_total for d, v in votes.items()}  # доли поиска (сумма 1), к ним подсказки по словам
+    if "tax" in votes and not TAX_WORD_RE.search(text):
+        votes["tax"] *= LABOR_PRIOR  # НК огромен: без налоговых слов его голоса шум
     if "labor" in votes and not DOMAIN_HINTS["labor"].search(text):
         # ТК большой и написан общими словами («работник», «требование»): без трудовых слов в вопросе
         # его голоса поиска почти всегда шум
@@ -91,11 +118,17 @@ def route(con, text: str, *, k: int = 10) -> Route:
         n = len(rx.findall(text))
         if n:
             votes[d] = votes.get(d, 0.0) + HINT_WEIGHT * min(n, 2)
+    if tax_legal:
+        # налоговое слово вместе с правовым (срок, штраф, жалоба, возврат): налоговое право
+        votes["tax"] = votes.get("tax", 0.0) + HINT_WEIGHT
     if not votes:
         return Route("legal", "admin", lang, urgent, "high" if urgent else "medium", 0.2, False,
                      "в базе ничего не нашлось: уточнить у владельца", votes)
     total = sum(votes.values())
     domain = max(votes, key=votes.get)
     conf = round(votes[domain] / total, 2)
+    if urgent and domain == "tax":
+        # задержание или обыск по налоговому делу это уголовный процесс (УПК), а не НК
+        domain = "criminal"
     risk = "high" if urgent or domain == "criminal" else "medium"
     return Route("legal", domain, lang, urgent, risk, conf, False, DOMAIN_TITLES[domain], votes)
