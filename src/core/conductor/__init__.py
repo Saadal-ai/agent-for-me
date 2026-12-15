@@ -1,0 +1,101 @@
+"""Дирижёр (PLATFORM.md, раздел 6), шаг «классификация» без модели.
+
+route(text) → Route: агент, отрасль, срочность, риск, уверенность, вне области.
+Отрасль определяется голосованием по поиску в базе законов (какие акты отвечают на вопрос),
+вне области и срочность: правила (они приоритетнее оценки, раздел 6, п. 2).
+Когда появится второй агент (финансы), его правила добавятся в agents/registry.yaml и сюда.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+
+from ..knowledge.normalize import detect_language
+from ..retrieval.search import search
+
+DOMAIN_OF_CODE = {"KoAP": "admin", "PDD": "admin", "OVD": "admin", "KAS": "admin", "OBR": "admin",
+                  "UK": "criminal", "UPK": "criminal", "PROK": "criminal", "TK": "labor"}
+DOMAIN_TITLES = {"admin": "административное (КоАП, ПДД, ОВД)", "criminal": "уголовное (УК, УПК)",
+                 "labor": "трудовое (ТК)"}
+
+URGENT_RE = re.compile(
+    r"задерж|арест|под страж|повестк|обыск|допрос|доставил|увез|отвез.*отдел|"
+    r"ushla|qamo|tintuv|so.?roq|чақирув|ушла|қамо|тинтув|сўроқ|"
+    r"прямо сейчас|сейчас.*(полиц|милиц|инспектор|сотрудник)", re.I)
+# Темы других агентов и вне области: правила раньше поиска (поиск всегда что-то найдёт).
+OUT_RULES = [
+    ("finance", re.compile(r"налог|ндс|ндфл|соцналог|бухгалт|проводк|баланс|декларац|солиқ|soliq|"
+                           r"qqs|ққс|кредит|ипотек|депозит|курс доллар|инвестиц", re.I)),
+    ("other", re.compile(r"погод|рецепт|фильм|python|javascript|программир|переведи|перевод текста|"
+                         r"анекдот|стих|ob-?havo|ob havo|об-ҳаво", re.I)),
+    ("civil_family", re.compile(r"развод|алимент|наследств|завещан|ажрашиш|ajrash|meros|мерос|"
+                                r"договор (купли|аренды|займа)|аренд|квартир.*(купить|продать)", re.I)),
+]
+
+
+# Подсказки отрасли по словам вопроса: добавляются к голосам поиска (поиск путает «работник» и «сотрудник»).
+DOMAIN_HINTS = {
+    "labor": re.compile(r"работодател|зарплат|заработн|уволи|уволь|увольн|отпуск|трудов|начальник|испытательн|"
+                        r"сверхуроч|декрет|больничн|ish ?beruvchi|ishdan|mehnat|ish haqi|иш берувчи|ишдан|"
+                        r"меҳнат|иш ҳақи|ta.?til|таътил", re.I),
+    "criminal": re.compile(r"следовател|уголовн|подозрева|обвиня|меру? пресечени|под страж|домашн\w* арест|"
+                           r"залог|повестк|взятк|оборон|преступлен|судимост|"
+                           r"вред\w* здоров|телесн|подрал|драк|"
+                           r"tergov|jinoy|жиноий|терговчи|гумон|гаров|mudofaa|мудофаа|qamoq|қамоқ|ehtiyot chora", re.I),
+    "admin": re.compile(r"штраф|инспектор|дпс|гаи|протокол|водительск|права (забрал|отобрал)|машин|"
+                        r"скорост|пдд|парков|пешеход|ремен|jarima|инспектор|haydovchi|ҳайдовчи|тезлик|tezlik", re.I),
+}
+HINT_WEIGHT = 1.0
+LABOR_PRIOR = 0.3
+
+
+@dataclass
+class Route:
+    agent: str                     # legal | finance | none
+    domain: str                    # admin | criminal | labor | finance | civil_family | other
+    language: str
+    urgent: bool
+    risk: str                      # low | medium | high
+    confidence: float
+    out_of_scope: bool = False
+    reason: str = ""
+    votes: dict = field(default_factory=dict)
+
+
+def route(con, text: str, *, k: int = 10) -> Route:
+    lang = detect_language(text)
+    urgent = bool(URGENT_RE.search(text))
+    for domain, rx in OUT_RULES:
+        if rx.search(text):
+            # срочное правовое (задержали и т. п.) всё равно к юристу, даже если упомянут налог
+            if urgent:
+                break
+            agent = "none"
+            why = {"finance": "финансовый агент ещё не создан (OPERATIONS.md, фаза 3)",
+                   "other": "вопрос не правовой",
+                   "civil_family": "гражданское и семейное право: ГК и СК в базе не загружены"}[domain]
+            return Route(agent, domain, lang, False, "low", 0.9, True, why)
+    rows = search(con, text, language=lang, k=k)
+    votes: dict[str, float] = {}
+    for i, r in enumerate(rows):
+        d = DOMAIN_OF_CODE.get(r["code"])
+        if d:
+            votes[d] = votes.get(d, 0.0) + 1.0 / (i + 1)
+    s_total = sum(votes.values()) or 1.0
+    votes = {d: v / s_total for d, v in votes.items()}  # доли поиска (сумма 1), к ним подсказки по словам
+    if "labor" in votes and not DOMAIN_HINTS["labor"].search(text):
+        # ТК большой и написан общими словами («работник», «требование»): без трудовых слов в вопросе
+        # его голоса поиска почти всегда шум
+        votes["labor"] *= LABOR_PRIOR
+    for d, rx in DOMAIN_HINTS.items():
+        n = len(rx.findall(text))
+        if n:
+            votes[d] = votes.get(d, 0.0) + HINT_WEIGHT * min(n, 2)
+    if not votes:
+        return Route("legal", "admin", lang, urgent, "high" if urgent else "medium", 0.2, False,
+                     "в базе ничего не нашлось: уточнить у владельца", votes)
+    total = sum(votes.values())
+    domain = max(votes, key=votes.get)
+    conf = round(votes[domain] / total, 2)
+    risk = "high" if urgent or domain == "criminal" else "medium"
+    return Route("legal", domain, lang, urgent, risk, conf, False, DOMAIN_TITLES[domain], votes)

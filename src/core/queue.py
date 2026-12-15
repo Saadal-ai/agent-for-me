@@ -51,10 +51,11 @@ class Queue:
         return out
 
     def next_task(self) -> dict | None:
-        for t in self.pending():
-            if t["status"] in ("queued", "running"):  # running после сбоя питания тоже берём заново
-                return t
-        return None
+        """Срочные (route.urgent: задержали, обыск, повестка) первыми, дальше по времени постановки."""
+        ready = [t for t in self.pending() if t["status"] in ("queued", "running")]  # running после сбоя питания
+        if not ready:
+            return None
+        return sorted(ready, key=lambda t: not (t.get("route") or {}).get("urgent", False))[0]
 
     def update(self, task: dict, **changes) -> dict:
         task.update(changes)
