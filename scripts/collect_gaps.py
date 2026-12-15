@@ -33,7 +33,10 @@ def main() -> int:
              "Сгенерировано scripts/collect_gaps.py. Вход для субагента research.", ""]
     for g, srcs in sorted(gaps.items()):
         lines.append(f"- {g} (отчёты: {', '.join(sorted(set(srcs)))})")
-    (ROOT / "reports" / "gaps.md").write_text("\n".join(lines) + "\n", "utf-8")
+    out = ROOT / "reports" / "gaps.md"
+    old = out.read_text("utf-8") if out.exists() else ""
+    done = old[old.index("## Разобрано"):] if "## Разобрано" in old else ""  # ручные разборы не теряем
+    out.write_text("\n".join(lines) + "\n" + ("\n" + done if done else ""), "utf-8")
     print(f"пробелов: {len(gaps)} → reports/gaps.md")
     return 0
 
