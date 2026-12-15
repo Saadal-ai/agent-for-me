@@ -8,17 +8,22 @@ id пишутся в TELEGRAM_ALLOWED_IDS), при необходимости CL
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
+
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.core.llm import get_backend, read_mode  # noqa: E402
 from src.core.queue import Queue  # noqa: E402
+from src.core.review_queue import TASHKENT, ReviewQueue, digest_cards, digest_due, parse_callback  # noqa: E402
 from src.transport.telegram_logic import (CLI_MISSING, Config, RedactFilter, Secrets, State, authorize,  # noqa: E402
-                                          handle_text, log_stranger, pair, process_one, read_dotenv,
+                                          handle_text, is_owner, log_stranger, pair, process_one, read_dotenv,
                                           split_message)
 
 LOG = ROOT / "logs" / "telegram.log"
@@ -46,7 +51,7 @@ async def main() -> int:
     setup_logging(secrets.token)
 
     from aiogram import Bot, Dispatcher
-    from aiogram.types import Message
+    from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
 
     bot = Bot(secrets.token)
     dp = Dispatcher()
@@ -77,6 +82,60 @@ async def main() -> int:
                 except Exception:  # noqa: BLE001 — один недоступный чат не мешает другим
                     logging.exception("send")
 
+    reviews = ReviewQueue(ROOT)
+    sched = yaml.safe_load((ROOT / "config" / "schedule.yaml").read_text("utf-8"))
+    digest_state = ROOT / "logs" / "digest_state.json"
+
+    async def send_digest(chat_id: int | None = None) -> int:
+        """Карточки уровня B с кнопками «да» / «нет» (PLATFORM.md, раздел 10.3). Модель не нужна."""
+        cards = digest_cards(reviews.pending())
+        targets = [chat_id] if chat_id is not None else sorted(secrets.allowed_ids)
+        for target in targets:
+            if not cards:
+                await bot.send_message(target, "На одобрение ничего нет.")
+            for text, rid in cards:
+                kb = InlineKeyboardMarkup(inline_keyboard=[[
+                    InlineKeyboardButton(text="Да", callback_data=f"rv:{rid}:y"),
+                    InlineKeyboardButton(text="Нет", callback_data=f"rv:{rid}:n")]])
+                await bot.send_message(target, text, reply_markup=kb)
+        for _, rid in cards:
+            reviews.mark_sent(rid)
+        return len(cards)
+
+    @dp.callback_query()
+    async def on_callback(query: CallbackQuery) -> None:
+        uid = query.from_user.id if query.from_user else None
+        if not is_owner(uid, secrets):
+            log_stranger(ROOT, state)
+            return
+        parsed = parse_callback(query.data or "")
+        if not parsed:
+            await query.answer("Не понял кнопку.")
+            return
+        rid, ok = parsed
+        item = reviews.decide(rid, ok)
+        if not item:
+            await query.answer("Карточка не найдена.")
+            return
+        await query.answer("Записал: да." if item["status"] == "approved" else
+                           "Записал: нет." if item["status"] == "rejected" else "Уже решено.")
+        logging.info("review %s: %s", rid, item["status"])
+
+    async def digest_loop() -> None:
+        while True:
+            try:
+                last = json.loads(digest_state.read_text("utf-8")).get("day") if digest_state.exists() else None
+                now = datetime.now(timezone.utc)
+                if not state.paused and digest_due(now, digest_time=sched.get("digest_time", "20:00"),
+                                                   quiet_hours=sched.get("quiet_hours", "22:00-08:00"),
+                                                   last_sent_day=last):
+                    if reviews.pending():
+                        await send_digest()
+                    digest_state.write_text(json.dumps({"day": now.astimezone(TASHKENT).date().isoformat()}), "utf-8")
+            except Exception:  # noqa: BLE001
+                logging.exception("digest")
+            await asyncio.sleep(300)
+
     @dp.message()
     async def on_message(message: Message) -> None:
         uid = message.from_user.id if message.from_user else None
@@ -91,6 +150,9 @@ async def main() -> int:
             await message.answer("Аккаунт привязан. Теперь можно задавать вопросы: просто текстом или /legal <вопрос>.")
         if message.document or message.photo or message.voice or message.video:
             await message.answer("Вложения пока не принимаю: они пойдут через inbox и читателя (этап L5).")
+            return
+        if (message.text or "").strip().split("@")[0].lower() == "/review":
+            await send_digest(message.chat.id)
             return
         await message.answer(handle_text(message.text or "", state=state, queue=queue, cfg=cfg, chat_id=message.chat.id))
 
@@ -117,7 +179,8 @@ async def main() -> int:
     except Exception:  # noqa: BLE001
         logging.exception("startup message")
     asyncio.create_task(worker())
-    await dp.start_polling(bot, allowed_updates=["message"])
+    asyncio.create_task(digest_loop())
+    await dp.start_polling(bot, allowed_updates=["message", "callback_query"])
     return 0
 
 

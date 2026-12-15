@@ -1,0 +1,12 @@
+{
+ "id": "ex-gold-0079",
+ "kind": "example",
+ "level": "B",
+ "title": "Образцовый ответ? Ish beruvchi meni jarimaga tortmoqchi. Intizomiy jarima qancha bo'lishi mumkin?",
+ "summary": "# Intizomiy jarima qancha bo'lishi mumkin\n\n**Qisqacha.** Jarima o'rtacha oylik ish haqining 30 foizidan oshmasligi kerak; ichki mehnat tartibi qoidalarida ayrim hollar uchun 50 foizgacha jarima nazarda tutilishi mumkin [MK 312-modda 3-qism (uz)] [T1]. Jarima ish haqidan sizning roziligingizsiz ushlab qolinishi mumkin [MK 269-modda 7-qism (uz)] [T1], lekin har bir to'lovda barcha ushlab qolishlar jami hisoblangan ish haqining 50 foizidan oshmasligi kerak [MK 270-modda 1-qism (uz)] [T1].\n\nEslatma: qonun iqtiboslari quyida rasmiy o'zbekcha matnda, kirill yozuvida, so'zma-so'z berilgan (bazada lotin yozuvidagi rasmiy matn yo'q).\n\n## Hozir nima qilish kerak\n\n1. Ish beruvchi jazo qo'llashdan oldin sizdan yozma tushuntirish talab qilishi shart [MK 313-modda 2-qism (uz)] [T1]. Tushuntirishni yozma bering va nusxasini saqlang [?] (amaliy maslahat, norma topilmadi).\n2. Ichki mehnat tartibi qoidalarini so'rang: 50 foizgacha jarima faqat ularda nazarda tutilgan hollarda mumkin [MK 312-modda 3-qism (uz)] [T1].\n3. Jazo haqidagi buyruq bilan imzo qo'yib tanishing; rozi bo'lmasangiz, buni buyruqda yozib qo'ying [?].\n\n## Qonun nima deydi\n\n- Jazo turlari: hayfsan, jarima, mehnat shartnomasini bekor…\n\nПолностью: outbox/gold_test/gold-0079.uz.md. Да = брать как образец структуры (не проверено юристом).",
+ "ref": "gold-0079",
+ "created": "2026-12-15T15:33:22+00:00",
+ "status": "pending",
+ "sent": 0,
+ "decided_at": null
+}
