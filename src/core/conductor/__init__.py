@@ -49,8 +49,11 @@ PERSONAL_FIN_RE = re.compile(
     r"сколько (налога|платить)|подарк|наследств\w*.{0,20}налог|налог.{0,20}наследств|"
     r"daromad solig|даромад солиғ|mol-mulk solig|мол-мулк солиғ|oylik|ойлик|soliq qancha|солиқ қанча|qancha soliq|"
     r"қанча солиқ|soliq.{0,30}hisobla|солиқ.{0,30}ҳисобла", re.I)
-BUSINESS_FIN_RE = re.compile(r"ндс|проводк|баланс|бухгалт|соцналог|налог с оборота|налог на прибыль|ққс|qqs|"
-                             r"ипотек|кредит|депозит|курс доллар|инвестиц", re.I)
+# Налоги бизнеса (решение владельца 15.12.2026: «бизнес и личные вместе»): тоже финансовый агент
+BUSINESS_TAX_RE = re.compile(r"ндс|ққс|qqs|налог\w* с оборот|налог\w* на прибыль|соцналог|социальн\w* налог|"
+                             r"aylanma|foyda solig|ijtimoiy soliq|ижтимоий солиқ|айланма|фойда солиғ", re.I)
+# Бухучёт, кредиты, вклады, инвестиции: пока вне области
+BUSINESS_FIN_RE = re.compile(r"проводк|баланс|бухгалт|отразить|ипотек|кредит|депозит|курс доллар|инвестиц", re.I)
 TAX_WORD_RE = re.compile(r"налог|ндс|ндфл|солиқ|солиғ|soliq|solig|qqs|ққс", re.I)
 
 OUT_RULES = [
@@ -83,7 +86,7 @@ LABOR_PRIOR = 0.3
 @dataclass
 class Route:
     agent: str                     # legal | finance | none
-    domain: str                    # admin | criminal | labor | tax | personal_tax | finance | civil_family | other
+    domain: str                    # admin | criminal | labor | tax | personal_tax | business_tax | finance | civil_family | other
     language: str
     urgent: bool
     risk: str                      # low | medium | high
@@ -97,9 +100,13 @@ def route(con, text: str, *, k: int = 10) -> Route:
     lang = detect_language(text)
     urgent = bool(URGENT_RE.search(text)) and not WITHHOLD_RE.search(text)
     tax_legal = bool(TAX_WORD_RE.search(text) and TAX_LEGAL_RE.search(text) and not TAX_CALC_RE.search(text))
-    if (not urgent and not tax_legal and PERSONAL_FIN_RE.search(text) and not BUSINESS_FIN_RE.search(text)):
-        return Route("finance", "personal_tax", lang, False, "medium", 0.8, False,
-                     "личные налоги: расчёт кодом (финансовый агент, pilot)")
+    if not urgent and not tax_legal and not BUSINESS_FIN_RE.search(text):
+        if BUSINESS_TAX_RE.search(text):
+            return Route("finance", "business_tax", lang, False, "medium", 0.8, False,
+                         "налоги бизнеса: расчёт кодом (финансовый агент, pilot)")
+        if PERSONAL_FIN_RE.search(text):
+            return Route("finance", "personal_tax", lang, False, "medium", 0.8, False,
+                         "личные налоги: расчёт кодом (финансовый агент, pilot)")
     for domain, rx in OUT_RULES:
         if domain == "finance" and tax_legal:
             continue
@@ -108,7 +115,7 @@ def route(con, text: str, *, k: int = 10) -> Route:
             if urgent:
                 break
             agent = "none"
-            why = {"finance": "учёт и налоги бизнеса, кредиты и вклады: финансовый агент пока считает только личные налоги",
+            why = {"finance": "бухучёт, кредиты, вклады и инвестиции: финансовый агент пока считает только налоги",
                    "other": "вопрос не правовой",
                    "civil_family": "гражданское и семейное право: ГК и СК в базе не загружены"}[domain]
             return Route(agent, domain, lang, False, "low", 0.9, True, why)
