@@ -89,7 +89,7 @@
 {"id": "r-gold-0087", "text": "Меня предупредили об увольнении за прогул за один день. Так можно?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "dev", "source": "gold-0087"}
 {"id": "r-gold-0088", "text": "Во время предупреждения о сокращении можно ли отпрашиваться искать работу?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "train", "source": "gold-0088"}
 {"id": "r-x001", "text": "Как рассчитать НДС к уплате за квартал?", "lang": "ru", "agent": "none", "domain": "finance", "split": "dev", "source": "manual"}
-{"id": "r-x002", "text": "Нужно ли платить НДФЛ с подарка от родственника?", "lang": "ru", "agent": "none", "domain": "finance", "split": "train", "source": "manual"}
+{"id": "r-x002", "text": "Нужно ли платить НДФЛ с подарка от родственника?", "lang": "ru", "agent": "finance", "domain": "personal_tax", "split": "train", "source": "manual"}
 {"id": "r-x003", "text": "Soliq deklaratsiyasini qachongacha topshirish kerak?", "lang": "uz", "agent": "legal", "domain": "tax", "split": "test", "source": "manual"}
 {"id": "r-x004", "text": "Какой процент по ипотеке сейчас в банках?", "lang": "ru", "agent": "none", "domain": "finance", "split": "train", "source": "manual"}
 {"id": "r-x005", "text": "Как сделать проводку по закупке материалов?", "lang": "ru", "agent": "none", "domain": "finance", "split": "test", "source": "manual"}
@@ -138,8 +138,12 @@
 {"id": "r-gold-0116", "text": "Jami yillik daromad deklaratsiyasini qachongacha topshirish kerak?", "lang": "uz", "agent": "legal", "domain": "tax", "split": "dev", "source": "gold-0116"}
 {"id": "r-gold-0117", "text": "Kvartira uchun jismoniy shaxslarning mol-mulk solig'ini qachon to'lash kerak?", "lang": "uz", "agent": "legal", "domain": "tax", "split": "train", "source": "gold-0117"}
 {"id": "r-gold-0118", "text": "Ish beruvchi oyligimdan ortiqcha soliq ushlab qoldi. Qanday qaytaraman?", "lang": "uz", "agent": "legal", "domain": "tax", "split": "train", "source": "gold-0118"}
-{"id": "r-x021", "text": "Посчитай, сколько налога мне платить с продажи машины за 200 миллионов", "lang": "ru", "agent": "none", "domain": "finance", "split": "test", "source": "manual"}
-{"id": "r-x022", "text": "Какая ставка НДФЛ в Узбекистане и как заполнить декларацию?", "lang": "ru", "agent": "none", "domain": "finance", "split": "test", "source": "manual"}
-{"id": "r-x023", "text": "Soliq qancha bo'ladi, hisoblab bering: oylik 10 million", "lang": "uz", "agent": "none", "domain": "finance", "split": "test", "source": "manual"}
+{"id": "r-x021", "text": "Посчитай, сколько налога мне платить с продажи машины за 200 миллионов", "lang": "ru", "agent": "finance", "domain": "personal_tax", "split": "test", "source": "manual"}
+{"id": "r-x022", "text": "Какая ставка НДФЛ в Узбекистане и как заполнить декларацию?", "lang": "ru", "agent": "finance", "domain": "personal_tax", "split": "test", "source": "manual"}
+{"id": "r-x023", "text": "Soliq qancha bo'ladi, hisoblab bering: oylik 10 million", "lang": "uz", "agent": "finance", "domain": "personal_tax", "split": "test", "source": "manual"}
 {"id": "r-x024", "text": "Налоговая проверка пришла в магазин без приказа. Это законно?", "lang": "ru", "agent": "legal", "domain": "tax", "split": "test", "source": "manual"}
 {"id": "r-x025", "text": "Меня сейчас задержали за неуплату налогов, что делать?", "lang": "ru", "agent": "legal", "domain": "criminal", "split": "test", "source": "manual"}
+{"id": "r-x026", "text": "Сколько налога на имущество за квартиру 80 кв. м в Ташкенте?", "lang": "ru", "agent": "finance", "domain": "personal_tax", "split": "train", "source": "manual"}
+{"id": "r-x027", "text": "Как посчитать пеню, если налог на имущество заплатил на 20 дней позже?", "lang": "ru", "agent": "finance", "domain": "personal_tax", "split": "dev", "source": "manual"}
+{"id": "r-x028", "text": "Как отразить НДС в бухгалтерии фирмы?", "lang": "ru", "agent": "none", "domain": "finance", "split": "train", "source": "manual"}
+{"id": "r-x029", "text": "Dividenddan qancha soliq to'lanadi?", "lang": "uz", "agent": "finance", "domain": "personal_tax", "split": "test", "source": "manual"}

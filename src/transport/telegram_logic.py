@@ -218,7 +218,8 @@ def split_message(text: str, limit: int = TG_LIMIT) -> list[str]:
     return parts or [""]
 
 
-COMMANDS_LATER = {"/usage", "/report", "/finance", "/research"}
+COMMANDS_LATER = {"/usage", "/report", "/research"}
+FORCED = {"/legal": "legal", "/finance": "finance"}
 
 
 def handle_text(text: str, *, state: State, queue: Queue, cfg: Config, chat_id: int | None = None) -> str:
@@ -249,11 +250,12 @@ def handle_text(text: str, *, state: State, queue: Queue, cfg: Config, chat_id: 
         return "\n".join(f"{t['id']}: {t['status']}, попыток {t['attempts']}: {t['question'][:60]}" for t in q[:20])
     if cmd in COMMANDS_LATER:
         return "Эта команда пока не готова."
-    forced = cmd == "/legal"  # принудительный выбор агента работает всегда (PLATFORM.md, раздел 6)
-    if cmd == "/legal":
+    forced = FORCED.get(cmd)  # принудительный выбор агента работает всегда (PLATFORM.md, раздел 6)
+    if forced:
         text = text.split(maxsplit=1)[1] if len(text.split(maxsplit=1)) > 1 else ""
     elif cmd:
-        return "Не знаю такой команды. Есть: /status /queue /pause /resume /review /legal <вопрос>."
+        return ("Не знаю такой команды. Есть: /status /queue /pause /resume /review /legal <вопрос> "
+                "/finance <вопрос>.")
     if not text:
         return "Пустой вопрос."
     if re.search(r"https?://", text):
@@ -263,8 +265,10 @@ def handle_text(text: str, *, state: State, queue: Queue, cfg: Config, chat_id: 
     rt = route_question(state.root, text)
     if rt and rt.out_of_scope and not forced:
         return (f"Это вне моей области: {rt.reason}. В очередь не ставлю. "
-                "Если это всё же правовой вопрос, пришлите его так: /legal <вопрос>.")
-    task = queue.enqueue(text, chat_id=chat_id, extra={"route": route_dict(rt)} if rt else None)
+                "Если это всё же правовой вопрос, пришлите его так: /legal <вопрос>; "
+                "расчёт личных налогов: /finance <вопрос>.")
+    agent = forced or (rt.agent if rt and rt.agent in ("legal", "finance") else "legal")
+    task = queue.enqueue(text, chat_id=chat_id, agent=agent, extra={"route": route_dict(rt)} if rt else None)
     if state.paused:
         when = "Отвечу, когда снимете паузу."
     elif not state.cli_path:

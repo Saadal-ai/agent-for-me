@@ -36,12 +36,16 @@ def build_book_prompt(task_id: str) -> str:
     )
 
 
-def build_prompt(task_id: str, kind: str = "question") -> str:
+SKILLS = {"legal": ".claude/skills/legal-answer/SKILL.md", "finance": ".claude/skills/finance-answer/SKILL.md"}
+
+
+def build_prompt(task_id: str, kind: str = "question", agent: str = "legal") -> str:
     if kind == "book":
         return build_book_prompt(task_id)
+    skill = SKILLS.get(agent, SKILLS["legal"])
     return (
         f"Фоновая задача {task_id} из Telegram владельца. Прочитай work/queue/{task_id}.json: поле question это "
-        "вопрос владельца. Ответь по навыку .claude/skills/legal-answer/SKILL.md и CLAUDE.md, на языке вопроса. "
+        f"вопрос владельца. Ответь по навыку {skill} и CLAUDE.md, на языке вопроса. "
         f"Запиши ответ в outbox/{task_id}.md и проверяй командой "
         f".venv/Scripts/python.exe -X utf8 -m src.cli check outbox/{task_id}.md, пока не будет ПРОЙДЕНО. "
         "Человека для подтверждений нет: если нужно действие вне разрешённого, не делай его, а напиши об этом "
@@ -49,9 +53,10 @@ def build_prompt(task_id: str, kind: str = "question") -> str:
     )
 
 
-def build_command(claude_bin: str, task_id: str, *, max_turns: int = 40, kind: str = "question") -> list[str]:
+def build_command(claude_bin: str, task_id: str, *, max_turns: int = 40, kind: str = "question",
+                  agent: str = "legal") -> list[str]:
     return [
-        claude_bin, "-p", build_prompt(task_id, kind),
+        claude_bin, "-p", build_prompt(task_id, kind, agent),
         "--settings", AUTO_SETTINGS,
         "--setting-sources", "local",
         "--permission-mode", "dontAsk",
@@ -94,13 +99,16 @@ def scrub_learning(root: Path) -> dict:
 
 async def run_task(root: Path, claude_bin: str, task_id: str, *, timeout_s: int = 600,
                    max_turns: int = 40) -> RunResult:
-    kind = "question"
+    kind, agent = "question", "legal"
     try:
         import json
-        kind = json.loads((root / "work" / "queue" / f"{task_id}.json").read_text("utf-8")).get("kind", "question")
+        task = json.loads((root / "work" / "queue" / f"{task_id}.json").read_text("utf-8"))
+        kind = task.get("kind", "question")
+        agent = task.get("agent") or "legal"
     except (OSError, ValueError):
         pass
-    cmd = build_command(claude_bin, task_id, max_turns=max_turns, kind=kind)
+    cmd = build_command(claude_bin, task_id, max_turns=max_turns, kind=kind,
+                        agent=agent if agent in SKILLS else "legal")
     try:
         proc = await asyncio.create_subprocess_exec(*cmd, cwd=str(root), env=child_env(),
                                                     stdout=asyncio.subprocess.PIPE,
