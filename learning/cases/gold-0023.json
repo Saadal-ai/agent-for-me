@@ -1,0 +1,25 @@
+{
+ "id": "case-gold-0023",
+ "gold_id": "gold-0023",
+ "lang": "ru",
+ "origin": "article",
+ "split": "dev",
+ "risk": "high",
+ "question": "Слегка задел чужую машину на парковке и уехал. Что мне грозит?",
+ "answer_file": "outbox/gold_dev/gold-0023.ru.md",
+ "sources_used": [
+  "KoAP 137:1",
+  "KoAP 137:2",
+  "KoAP 137:4",
+  "PDD 13:2",
+  "PDD 13:5"
+ ],
+ "gaps_marked_unknown": [
+  "Что считается “существенным материальным ущербом”, в выбранных нормах не определено. [?] Нормы не нашёл."
+ ],
+ "verification": {
+  "deterministic": "ПРОЙДЕНО",
+  "specialist": "нет"
+ },
+ "owner_feedback": null
+}

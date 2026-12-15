@@ -1,0 +1,33 @@
+{
+ "id": "case-gold-0002",
+ "gold_id": "gold-0002",
+ "lang": "uz",
+ "origin": "article",
+ "split": "test",
+ "risk": "medium",
+ "question": "Shahar ichida tezlikni soatiga 30 km oshirib yubordim, kamera qayd etdi. Jarima qancha va xatolik hisobga olinadimi?",
+ "answer_file": "outbox/gold_test/gold-0002.uz.md",
+ "sources_used": [
+  "KoAP 128^3:3",
+  "KoAP 128^3:4",
+  "KoAP 128^3:9",
+  "KoAP 17^1:2",
+  "KoAP 17^1:4",
+  "KoAP 17^1:5",
+  "KoAP 316:1",
+  "KoAP 332:2",
+  "KoAP 332^1:1",
+  "KoAP 332^1:4",
+  "PDD 78:1",
+  "PDD 78:2"
+ ],
+ "gaps_marked_unknown": [
+  "Chegirma bilan to‘langan jarima keyin shikoyat orqali qaytariladimi, buni aniqlab bera olmayman [?] (нормы не нашёл).",
+  "Umumiy ma’lumot, advokat maslahati emas. MJtK va YHQ matnlari lex.uz bazasidan, 13.12.2026 da yuklangan rasmiy o‘zbekcha (kirill) tahrir; BHM 14.12.2026 holatiga. Belgilar: [T1] rasmiy manba, [?] norm"
+ ],
+ "verification": {
+  "deterministic": "ПРОЙДЕНО",
+  "specialist": "нет"
+ },
+ "owner_feedback": null
+}

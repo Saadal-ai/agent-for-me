@@ -1,0 +1,39 @@
+{
+ "id": "case-gold-0051",
+ "gold_id": "gold-0051",
+ "lang": "uz",
+ "origin": "uk",
+ "split": "test",
+ "risk": "high",
+ "question": "Menga ko'chada hujum qilishdi, men ham urdim. Javobgar bo'lamanmi?",
+ "answer_file": "outbox/gold_test/gold-0051.uz.md",
+ "sources_used": [
+  "KoAP 18:1",
+  "KoAP 52:4",
+  "UK 100:2",
+  "UK 107:2",
+  "UK 109:2",
+  "UK 37:1",
+  "UK 37:2",
+  "UK 37:3",
+  "UK 37:4",
+  "UPK 173:2",
+  "UPK 322:2",
+  "UPK 329:1"
+ ],
+ "gaps_marked_unknown": [
+  "Mutaxassis tomonidan tekshirilmagan.** Bu umumiy huquqiy ma'lumot, advokat maslahati emas. Manba: Jinoyat kodeksi (JK), Ma'muriy javobgarlik to'g'risidagi kodeks (MJtK), Jinoyat-protsessual kodeksi (J",
+  "1. Xavf hali bor bo'lsa, xavfsiz joyga keting va militsiyaga murojaat qiling. Favqulodda xizmat raqamlarini bazadan topmadim, shuning uchun bu yerda keltirmayman. [?]",
+  "3. Jarohatlaringizni darhol qayd ettiring (shifokor, ekspertiza), guvohlar kontaktini va videoni (kamera, telefon) saqlang. [?] Amaliy maslahat, alohida norma topmadim. Tan jarohatlari og'irligini ani",
+  "Bazada chegaradan chiqib **yengil yoki o'rtacha** jarohat yetkazish uchun alohida modda topmadim. Menimcha, bunday hollarda alohida javobgarlik yo'qdek, lekin bu mening talqinim. [?]",
+  "Jarima miqdori so'mda BHM ga bog'liq; sana noma'lum, shuning uchun so'mda hisoblamadim. [?]",
+  "Hujum to'xtagandan keyin urishni davom ettirmang va qochib ketayotgan odamni quvlab urmang: bu himoyaning hujumga mutanosibligini shubha ostiga qo'yishi mumkin (JK 37-modda 2-qism). Bu mening talqinim",
+  "Voqeani yashirmang, guvohlarni “kelishib olishga” ko'ndirmang. [?]",
+  "Umumiy ma'lumot, advokat maslahati emas · JK, MJtK, JPK, lex.uz, 15.12.2026 da yuklangan · Mutaxassis tomonidan tekshirilmagan · `[T1]` JK 37, 100, 107, 109; MJtK 18, 52; JPK 173, 322, 329 · `[?]` fav"
+ ],
+ "verification": {
+  "deterministic": "ПРОЙДЕНО",
+  "specialist": "нет"
+ },
+ "owner_feedback": null
+}

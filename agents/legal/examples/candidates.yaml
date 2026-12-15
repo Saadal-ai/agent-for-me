@@ -1,0 +1,31 @@
+# Кандидаты в образцовые ответы (не одобрены владельцем и юристом)
+candidates:
+  - {id: gold-0002, lang: uz, origin: article, file: outbox/gold_test/gold-0002.uz.md, verifier: reports/eval_test_verifier.json, minor_issues: 3, approved_owner: false, approved_specialist: false}
+  - {id: gold-0008, lang: uz, origin: article, file: outbox/gold_test/gold-0008.uz.md, verifier: reports/eval_test_verifier.json, minor_issues: 0, approved_owner: false, approved_specialist: false}
+  - {id: gold-0015, lang: ru, origin: article, file: outbox/gold_test/gold-0015.ru.md, verifier: reports/eval_test_verifier.json, minor_issues: 2, approved_owner: false, approved_specialist: false}
+  - {id: gold-0018, lang: ru, origin: article, file: outbox/gold_test/gold-0018.ru.md, verifier: reports/eval_test_verifier.json, minor_issues: 3, approved_owner: false, approved_specialist: false}
+  - {id: gold-0022, lang: ru, origin: article, file: outbox/gold_test/gold-0022.ru.md, verifier: reports/eval_test_verifier.json, minor_issues: 1, approved_owner: false, approved_specialist: false}
+  - {id: gold-0026, lang: ru, origin: article, file: outbox/gold_test/gold-0026.ru.md, verifier: reports/eval_test_verifier.json, minor_issues: 3, approved_owner: false, approved_specialist: false}
+  - {id: gold-0031, lang: ru, origin: upk, file: outbox/gold_test/gold-0031.ru.md, verifier: reports/eval_test_verifier_2026-12-15.json, minor_issues: 0, approved_owner: false, approved_specialist: false}
+  - {id: gold-0033, lang: ru, origin: upk, file: outbox/gold_test/gold-0033.ru.md, verifier: reports/eval_test_verifier_2026-12-15.json, minor_issues: 0, approved_owner: false, approved_specialist: false}
+  - {id: gold-0035, lang: ru, origin: upk, file: outbox/gold_test/gold-0035.ru.md, verifier: reports/eval_test_verifier_2026-12-15.json, minor_issues: 1, approved_owner: false, approved_specialist: false}
+  - {id: gold-0038, lang: ru, origin: upk, file: outbox/gold_test/gold-0038.ru.md, verifier: reports/eval_test_verifier_2026-12-15.json, minor_issues: 0, approved_owner: false, approved_specialist: false}
+  - {id: gold-0044, lang: ru, origin: upk, file: outbox/gold_test/gold-0044.ru.md, verifier: reports/eval_test_verifier_2026-12-15.json, minor_issues: 0, approved_owner: false, approved_specialist: false}
+  - {id: gold-0051, lang: uz, origin: uk, file: outbox/gold_test/gold-0051.uz.md, verifier: reports/eval_test_verifier_2026-12-15.json, minor_issues: 2, approved_owner: false, approved_specialist: false}
+  - {id: gold-0052, lang: ru, origin: uk, file: outbox/gold_test/gold-0052.ru.md, verifier: reports/eval_test_verifier_2026-12-15.json, minor_issues: 2, approved_owner: false, approved_specialist: false}
+  - {id: gold-0055, lang: ru, origin: uk, file: outbox/gold_test/gold-0055.ru.md, verifier: reports/eval_test_verifier_2026-12-15.json, minor_issues: 1, approved_owner: false, approved_specialist: false}
+  - {id: gold-0059, lang: ru, origin: tk, file: outbox/gold_test/gold-0059.ru.md, verifier: reports/eval_test_verifier_tk_2026-12-15.json, minor_issues: 1, approved_owner: false, approved_specialist: false}
+  - {id: gold-0062, lang: ru, origin: tk, file: outbox/gold_test/gold-0062.ru.md, verifier: reports/eval_test_verifier_tk_2026-12-15.json, minor_issues: 1, approved_owner: false, approved_specialist: false}
+  - {id: gold-0065, lang: uz, origin: tk, file: outbox/gold_test/gold-0065.uz.md, verifier: reports/eval_test_verifier_tk_2026-12-15.json, minor_issues: 0, approved_owner: false, approved_specialist: false}
+  - {id: gold-0071, lang: ru, origin: tk, file: outbox/gold_test/gold-0071.ru.md, verifier: reports/eval_test_verifier_tk_2026-12-15.json, minor_issues: 0, approved_owner: false, approved_specialist: false}
+  - {id: gold-0074, lang: ru, origin: tk, file: outbox/gold_test/gold-0074.ru.md, verifier: reports/eval_test_verifier_tk_2026-12-15.json, minor_issues: 0, approved_owner: false, approved_specialist: false}
+  - {id: gold-0079, lang: uz, origin: tk, file: outbox/gold_test/gold-0079.uz.md, verifier: reports/eval_test_verifier_tk_2026-12-15.json, minor_issues: 0, approved_owner: false, approved_specialist: false}
+  - {id: gold-0081, lang: ru, origin: tk, file: outbox/gold_test/gold-0081.ru.md, verifier: reports/eval_test_verifier_tk_2026-12-15.json, minor_issues: 0, approved_owner: false, approved_specialist: false}
+  - {id: gold-0085, lang: uz, origin: tk, file: outbox/gold_test/gold-0085.uz.md, verifier: reports/eval_test_verifier_tk_2026-12-15.json, minor_issues: 1, approved_owner: false, approved_specialist: false}
+  - {id: gold-0030, lang: uz, origin: article, file: outbox/gold_dev/gold-0030.uz.md, verifier: reports/eval_dev_verifier_2026-12-15.json, minor_issues: 1, approved_owner: false, approved_specialist: false}
+  - {id: gold-0032, lang: ru, origin: upk, file: outbox/gold_dev/gold-0032.ru.md, verifier: reports/eval_dev_verifier_2026-12-15.json, minor_issues: 1, approved_owner: false, approved_specialist: false}
+  - {id: gold-0041, lang: ru, origin: upk, file: outbox/gold_dev/gold-0041.ru.md, verifier: reports/eval_dev_verifier_2026-12-15.json, minor_issues: 1, approved_owner: false, approved_specialist: false}
+  - {id: gold-0045, lang: ru, origin: upk, file: outbox/gold_dev/gold-0045.ru.md, verifier: reports/eval_dev_verifier_2026-12-15.json, minor_issues: 1, approved_owner: false, approved_specialist: false}
+  - {id: gold-0047, lang: ru, origin: upk, file: outbox/gold_dev/gold-0047.ru.md, verifier: reports/eval_dev_verifier_2026-12-15.json, minor_issues: 0, approved_owner: false, approved_specialist: false}
+  - {id: gold-0053, lang: ru, origin: uk, file: outbox/gold_dev/gold-0053.ru.md, verifier: reports/eval_dev_verifier_2026-12-15.json, minor_issues: 0, approved_owner: false, approved_specialist: false}
+  - {id: gold-0058, lang: ru, origin: upk, file: outbox/gold_dev/gold-0058.ru.md, verifier: reports/eval_dev_verifier_2026-12-15.json, minor_issues: 0, approved_owner: false, approved_specialist: false}

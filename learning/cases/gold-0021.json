@@ -1,0 +1,24 @@
+{
+ "id": "case-gold-0021",
+ "gold_id": "gold-0021",
+ "lang": "ru",
+ "origin": "article",
+ "split": "dev",
+ "risk": "medium",
+ "question": "Нужен ли мне адвокат по делу о штрафе и может ли его дать государство?",
+ "answer_file": "outbox/gold_dev/gold-0021.ru.md",
+ "sources_used": [
+  "KoAP 294:1",
+  "KoAP 297:1",
+  "KoAP 297:3",
+  "KoAP 297:4"
+ ],
+ "gaps_marked_unknown": [
+  "Кто вправе на бесплатную помощь по закону “Об оказании юридической помощи за счет государства”, в базе нет. [?] Нормы не нашёл."
+ ],
+ "verification": {
+  "deterministic": "ПРОЙДЕНО",
+  "specialist": "нет"
+ },
+ "owner_feedback": null
+}

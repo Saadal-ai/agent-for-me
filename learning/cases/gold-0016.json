@@ -1,0 +1,27 @@
+{
+ "id": "case-gold-0016",
+ "gold_id": "gold-0016",
+ "lang": "ru",
+ "origin": "pdd",
+ "split": "dev",
+ "risk": "medium",
+ "question": "Какие документы я обязан показать инспектору при остановке?",
+ "answer_file": "outbox/gold_dev/gold-0016.ru.md",
+ "sources_used": [
+  "KoAP 194:1",
+  "OVD 17:27",
+  "PDD 7:1",
+  "PDD 7:13",
+  "PDD 7:17",
+  "PDD 7:2",
+  "PDD 7:4",
+  "PDD 7:5",
+  "PDD 7:6"
+ ],
+ "gaps_marked_unknown": [],
+ "verification": {
+  "deterministic": "ПРОЙДЕНО",
+  "specialist": "нет"
+ },
+ "owner_feedback": null
+}
