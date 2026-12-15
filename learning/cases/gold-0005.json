@@ -1,0 +1,22 @@
+{
+ "id": "case-gold-0005",
+ "gold_id": "gold-0005",
+ "lang": "uz",
+ "origin": "article",
+ "split": "dev",
+ "risk": "high",
+ "question": "Menga jarima haqida qaror chiqarishdi, men rozi emasman. Necha kun ichida shikoyat qilsam bo'ladi va qayerga?",
+ "answer_file": "outbox/gold_dev/gold-0005.uz.md",
+ "sources_used": [
+  "KoAP 315:1",
+  "KoAP 315:2",
+  "KoAP 315:4",
+  "KoAP 316:1"
+ ],
+ "gaps_marked_unknown": [],
+ "verification": {
+  "deterministic": "ПРОЙДЕНО",
+  "specialist": "нет"
+ },
+ "owner_feedback": null
+}

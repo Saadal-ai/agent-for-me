@@ -1,0 +1,40 @@
+{
+ "id": "case-gold-0030",
+ "gold_id": "gold-0030",
+ "lang": "uz",
+ "origin": "article",
+ "split": "dev",
+ "risk": "low",
+ "question": "Xavfsizlik kamarini taqmaganim uchun qancha jarima bor?",
+ "answer_file": "outbox/gold_dev/gold-0030.uz.md",
+ "sources_used": [
+  "KoAP 125:1",
+  "KoAP 125:2",
+  "KoAP 17^1:1",
+  "KoAP 17^1:2",
+  "KoAP 316:1",
+  "KoAP 332:2",
+  "KoAP 332^1:1",
+  "KoAP 332^1:4",
+  "KoAP 332^1:5",
+  "PDD 9:1",
+  "PDD 9:3",
+  "PDD 9:4",
+  "PDD 9:5",
+  "PDD 9:6"
+ ],
+ "gaps_marked_unknown": [
+  "1. Qarorning nusxasini oling va unda qaysi modda va qism yozilganini tekshiring (125-modda 1-qism bo'lishi kerak) [?].",
+  "2. Rozi bo'lsangiz, chegirma bilan to'lash uchun muddatni kuzating (pastda) [?].",
+  "Mening tushunishimcha, modda matnida \"haydovchilar ... yo'lovchilar tashishda\" deyilgani uchun, yo'lovchi kamar taqmagan bo'lsa ham, javobgarlik haydovchiga tushishi mumkin [?].",
+  "Mening hisobimcha (BHM 440 000 so'm 01.09.2026 dan, Prezident Farmoni UP-115, 3-band «b» (ii)): 15 kun ichida 50% bu 110 000 so'm, 30 kun ichida 70% bu 154 000 so'm [?].",
+  "Inspektorga pul to'g'ridan-to'g'ri naqd bermang; faqat rasmiy to'lov kanallari orqali to'lang [?].",
+  "Odatda kerak emas. Agar siz ozod qilingan toifaga kirsangiz (masalan, tibbiy ma'lumotnoma bor) yoki kamera noto'g'ri qayd etgan bo'lsa, qaror nusxasi va hujjatlar bilan maslahat oling [?].",
+  "Umumiy ma'lumot, advokat maslahati emas. Mutaxassis tomonidan tekshirilmagan. Tahrir: lex.uz, 15.12.2026 da yuklangan; voqea sanasi 15.12.2026. Belgilar: [T1] rasmiy matn, [?] norma topilmagan yoki me"
+ ],
+ "verification": {
+  "deterministic": "ПРОЙДЕНО",
+  "specialist": "нет"
+ },
+ "owner_feedback": null
+}

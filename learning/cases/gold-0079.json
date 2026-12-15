@@ -1,0 +1,47 @@
+{
+ "id": "case-gold-0079",
+ "gold_id": "gold-0079",
+ "lang": "uz",
+ "origin": "tk",
+ "split": "test",
+ "risk": "medium",
+ "question": "Ish beruvchi meni jarimaga tortmoqchi. Intizomiy jarima qancha bo'lishi mumkin?",
+ "answer_file": "outbox/gold_test/gold-0079.uz.md",
+ "sources_used": [
+  "TK 269:2",
+  "TK 269:7",
+  "TK 270:1",
+  "TK 312:1",
+  "TK 312:2",
+  "TK 312:3",
+  "TK 312:4",
+  "TK 312:5",
+  "TK 313:2",
+  "TK 313:3",
+  "TK 313:4",
+  "TK 313:5",
+  "TK 313:6",
+  "TK 313:7",
+  "TK 314:1",
+  "TK 314:2",
+  "TK 315:1",
+  "TK 315:2",
+  "TK 315:3",
+  "TK 545:4",
+  "TK 554:1",
+  "TK 560:4"
+ ],
+ "gaps_marked_unknown": [
+  "1. Ish beruvchi jazo qo'llashdan oldin sizdan yozma tushuntirish talab qilishi shart [MK 313-modda 2-qism (uz)] [T1]. Tushuntirishni yozma bering va nusxasini saqlang [?] (amaliy maslahat, norma topil",
+  "3. Jazo haqidagi buyruq bilan imzo qo'yib tanishing; rozi bo'lmasangiz, buni buyruqda yozib qo'ying [?].",
+  "Yozma tushuntirish berishdan bosh tortmang: bosh tortish jazo qo'llashga to'sqinlik qilmaydi va dalolatnoma bilan rasmiylashtiriladi [MK 313-modda 2-qism (uz)] [T1]; shuning uchun o'z versiyangizni yo",
+  "Jazo ustidan nizo: mehnat nizolari bo'yicha komissiyaga yoki bevosita sudga, o'z tanlovingizga ko'ra [MK 545-modda 4-qism (uz)] [T1]. Komissiyaga huquqingiz buzilganini bilgan yoki bilishingiz kerak b",
+  "Agar jarima 50 foizdan oshsa yoki ichki mehnat tartibi qoidalarida nazarda tutilmagan holda 30 foizdan oshsa, tushuntirish so'ralmagan bo'lsa yoki muddat o'tgan bo'lsa. Olib boring: mehnat shartnomasi",
+  "Umumiy ma'lumot, advokat maslahati emas. O'zbekiston Respublikasi Mehnat kodeksi (O'RQ-798), lex.uz dagi rasmiy o'zbekcha matn, bazaga 15.12.2026 da yuklangan; kelgusi tahrirlar bazada belgilanmagan. "
+ ],
+ "verification": {
+  "deterministic": "ПРОЙДЕНО",
+  "specialist": "нет"
+ },
+ "owner_feedback": null
+}

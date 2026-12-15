@@ -1,0 +1,24 @@
+{
+ "id": "case-gold-0009",
+ "gold_id": "gold-0009",
+ "lang": "uz",
+ "origin": "article",
+ "split": "dev",
+ "risk": "high",
+ "question": "Мени маъмурий ушлаб туришди. Неча соат ушлаб туришлари мумкин?",
+ "answer_file": "outbox/gold_dev/gold-0009.uz.md",
+ "sources_used": [
+  "KoAP 286:1",
+  "KoAP 286:3",
+  "KoAP 288:1",
+  "KoAP 288:3",
+  "KoAP 288:4",
+  "KoAP 293:1"
+ ],
+ "gaps_marked_unknown": [],
+ "verification": {
+  "deterministic": "ПРОЙДЕНО",
+  "specialist": "нет"
+ },
+ "owner_feedback": null
+}
