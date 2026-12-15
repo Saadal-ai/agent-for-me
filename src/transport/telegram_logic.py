@@ -252,7 +252,7 @@ def handle_text(text: str, *, state: State, queue: Queue, cfg: Config, chat_id: 
     if cmd == "/legal":
         text = text.split(maxsplit=1)[1] if len(text.split(maxsplit=1)) > 1 else ""
     elif cmd:
-        return "Не знаю такой команды. Есть: /status /queue /pause /resume /legal <вопрос>."
+        return "Не знаю такой команды. Есть: /status /queue /pause /resume /review /legal <вопрос>."
     if not text:
         return "Пустой вопрос."
     if re.search(r"https?://", text):
