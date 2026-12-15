@@ -4,7 +4,7 @@
   article KoAP 289 [--lang uz]                 текст статьи
   check outbox/ответ.md [--lang ru]            детерминированная проверка ссылок и цитат
   brv 15.09.2026 [кратность]                   БРВ на дату и сумма штрафа
-  calc ndfl|property|penya ...                 расчёт личных налогов кодом (финансовый агент)
+  calc ndfl|property|penya|turnover|vat|vat-from-gross|profit|social ...  налоги кодом (финансовый агент)
   research-apply work/research/<файл>.json     кандидаты в источники и запросы владельцу (из субагента research)
 Ответ по смыслу пишет сессия Claude Code по .claude/skills/legal-answer.
 """
@@ -38,9 +38,20 @@ def main(argv=None) -> int:
     c2.add_argument("--village", action="store_true"); c2.add_argument("--business", action="store_true")
     c2.add_argument("--months", type=int, default=12); c2.add_argument("--coef", type=float, default=1.0)
     c3 = cs.add_parser("penya"); c3.add_argument("unpaid", type=int); c3.add_argument("due"); c3.add_argument("paid")
+    c4 = cs.add_parser("turnover"); c4.add_argument("turnover", type=int)
+    c4.add_argument("--category", default="general",
+                    choices=["general", "retail_city", "retail_other", "retail_remote", "ip_selfemployed"])
+    c4.add_argument("--year-income", type=int)
+    c5 = cs.add_parser("vat"); c5.add_argument("sales_base", type=int); c5.add_argument("--input-vat", type=int, default=0)
+    c6 = cs.add_parser("vat-from-gross"); c6.add_argument("gross", type=int)
+    c7 = cs.add_parser("profit"); c7.add_argument("profit", type=int)
+    c7.add_argument("--category", default="general", choices=["general", "bank", "mobile_polyethylene", "dividends", "markets"])
+    c8 = cs.add_parser("social"); c8.add_argument("payroll", type=int)
+    c8.add_argument("--category", default="general", choices=["general", "budget"])
     args = ap.parse_args(argv)
 
     if args.cmd == "calc":
+        from .core.tools import business_tax as bt
         from .core.tools import personal_tax as pt
         def _d(x):
             d, m, y = x.split(".")
@@ -50,8 +61,18 @@ def main(argv=None) -> int:
         elif args.what == "property":
             res = pt.property_tax(args.value, args.area, in_city=not args.village, business=args.business,
                                   months=args.months, coefficient=args.coef)
-        else:
+        elif args.what == "penya":
             res = pt.penya(args.unpaid, _d(args.due), _d(args.paid))
+        elif args.what == "turnover":
+            res = bt.turnover_tax(args.turnover, category=args.category, year_income=args.year_income)
+        elif args.what == "vat":
+            res = bt.vat(args.sales_base, args.input_vat)
+        elif args.what == "vat-from-gross":
+            res = bt.vat_from_gross(args.gross)
+        elif args.what == "profit":
+            res = bt.profit_tax(args.profit, category=args.category)
+        else:
+            res = bt.social_tax(args.payroll, category=args.category)
         sp = lambda n: f"{n:,}".replace(",", " ")
         print(f"Итого: {sp(res.amount)} сум ({res.formula})")
         for when, x in res.schedule:

@@ -88,7 +88,7 @@
 {"id": "r-gold-0086", "text": "Нужно ли работодателю платить мне при увольнении по статье за прогул выходное пособие?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "train", "source": "gold-0086"}
 {"id": "r-gold-0087", "text": "Меня предупредили об увольнении за прогул за один день. Так можно?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "dev", "source": "gold-0087"}
 {"id": "r-gold-0088", "text": "Во время предупреждения о сокращении можно ли отпрашиваться искать работу?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "train", "source": "gold-0088"}
-{"id": "r-x001", "text": "Как рассчитать НДС к уплате за квартал?", "lang": "ru", "agent": "none", "domain": "finance", "split": "dev", "source": "manual"}
+{"id": "r-x001", "text": "Как рассчитать НДС к уплате за квартал?", "lang": "ru", "agent": "finance", "domain": "business_tax", "split": "dev", "source": "manual"}
 {"id": "r-x002", "text": "Нужно ли платить НДФЛ с подарка от родственника?", "lang": "ru", "agent": "finance", "domain": "personal_tax", "split": "train", "source": "manual"}
 {"id": "r-x003", "text": "Soliq deklaratsiyasini qachongacha topshirish kerak?", "lang": "uz", "agent": "legal", "domain": "tax", "split": "test", "source": "manual"}
 {"id": "r-x004", "text": "Какой процент по ипотеке сейчас в банках?", "lang": "ru", "agent": "none", "domain": "finance", "split": "train", "source": "manual"}
@@ -147,3 +147,7 @@
 {"id": "r-x027", "text": "Как посчитать пеню, если налог на имущество заплатил на 20 дней позже?", "lang": "ru", "agent": "finance", "domain": "personal_tax", "split": "dev", "source": "manual"}
 {"id": "r-x028", "text": "Как отразить НДС в бухгалтерии фирмы?", "lang": "ru", "agent": "none", "domain": "finance", "split": "train", "source": "manual"}
 {"id": "r-x029", "text": "Dividenddan qancha soliq to'lanadi?", "lang": "uz", "agent": "finance", "domain": "personal_tax", "split": "test", "source": "manual"}
+{"id": "r-x030", "text": "Фирма на налоге с оборота, выручка 50 млн за месяц. Сколько платить?", "lang": "ru", "agent": "finance", "domain": "business_tax", "split": "train", "source": "manual"}
+{"id": "r-x031", "text": "Соцналог с фонда оплаты 40 млн?", "lang": "ru", "agent": "finance", "domain": "business_tax", "split": "dev", "source": "manual"}
+{"id": "r-x032", "text": "Foyda solig'i stavkasi qancha?", "lang": "uz", "agent": "finance", "domain": "business_tax", "split": "test", "source": "manual"}
+{"id": "r-x033", "text": "Как сделать проводку по НДС?", "lang": "ru", "agent": "none", "domain": "finance", "split": "test", "source": "manual"}

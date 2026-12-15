@@ -13,6 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from src.core.tools import business_tax as bt  # noqa: E402
 from src.core.tools import personal_tax as pt  # noqa: E402
 
 
@@ -29,7 +30,17 @@ def run(item: dict) -> pt.Calc:
         return pt.property_tax(a["cadastral_value"], a["area_m2"], in_city=a.get("in_city", True),
                                business=a.get("business", False), months=a.get("months", 12),
                                coefficient=a.get("coefficient", 1.0))
-    return pt.penya(a["unpaid"], _d(a["due"]), _d(a["paid"]), path=ROOT / pt.REFI_CSV)
+    if item["tool"] == "penya":
+        return pt.penya(a["unpaid"], _d(a["due"]), _d(a["paid"]), path=ROOT / pt.REFI_CSV)
+    if item["tool"] == "turnover":
+        return bt.turnover_tax(a["turnover"], category=a.get("category", "general"), year_income=a.get("year_income"))
+    if item["tool"] == "vat":
+        return bt.vat(a["sales_base"], a.get("input_vat", 0))
+    if item["tool"] == "vat_from_gross":
+        return bt.vat_from_gross(a["gross"])
+    if item["tool"] == "profit":
+        return bt.profit_tax(a["profit"], category=a.get("category", "general"))
+    return bt.social_tax(a["payroll"], category=a.get("category", "general"))
 
 
 def main() -> int:

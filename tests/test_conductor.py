@@ -36,6 +36,8 @@ def test_urgent_and_out_of_scope_rules():
     assert route(con, "Меня сейчас задержали, а у меня ещё вопрос по налогам").agent == "legal"
     assert route(con, "Меня сейчас задержали, а у меня ещё вопрос по налогам").urgent
     r = route(con, "Как рассчитать НДС за квартал?")
+    assert r.agent == "finance" and r.domain == "business_tax" and not r.out_of_scope
+    r = route(con, "Как сделать проводку по закупке материалов?")
     assert r.out_of_scope and r.domain == "finance"
     assert route(con, "Ertaga ob-havo qanday bo'ladi?").out_of_scope
 
