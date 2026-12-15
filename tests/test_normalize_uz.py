@@ -22,3 +22,9 @@ def test_uz_cyrillic_without_special_letters():
 def test_uz_synonyms_any_script():
     assert "transport vositasi" in synonym_phrases("Mashina haydab ketayotib", "uz")
     assert "mastlik holatida" in synonym_phrases("Маст ҳолда машина ҳайдаганлик", "uz")
+
+
+def test_prok_citation_alias():
+    from src.core.verifier.citations import CITE_RE, CODE_ALIASES
+    m = CITE_RE.search("[ЗОП ст. 7 ч. 1]")
+    assert m and CODE_ALIASES[m.group("code").lower()] == "PROK"
