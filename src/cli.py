@@ -4,7 +4,7 @@
   article KoAP 289 [--lang uz]                 текст статьи
   check outbox/ответ.md [--lang ru]            детерминированная проверка ссылок и цитат
   brv 15.09.2026 [кратность]                   БРВ на дату и сумма штрафа
-  calc ndfl|property|penya|turnover|vat|vat-from-gross|profit|social ...  налоги кодом (финансовый агент)
+  calc ndfl|property|penya|turnover|vat|vat-from-gross|profit|social|legal-property ...  налоги кодом (финансовый агент)
   research-apply work/research/<файл>.json     кандидаты в источники и запросы владельцу (из субагента research)
 Ответ по смыслу пишет сессия Claude Code по .claude/skills/legal-answer.
 """
@@ -48,6 +48,10 @@ def main(argv=None) -> int:
     c7.add_argument("--category", default="general", choices=["general", "bank", "mobile_polyethylene", "dividends", "markets"])
     c8 = cs.add_parser("social"); c8.add_argument("payroll", type=int)
     c8.add_argument("--category", default="general", choices=["general", "budget"])
+    c9 = cs.add_parser("legal-property"); c9.add_argument("value", type=int); c9.add_argument("--area", type=float, default=0)
+    c9.add_argument("--location", default="tashkent", choices=["tashkent", "center", "other"])
+    c9.add_argument("--kind", default="general", choices=["general", "unfinished", "infrastructure"])
+    c9.add_argument("--turnover-payer", action="store_true"); c9.add_argument("--min-coef", type=float, default=1.0)
     args = ap.parse_args(argv)
 
     if args.cmd == "calc":
@@ -71,6 +75,9 @@ def main(argv=None) -> int:
             res = bt.vat_from_gross(args.gross)
         elif args.what == "profit":
             res = bt.profit_tax(args.profit, category=args.category)
+        elif args.what == "legal-property":
+            res = bt.legal_property_tax(args.value, args.area, location=args.location, kind=args.kind,
+                                        turnover_payer=args.turnover_payer, min_coef=args.min_coef)
         else:
             res = bt.social_tax(args.payroll, category=args.category)
         sp = lambda n: f"{n:,}".replace(",", " ")

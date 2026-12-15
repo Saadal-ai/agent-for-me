@@ -151,3 +151,5 @@
 {"id": "r-x031", "text": "Соцналог с фонда оплаты 40 млн?", "lang": "ru", "agent": "finance", "domain": "business_tax", "split": "dev", "source": "manual"}
 {"id": "r-x032", "text": "Foyda solig'i stavkasi qancha?", "lang": "uz", "agent": "finance", "domain": "business_tax", "split": "test", "source": "manual"}
 {"id": "r-x033", "text": "Как сделать проводку по НДС?", "lang": "ru", "agent": "none", "domain": "finance", "split": "test", "source": "manual"}
+{"id": "r-x034", "text": "Налог на имущество фирмы: здание 300 кв. м в Ташкенте, остаточная стоимость 2 млрд", "lang": "ru", "agent": "finance", "domain": "business_tax", "split": "train", "source": "manual"}
+{"id": "r-x035", "text": "Сколько налога на имущество платит ООО за склад?", "lang": "ru", "agent": "finance", "domain": "business_tax", "split": "test", "source": "manual"}
