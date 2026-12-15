@@ -40,6 +40,9 @@ def run(item: dict) -> pt.Calc:
         return bt.vat_from_gross(a["gross"])
     if item["tool"] == "profit":
         return bt.profit_tax(a["profit"], category=a.get("category", "general"))
+    if item["tool"] == "legal_property":
+        return bt.legal_property_tax(a["value"], a.get("area_m2", 0), location=a.get("location", "tashkent"),
+                                     kind=a.get("kind", "general"), turnover_payer=a.get("turnover_payer", False))
     return bt.social_tax(a["payroll"], category=a.get("category", "general"))
 
 

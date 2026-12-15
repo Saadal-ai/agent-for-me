@@ -78,3 +78,44 @@ def social_tax(payroll: int, *, category: str = "general") -> Calc:
     return Calc(_round(payroll * rate / 100), f"{payroll} × {rate}%", [f"NK 405:2 ({item})", "NK 407:4", "NK 407:5"],
                 ["[?] Пониженные ставки для отдельных категорий (НК ст. 405 ч. 2, ст. 408) код не проверяет.",
                  "Отчётность и уплата ежемесячно до 15 числа следующего месяца, годовая до 15 февраля."])
+
+
+# НК ст. 412 ч. 1 п. 1 (в базе ч. 5–7): минимальная стоимость 1 кв. м для базы налога на имущество юрлиц
+LEGAL_PROPERTY_MIN_M2 = {"tashkent": (3_530_000, "NK 412:5"), "center": (2_350_000, "NK 412:6"),
+                         "other": (1_390_000, "NK 412:7")}
+LEGAL_PROPERTY_RATES = {"general": (1.5, "NK 415:1"), "unfinished": (3, "NK 415:2"), "infrastructure": (0.7, "NK 415:3")}
+MONTHS = ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"]
+
+
+def legal_property_tax(avg_residual_value: int, area_m2: float = 0, *, location: str = "tashkent",
+                       kind: str = "general", turnover_payer: bool = False, min_coef: float = 1.0) -> Calc:
+    """Налог на имущество юрлиц за год и авансовые платежи (НК ст. 412, 415, 417)."""
+    if not 0.5 <= min_coef <= 1.0:
+        raise ValueError("понижающий коэффициент к минимальной стоимости от 0,5 до 1 (НК ст. 412)")
+    rate, rcite = LEGAL_PROPERTY_RATES[kind]
+    base, cites, warn = avg_residual_value, ["NK 412:2", rcite], []
+    if kind == "general" and area_m2 > 0:
+        per_m2, mcite = LEGAL_PROPERTY_MIN_M2[location]
+        minimum = _round(per_m2 * min_coef * area_m2)
+        if avg_residual_value < minimum:
+            base = minimum
+            cites += ["NK 412:4", mcite]
+            warn.append(f"Остаточная стоимость ниже минимума {_sp(minimum)} сум ({_sp(per_m2)} за 1 кв. м): "
+                        "база взята по минимуму; можно сделать независимую оценку (НК ст. 412).")
+    elif kind == "general":
+        warn.append("[?] Площадь не указана: минимальная стоимость 1 кв. м (НК ст. 412) не проверена.")
+    amount = _round(base * rate / 100)
+    if turnover_payer:
+        q = amount // 4
+        schedule = [(f"до 20 {m}", q) for m in ("марта", "июня", "сентября", "декабря")]
+        schedule[-1] = (schedule[-1][0], amount - 3 * q)
+        cites.append("NK 417:7")
+    else:
+        m = amount // 12
+        schedule = [("до 20 января", m)] + [(f"до 10 числа, {MONTHS[i]}", m) for i in range(1, 12)]
+        schedule[-1] = (schedule[-1][0], amount - 11 * m)
+        cites.append("NK 417:8")
+    cites += ["NK 417:2", "NK 417:5"]
+    warn.append("Справка о сумме налога до 20 января, годовая отчётность до 1 марта следующего года.")
+    warn.append("[?] Льготы и объекты без минимальной стоимости («определяются законодательством») код не проверяет.")
+    return Calc(amount, f"{base} × {rate}%", cites, warn, schedule)
