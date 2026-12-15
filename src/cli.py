@@ -4,6 +4,7 @@
   article KoAP 289 [--lang uz]                 текст статьи
   check outbox/ответ.md [--lang ru]            детерминированная проверка ссылок и цитат
   brv 15.09.2026 [кратность]                   БРВ на дату и сумма штрафа
+  calc ndfl|property|penya ...                 расчёт личных налогов кодом (финансовый агент)
   research-apply work/research/<файл>.json     кандидаты в источники и запросы владельцу (из субагента research)
 Ответ по смыслу пишет сессия Claude Code по .claude/skills/legal-answer.
 """
@@ -30,7 +31,35 @@ def main(argv=None) -> int:
     b = sub.add_parser("brv"); b.add_argument("date"); b.add_argument("multiple", nargs="?", type=float)
     cd = sub.add_parser("cards"); cd.add_argument("task_id")
     rs = sub.add_parser("research-apply"); rs.add_argument("file")
+    cl = sub.add_parser("calc"); cs = cl.add_subparsers(dest="what", required=True)
+    c1 = cs.add_parser("ndfl"); c1.add_argument("income", type=int); c1.add_argument("--kind", default="general",
+                                                                                     choices=["general", "dividends_interest"])
+    c2 = cs.add_parser("property"); c2.add_argument("value", type=int); c2.add_argument("area", type=float)
+    c2.add_argument("--village", action="store_true"); c2.add_argument("--business", action="store_true")
+    c2.add_argument("--months", type=int, default=12); c2.add_argument("--coef", type=float, default=1.0)
+    c3 = cs.add_parser("penya"); c3.add_argument("unpaid", type=int); c3.add_argument("due"); c3.add_argument("paid")
     args = ap.parse_args(argv)
+
+    if args.cmd == "calc":
+        from .core.tools import personal_tax as pt
+        def _d(x):
+            d, m, y = x.split(".")
+            return date(int(y), int(m), int(d))
+        if args.what == "ndfl":
+            res = pt.ndfl(args.income, kind=args.kind)
+        elif args.what == "property":
+            res = pt.property_tax(args.value, args.area, in_city=not args.village, business=args.business,
+                                  months=args.months, coefficient=args.coef)
+        else:
+            res = pt.penya(args.unpaid, _d(args.due), _d(args.paid))
+        sp = lambda n: f"{n:,}".replace(",", " ")
+        print(f"Итого: {sp(res.amount)} сум ({res.formula})")
+        for when, x in res.schedule:
+            print(f"  {when}: {sp(x)} сум")
+        print("Нормы: " + ", ".join(res.cites))
+        for w in res.warnings:
+            print("  " + w)
+        return 0
 
     if args.cmd == "research-apply":
         from .core.research import apply_file

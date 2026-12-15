@@ -1,0 +1,11 @@
+name: finance
+status: pilot
+purpose: Личные налоги владельца (Узбекистан). Все числа считает код (src/core/tools/personal_tax.py), модель объясняет и ссылается на НК.
+in_scope: [НДФЛ резидента (ст. 381), налог на имущество физических лиц (ст. 420–423), пеня (ст. 110), сроки уплаты и деклараций физлица]
+planned: [нерезиденты (ст. 382), земельный налог физлиц, вычеты и освобождения (ст. 378, 380) кодом; учёт и налоги бизнеса после решения владельца о целях агента]
+out_of_scope: [бухгалтерия и налоги бизнеса (пока), инвестиционные советы, оптимизация налогов в обход закона]
+risk: medium
+languages: [ru, uz-latn, uz-cyrl]
+reviewed_by_specialist: false
+tools: [src.cli calc ndfl, src.cli calc property, src.cli calc penya]
+references: [knowledge/reference/cbu_refinancing.csv (ставка ЦБ, не сверена с актом), knowledge/reference/brv_history.csv]
