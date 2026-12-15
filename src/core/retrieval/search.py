@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+import re
 
 from ..knowledge.normalize import normalize
 
@@ -96,6 +97,11 @@ SYNONYMS_UZ = {
 
 
 TITLE_BONUS = 0.3
+# Общие и процессуальные акты (Конституция, ГПК, ЭПК) написаны общими словами и всплывают почти на любой вопрос;
+# без судебных слов в запросе их вес понижается. Подобрано по train и dev.
+SECONDARY_CODES = {"KONST", "GPK", "EPK"}
+SECONDARY_WEIGHT = 0.6
+COURT_RE = re.compile(r"суд|иск|конституц|апелляц|кассац|sud|da.?vo|даъво|konstitutsiya|конституция", re.I)
 
 STOP_UZ = set("""men meni menga mening sen siz u biz ular bu shu va bilan uchun ham yana lekin agar mi qancha qanday
 nima nega qachon qayerda bo'ladi bo'lsa kerak mumkin edi emas bor yo'q ichida qildim qilsam qilish""".split())
@@ -165,7 +171,9 @@ def search(con, query: str, *, language: str = "ru", code: str | None = None, k:
                 + TITLE_BONUS * (sum(w[t] for t in orig if hit(t, twords))
                                  + sum(sum(w[t] for t in g if hit(t, twords)) / len(g) for g in groups if g)))
 
-    rows.sort(key=lambda r: (-coverage(r), r["score"]))
+    damp = not COURT_RE.search(query)
+    factor = lambda r: SECONDARY_WEIGHT if damp and r["code"] in SECONDARY_CODES else 1.0
+    rows.sort(key=lambda r: (-coverage(r) * factor(r), r["score"]))
     # Разнообразие: не больше per_article фрагментов одной статьи, иначе одна длинная статья
     # (перечень пунктов) занимает всю выдачу и соседние нужные статьи не попадают в k.
     out, seen = [], {}
