@@ -3,3 +3,4 @@ snowballstemmer>=2.2
 pytest>=8
 truststore>=0.9   # проверка SSL через хранилище сертификатов Windows
 aiogram>=3.13,<4   # этап L4: Telegram-транспорт
+pypdf>=4,<8        # приём книг: текст из PDF (без модели)

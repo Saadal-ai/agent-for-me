@@ -27,7 +27,20 @@ def main(argv=None) -> int:
     a = sub.add_parser("article"); a.add_argument("code"); a.add_argument("article"); a.add_argument("--lang", default="ru")
     c = sub.add_parser("check"); c.add_argument("file"); c.add_argument("--lang", default="ru")
     b = sub.add_parser("brv"); b.add_argument("date"); b.add_argument("multiple", nargs="?", type=float)
+    cd = sub.add_parser("cards"); cd.add_argument("task_id")
     args = ap.parse_args(argv)
+
+    if args.cmd == "cards":
+        import re as _re
+        from .core.cards import process
+        if not _re.fullmatch(r"[0-9A-Za-z-]{1,40}", args.task_id):
+            print("недопустимый id задачи"); return 1
+        res = process(Path("."), args.task_id)
+        print(f"Книга {res['book_id']}: принято карточек {res['accepted']}, отклонено {len(res['rejected'])}, "
+              f"подозрений на внедрённые инструкции {res['injections']}. Карточки ждут одобрения (/review).")
+        for r in res["rejected"][:20]:
+            print("  отклонено:", r)
+        return 0
 
     if args.cmd == "brv":
         d, m, y = args.date.split(".")

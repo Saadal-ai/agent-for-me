@@ -17,3 +17,5 @@ PAUSE
 knowledge/laws/*.sqlite
 knowledge/laws/export/
 restore/
+knowledge/books/*/
+work/cards/

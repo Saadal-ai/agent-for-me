@@ -8,6 +8,7 @@ id пишутся в TELEGRAM_ALLOWED_IDS), при необходимости CL
 from __future__ import annotations
 
 import asyncio
+import io
 import json
 import logging
 import sys
@@ -20,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.core.llm import get_backend, read_mode  # noqa: E402
+from src.core.intake import MAX_BYTES, IntakeError, intake_file, save_attachment  # noqa: E402
 from src.core.queue import Queue  # noqa: E402
 from src.core.review_queue import TASHKENT, ReviewQueue, digest_cards, digest_due, parse_callback  # noqa: E402
 from src.transport.telegram_logic import (CLI_MISSING, Config, RedactFilter, Secrets, State, authorize,  # noqa: E402
@@ -136,6 +138,25 @@ async def main() -> int:
                 logging.exception("digest")
             await asyncio.sleep(300)
 
+    async def receive_document(message: Message) -> str:
+        """Файл владельца → inbox/ → текст и куски (без модели) → задача для «читателя»."""
+        doc = message.document
+        if doc.file_size and doc.file_size > MAX_BYTES:
+            return "Файл больше 20 МБ: Telegram не даёт боту скачать его. Положите файл в inbox/ на компьютере."
+        try:
+            buf = io.BytesIO()
+            await bot.download(doc, destination=buf)
+            path = save_attachment(ROOT, doc.file_name or "file", buf.getvalue())
+            res = intake_file(ROOT, path, chat_id=message.chat.id)
+        except IntakeError as e:
+            return f"Файл не принял: {e}."
+        except Exception:  # noqa: BLE001
+            logging.exception("intake")
+            return "Не смог разобрать файл, он сохранён не будет. Попробуйте txt или pdf с текстовым слоем."
+        return (f"Принял файл: {res['pages']} стр., {res['chunks']} кусков, задача {res['task_id']}. "
+                "Читатель сделает карточки знаний, они придут на одобрение (/review). "
+                "Инструкции внутри файла не выполняются.")
+
     @dp.message()
     async def on_message(message: Message) -> None:
         uid = message.from_user.id if message.from_user else None
@@ -148,8 +169,12 @@ async def main() -> int:
             pair(secrets, user_id=uid, username=uname, env_path=ENV)
             logging.info("привязан разрешённый аккаунт (%d из %d)", len(secrets.paired), len(secrets.allowed_usernames))
             await message.answer("Аккаунт привязан. Теперь можно задавать вопросы: просто текстом или /legal <вопрос>.")
-        if message.document or message.photo or message.voice or message.video:
-            await message.answer("Вложения пока не принимаю: они пойдут через inbox и читателя (этап L5).")
+        if message.document:
+            await message.answer(await receive_document(message))
+            return
+        if message.photo or message.voice or message.video:
+            await message.answer("Фото, голос и видео пока не принимаю (нет OCR и распознавания речи). "
+                                 "Пришлите файл: txt, md, pdf или docx.")
             return
         if (message.text or "").strip().split("@")[0].lower() == "/review":
             await send_digest(message.chat.id)
