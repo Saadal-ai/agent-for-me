@@ -15,7 +15,7 @@ from dataclasses import dataclass, field, asdict
 ELEM_RE = re.compile(
     r'<div class="([A-Z_]+)[^"]*"[^>]*>'  # внешний блок с классом
     r'(?:(?!<div name=).)*?'  # панель кнопок lex.uz
-    r'<div name="([^"]+)" id="[^"]*">(.*?)</div>',
+    r'<div name="([^"]+)" id="[^"]*"[^>]*>(.*?)</div>',
     re.S,
 )
 SUP_RE = re.compile(r"<sup>\s*([^<]*?)\s*</sup>")
@@ -42,6 +42,13 @@ NOTE_CLASSES = {"CHANGES_ORIGINS", "COMMENT", "COMMENTLEXUZ", "PUBLICATION_ORIGI
                 "ACT_SIGNATURE", "NUMBER_DATE", "SIGNATURE_LONG", "INDEXES_ON_REF",
                 "UNOFFIAL", "GRIF_PARLAMENT", "ACT_ESSENTIAL_ELEMENTS_NUM", "APPL_BANNER_LANDSCAPE_TITLE",
                 "APPL_BANNER", "TEXT_CENTER", "TEXT_BOLD_CENTER", "FOOTNOTE"}
+
+
+# Раздел «Правовое значение терминов» (УК, раздел VIII) идёт после последней статьи и свёрстан
+# таблицами (TABLE_STD): «Термин — определение». Храним его как псевдостатью «терм», иначе
+# часть абзацев приписывалась последней статье (ст. 302), а табличные пропадали.
+TERMS_RE = re.compile(r"ЗНАЧЕНИЕ ТЕРМИНОВ|АТАМАЛАРНИНГ\s*ҲУҚУҚИЙ|ATAMALARNING\s*HUQUQIY", re.I)
+TERMS_ARTICLE = "терм"
 
 
 class LexuzParseError(RuntimeError):
@@ -120,8 +127,11 @@ def parse_act(page_html: str, *, code: str, act_id: str, language: str, source_u
             raise LexuzParseError(f"Нераспознанный заголовок статьи: {text[:80]!r}. Обнови ARTICLE_RES.")
         if cls in CHAPTER_CLASSES or (cls in TEXT_CLASSES and CHAPTER_RE.match(text) and len(text) < 200):
             chapter = text
+            if TERMS_RE.search(text):
+                cur_art, part = (TERMS_ARTICLE, text), 0
             continue
-        if cls in NOTE_CLASSES:
+        in_terms = cur_art is not None and cur_art[0] == TERMS_ARTICLE
+        if cls in NOTE_CLASSES and not (in_terms and cls == "TABLE_STD"):
             if text.startswith("Смотрите на изменения, вступающие в силу"):
                 pending_future = text
             # Пометка lex.uz «Неофициальный перевод…» стоит ПОСЛЕ части, к которой относится.
@@ -132,7 +142,11 @@ def parse_act(page_html: str, *, code: str, act_id: str, language: str, source_u
             if cls == "CHANGES_ORIGINS" and frags and cur_art and frags[-1].article == cur_art[0]:
                 frags[-1].notes.append(text)
             continue
-        if cls in TEXT_CLASSES:
+        if in_terms:
+            # таблица «термин | — | определение»: ячейки в одну строку, без невидимых меток направления
+            text = re.sub(r"\s+", " ", text.replace("\u200e", "")).strip()
+            text = re.sub(r"\s*—\s*", " — ", text, count=1)
+        if cls in TEXT_CLASSES or (in_terms and cls == "TABLE_STD"):
             if cur_art is None:
                 continue  # преамбула до первой статьи
             part += 1
