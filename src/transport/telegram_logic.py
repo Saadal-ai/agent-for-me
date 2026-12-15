@@ -249,6 +249,7 @@ def handle_text(text: str, *, state: State, queue: Queue, cfg: Config, chat_id: 
         return "\n".join(f"{t['id']}: {t['status']}, попыток {t['attempts']}: {t['question'][:60]}" for t in q[:20])
     if cmd in COMMANDS_LATER:
         return "Эта команда пока не готова."
+    forced = cmd == "/legal"  # принудительный выбор агента работает всегда (PLATFORM.md, раздел 6)
     if cmd == "/legal":
         text = text.split(maxsplit=1)[1] if len(text.split(maxsplit=1)) > 1 else ""
     elif cmd:
@@ -259,7 +260,11 @@ def handle_text(text: str, *, state: State, queue: Queue, cfg: Config, chat_id: 
         note = " Ссылки в вопросе агент не открывает сам: это недоверенные данные (CLAUDE.md, раздел 4)."
     else:
         note = ""
-    task = queue.enqueue(text, chat_id=chat_id)
+    rt = route_question(state.root, text)
+    if rt and rt.out_of_scope and not forced:
+        return (f"Это вне моей области: {rt.reason}. В очередь не ставлю. "
+                "Если это всё же правовой вопрос, пришлите его так: /legal <вопрос>.")
+    task = queue.enqueue(text, chat_id=chat_id, extra={"route": route_dict(rt)} if rt else None)
     if state.paused:
         when = "Отвечу, когда снимете паузу."
     elif not state.cli_path:
@@ -269,7 +274,28 @@ def handle_text(text: str, *, state: State, queue: Queue, cfg: Config, chat_id: 
     if task.get("redacted"):
         note += (" Из вопроса убрал персональные данные (" + ", ".join(task["redacted"]) +
                  "): для ответа они не нужны и не хранятся.")
+    if rt and rt.urgent:
+        note += " Вопрос срочный: отвечу на него первым."
     return f"Принял вопрос, задача {task['id']}. {when}{note}"
+
+
+def route_question(root: Path, text: str):
+    """Маршрут дирижёра без модели; без базы законов (тесты, первая установка) маршрута нет."""
+    from ..core.knowledge import store
+    db = root / store.DEFAULT_DB
+    if not db.exists():
+        return None
+    from ..core.conductor import route
+    try:
+        return route(store.connect(db), text)
+    except Exception:  # noqa: BLE001 — маршрут подсказка, вопрос не должен теряться
+        logging.exception("route")
+        return None
+
+
+def route_dict(rt) -> dict:
+    return {"agent": rt.agent, "domain": rt.domain, "urgent": rt.urgent, "risk": rt.risk,
+            "confidence": rt.confidence, "language": rt.language}
 
 
 def log_stranger(root: Path, state: State) -> None:

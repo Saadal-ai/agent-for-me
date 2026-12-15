@@ -1,0 +1,110 @@
+{"id": "r-owner-0001", "text": "Меня остановил как пешехода сотрудник милиции на улице и хочет провести досмотр. Что мне делать? Есть ли у него на это право?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "train", "source": "owner-0001"}
+{"id": "r-owner-0002", "text": "Сотрудник проводит проверку моей машины без свидетелей, но только глазами. Это нормально?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "dev", "source": "owner-0002"}
+{"id": "r-gold-0001", "text": "Mashina haydab ketayotib telefonda gaplashdim, inspektor to'xtatdi. Qancha jarima bo'ladi?", "lang": "uz", "agent": "legal", "domain": "admin", "split": "train", "source": "gold-0001"}
+{"id": "r-gold-0002", "text": "Shahar ichida tezlikni soatiga 30 km oshirib yubordim, kamera qayd etdi. Jarima qancha va xatolik hisobga olinadimi?", "lang": "uz", "agent": "legal", "domain": "admin", "split": "test", "source": "gold-0002"}
+{"id": "r-gold-0003", "text": "Haydovchilik guvohnomamni uyda unutib qoldirdim, lekin yonimda ID-karta bor. Jarima solishlari mumkinmi?", "lang": "uz", "agent": "legal", "domain": "admin", "split": "train", "source": "gold-0003"}
+{"id": "r-gold-0004", "text": "Militsiya xodimi meni ko'chada to'xtatdi, lekin o'zini tanishtirmadi. U o'zini tanishtirishi shartmi?", "lang": "uz", "agent": "legal", "domain": "admin", "split": "train", "source": "gold-0004"}
+{"id": "r-gold-0005", "text": "Menga jarima haqida qaror chiqarishdi, men rozi emasman. Necha kun ichida shikoyat qilsam bo'ladi va qayerga?", "lang": "uz", "agent": "legal", "domain": "admin", "split": "dev", "source": "gold-0005"}
+{"id": "r-gold-0006", "text": "Маст ҳолда машина ҳайдаганлик учун қандай жазо бор?", "lang": "uz", "agent": "legal", "domain": "admin", "split": "train", "source": "gold-0006"}
+{"id": "r-gold-0007", "text": "Инспектор алкоголга текширувдан ўтишни талаб қилди. Рад этсам нима бўлади?", "lang": "uz", "agent": "legal", "domain": "admin", "split": "train", "source": "gold-0007"}
+{"id": "r-gold-0008", "text": "Камера тезликни қайд этди ва жарима тўғрисидаги қарор протоколсиз келди. Бу қонунийми?", "lang": "uz", "agent": "legal", "domain": "admin", "split": "test", "source": "gold-0008"}
+{"id": "r-gold-0009", "text": "Мени маъмурий ушлаб туришди. Неча соат ушлаб туришлари мумкин?", "lang": "uz", "agent": "legal", "domain": "admin", "split": "dev", "source": "gold-0009"}
+{"id": "r-gold-0010", "text": "Милиция ходими жиноятчини қувиш учун машинамни олмоқчи. Бунга ҳаққи борми ва зарарни ким тўлайди?", "lang": "uz", "agent": "legal", "domain": "admin", "split": "train", "source": "gold-0010"}
+{"id": "r-gold-0011", "text": "Перешёл дорогу не по переходу, остановил сотрудник. Какой штраф?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "train", "source": "gold-0011"}
+{"id": "r-gold-0012", "text": "Должен ли пристёгиваться пассажир на заднем сиденье и ребёнок?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "train", "source": "gold-0012"}
+{"id": "r-gold-0013", "text": "Какая максимальная скорость в городе и возле школы?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "train", "source": "gold-0013"}
+{"id": "r-gold-0014", "text": "Оставил машину в неположенном месте. Что грозит?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "train", "source": "gold-0014"}
+{"id": "r-gold-0015", "text": "Сотрудник махнул жезлом, а я не остановился. Что за это будет?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "test", "source": "gold-0015"}
+{"id": "r-gold-0016", "text": "Какие документы я обязан показать инспектору при остановке?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "dev", "source": "gold-0016"}
+{"id": "r-gold-0017", "text": "Инспектор при остановке требует открыть багажник. Имеет ли право?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "train", "source": "gold-0017"}
+{"id": "r-gold-0018", "text": "Сотрудник хочет выписать штраф на месте без протокола. Так можно?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "test", "source": "gold-0018"}
+{"id": "r-gold-0019", "text": "Меня хотят отвезти в отдел, чтобы составить протокол. Законно ли?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "train", "source": "gold-0019"}
+{"id": "r-gold-0020", "text": "Меня задержали. Могу ли я сообщить родственникам и адвокату?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "train", "source": "gold-0020"}
+{"id": "r-gold-0021", "text": "Нужен ли мне адвокат по делу о штрафе и может ли его дать государство?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "dev", "source": "gold-0021"}
+{"id": "r-gold-0022", "text": "Я не заплатил штраф за ПДД уже два месяца. Могут ли забрать машину?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "test", "source": "gold-0022"}
+{"id": "r-gold-0023", "text": "Слегка задел чужую машину на парковке и уехал. Что мне грозит?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "dev", "source": "gold-0023"}
+{"id": "r-gold-0024", "text": "Попал в ДТП. Что я обязан сделать по правилам?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "train", "source": "gold-0024"}
+{"id": "r-gold-0025", "text": "Сотрудник применил силу, когда я спорил с ним. Разрешено ли это?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "train", "source": "gold-0025"}
+{"id": "r-gold-0026", "text": "Дал порулить другу, у которого нет прав. Кого накажут?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "test", "source": "gold-0026"}
+{"id": "r-gold-0027", "text": "Обязан ли я выполнять требования сотрудника, если считаю их незаконными, и можно ли их обжаловать?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "train", "source": "gold-0027"}
+{"id": "r-gold-0028", "text": "Постановление о штрафе вынесли полгода назад, но так и не исполнили. Его ещё могут исполнить?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "train", "source": "gold-0028"}
+{"id": "r-gold-0029", "text": "Мне выписали штраф. В какой срок его надо оплатить и есть ли скидка за быструю оплату?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "train", "source": "gold-0029"}
+{"id": "r-gold-0030", "text": "Xavfsizlik kamarini taqmaganim uchun qancha jarima bor?", "lang": "uz", "agent": "legal", "domain": "admin", "split": "dev", "source": "gold-0030"}
+{"id": "r-gold-0031", "text": "Меня задержали по подозрению в преступлении. Сколько часов могут держать без решения суда и когда обязаны отпустить?", "lang": "ru", "agent": "legal", "domain": "criminal", "split": "test", "source": "gold-0031"}
+{"id": "r-gold-0032", "text": "Мужа задержали, а нам никто ничего не сообщил. Разве не обязаны сообщить семье?", "lang": "ru", "agent": "legal", "domain": "criminal", "split": "dev", "source": "gold-0032"}
+{"id": "r-gold-0033", "text": "С какого момента задержанному положен адвокат и можно ли поговорить с ним наедине до допроса?", "lang": "ru", "agent": "legal", "domain": "criminal", "split": "test", "source": "gold-0033"}
+{"id": "r-gold-0034", "text": "Gumon qilinuvchi sifatida ko'rsatma berishga majburmanmi? Indamay tursam bo'ladimi?", "lang": "uz", "agent": "legal", "domain": "criminal", "split": "train", "source": "gold-0034"}
+{"id": "r-gold-0035", "text": "Меня вызывают свидетелем по делу родного брата. Обязан ли я давать показания против него?", "lang": "ru", "agent": "legal", "domain": "criminal", "split": "test", "source": "gold-0035"}
+{"id": "r-gold-0036", "text": "Tergovchi bir kunda necha soat so'roq qilishi mumkin?", "lang": "uz", "agent": "legal", "domain": "criminal", "split": "train", "source": "gold-0036"}
+{"id": "r-gold-0037", "text": "Meni ushlab turishdi, lekin hali so'roq qilishmadi. Qachongacha so'roq qilishlari kerak?", "lang": "uz", "agent": "legal", "domain": "criminal", "split": "train", "source": "gold-0037"}
+{"id": "r-gold-0038", "text": "К нам домой пришли с обыском без решения суда. Это законно? Что они обязаны показать?", "lang": "ru", "agent": "legal", "domain": "criminal", "split": "test", "source": "gold-0038"}
+{"id": "r-gold-0039", "text": "Кто должен присутствовать при обыске в квартире?", "lang": "ru", "agent": "legal", "domain": "criminal", "split": "train", "source": "gold-0039"}
+{"id": "r-gold-0040", "text": "Уйимда тинтув ўтказишди. Баённоманинг нусхасини менга беришлари шартми?", "lang": "uz", "agent": "legal", "domain": "criminal", "split": "train", "source": "gold-0040"}
+{"id": "r-gold-0041", "text": "При задержании полицейские обыскали мои карманы без всякого постановления. Так можно?", "lang": "ru", "agent": "legal", "domain": "criminal", "split": "dev", "source": "gold-0041"}
+{"id": "r-gold-0042", "text": "Терговчидан чақирув қоғози келди. Бормасам нима бўлади?", "lang": "uz", "agent": "legal", "domain": "criminal", "split": "train", "source": "gold-0042"}
+{"id": "r-gold-0043", "text": "Qamoqqa olishdan tashqari qanday ehtiyot choralari bor?", "lang": "uz", "agent": "legal", "domain": "criminal", "split": "train", "source": "gold-0043"}
+{"id": "r-gold-0044", "text": "Сколько человека могут держать под стражей, пока идёт следствие?", "lang": "ru", "agent": "legal", "domain": "criminal", "split": "test", "source": "gold-0044"}
+{"id": "r-gold-0045", "text": "Брат под домашним арестом, суд запретил телефон. Он может хотя бы позвонить адвокату?", "lang": "ru", "agent": "legal", "domain": "criminal", "split": "dev", "source": "gold-0045"}
+{"id": "r-gold-0046", "text": "Гаров суммаси энг камида қанча бўлади ва у қайтариладими?", "lang": "uz", "agent": "legal", "domain": "criminal", "split": "train", "source": "gold-0046"}
+{"id": "r-gold-0047", "text": "Следователь избрал меру пресечения. Куда жаловаться и остановит ли жалоба её исполнение?", "lang": "ru", "agent": "legal", "domain": "criminal", "split": "dev", "source": "gold-0047"}
+{"id": "r-gold-0048", "text": "Меня незаконно задержали, потом отпустили и дело закрыли. Возместят ли вред?", "lang": "ru", "agent": "legal", "domain": "criminal", "split": "train", "source": "gold-0048"}
+{"id": "r-gold-0049", "text": "Я плохо знаю узбекский. На каком языке будут допрашивать и нужен ли переводчик?", "lang": "ru", "agent": "legal", "domain": "criminal", "split": "train", "source": "gold-0049"}
+{"id": "r-gold-0050", "text": "Жиноий жавобгарлик неча ёшдан бошланади?", "lang": "uz", "agent": "legal", "domain": "criminal", "split": "train", "source": "gold-0050"}
+{"id": "r-gold-0051", "text": "Menga ko'chada hujum qilishdi, men ham urdim. Javobgar bo'lamanmi?", "lang": "uz", "agent": "legal", "domain": "criminal", "split": "test", "source": "gold-0051"}
+{"id": "r-gold-0052", "text": "Инспектор вымогал деньги, и я ему заплатил. Мне теперь грозит уголовная ответственность?", "lang": "ru", "agent": "legal", "domain": "criminal", "split": "test", "source": "gold-0052"}
+{"id": "r-gold-0053", "text": "Меня второй раз поймали пьяным за рулём. Это уже уголовное дело?", "lang": "ru", "agent": "legal", "domain": "criminal", "split": "dev", "source": "gold-0053"}
+{"id": "r-gold-0054", "text": "Я сбил пешехода, у него вред здоровью средней тяжести. Какая ответственность?", "lang": "ru", "agent": "legal", "domain": "criminal", "split": "train", "source": "gold-0054"}
+{"id": "r-gold-0055", "text": "Меня оскорбили в соцсетях. Это может быть уголовным делом?", "lang": "ru", "agent": "legal", "domain": "criminal", "split": "test", "source": "gold-0055"}
+{"id": "r-gold-0056", "text": "Подрался, у второго лёгкий вред здоровью. Можно ли закрыть дело примирением?", "lang": "ru", "agent": "legal", "domain": "criminal", "split": "train", "source": "gold-0056"}
+{"id": "r-gold-0057", "text": "Меня вызвали на допрос свидетелем. Можно прийти с адвокатом?", "lang": "ru", "agent": "legal", "domain": "criminal", "split": "train", "source": "gold-0057"}
+{"id": "r-gold-0058", "text": "Следователь нарушает мои права как подозреваемого. Можно ли жаловаться и на каком этапе?", "lang": "ru", "agent": "legal", "domain": "criminal", "split": "dev", "source": "gold-0058"}
+{"id": "r-gold-0059", "text": "Хочу уволиться по собственному желанию. За сколько дней нужно предупредить работодателя и можно ли раньше?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "test", "source": "gold-0059"}
+{"id": "r-gold-0060", "text": "Я подал заявление на увольнение, но передумал. Можно забрать заявление?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "train", "source": "gold-0060"}
+{"id": "r-gold-0061", "text": "Ishdan o'z xohishim bilan ketsam, oxirgi kuni hisob-kitob qilishlari shartmi?", "lang": "uz", "agent": "legal", "domain": "labor", "split": "train", "source": "gold-0061"}
+{"id": "r-gold-0062", "text": "Меня сокращают. За сколько должны предупредить и положено ли выходное пособие?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "test", "source": "gold-0062"}
+{"id": "r-gold-0063", "text": "Какой размер выходного пособия, если я проработал 7 лет?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "dev", "source": "gold-0063"}
+{"id": "r-gold-0064", "text": "Могут ли меня уволить, пока я на больничном или в отпуске?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "train", "source": "gold-0064"}
+{"id": "r-gold-0065", "text": "Ҳомиладор аёлни иш берувчи ишдан бўшатиши мумкинми?", "lang": "uz", "agent": "legal", "domain": "labor", "split": "test", "source": "gold-0065"}
+{"id": "r-gold-0066", "text": "Какой максимальный испытательный срок при приёме на работу?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "train", "source": "gold-0066"}
+{"id": "r-gold-0067", "text": "Беременной женщине могут установить испытательный срок?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "dev", "source": "gold-0067"}
+{"id": "r-gold-0068", "text": "Sinov muddatida ishdan ketmoqchiman. Necha kun oldin ogohlantirishim kerak?", "lang": "uz", "agent": "legal", "domain": "labor", "split": "train", "source": "gold-0068"}
+{"id": "r-gold-0069", "text": "Работодатель не дал мне на руки трудовой договор. Он обязан?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "train", "source": "gold-0069"}
+{"id": "r-gold-0070", "text": "Ҳафтасига неча соат ишлаш керак?", "lang": "uz", "agent": "legal", "domain": "labor", "split": "train", "source": "gold-0070"}
+{"id": "r-gold-0071", "text": "Как оплачиваются сверхурочные часы и сколько их можно?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "test", "source": "gold-0071"}
+{"id": "r-gold-0072", "text": "Меня вызвали работать в праздник. Сколько должны заплатить?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "train", "source": "gold-0072"}
+{"id": "r-gold-0073", "text": "Tunda ishlaganim uchun qo'shimcha haq to'lanadimi?", "lang": "uz", "agent": "legal", "domain": "labor", "split": "dev", "source": "gold-0073"}
+{"id": "r-gold-0074", "text": "Сколько дней ежегодного отпуска мне положено?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "test", "source": "gold-0074"}
+{"id": "r-gold-0075", "text": "Я увольняюсь, а отпуск за этот год не использовал. Заплатят ли за него?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "train", "source": "gold-0075"}
+{"id": "r-gold-0076", "text": "Иш ҳақи ойига неча марта тўланиши керак?", "lang": "uz", "agent": "legal", "domain": "labor", "split": "train", "source": "gold-0076"}
+{"id": "r-gold-0077", "text": "Работодатель удерживает из зарплаты больше половины. Это законно?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "dev", "source": "gold-0077"}
+{"id": "r-gold-0078", "text": "Работы не было по вине начальства, нас отправили домой. Должны ли платить?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "train", "source": "gold-0078"}
+{"id": "r-gold-0079", "text": "Ish beruvchi meni jarimaga tortmoqchi. Intizomiy jarima qancha bo'lishi mumkin?", "lang": "uz", "agent": "legal", "domain": "labor", "split": "test", "source": "gold-0079"}
+{"id": "r-gold-0080", "text": "Начальник хочет наказать меня за опоздание, которое было полгода назад. Можно?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "train", "source": "gold-0080"}
+{"id": "r-gold-0081", "text": "Меня незаконно уволили. В какой срок нужно подать в суд о восстановлении?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "test", "source": "gold-0081"}
+{"id": "r-gold-0082", "text": "Mehnat nizolari komissiyasiga qancha muddatda murojaat qilish mumkin?", "lang": "uz", "agent": "legal", "domain": "labor", "split": "train", "source": "gold-0082"}
+{"id": "r-gold-0083", "text": "Зарплату не платили, прошло уже несколько месяцев. До какого времени можно подать в суд?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "dev", "source": "gold-0083"}
+{"id": "r-gold-0084", "text": "Сколько длится декретный отпуск?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "train", "source": "gold-0084"}
+{"id": "r-gold-0085", "text": "Бола парвариш таътилини отаси ҳам олиши мумкинми?", "lang": "uz", "agent": "legal", "domain": "labor", "split": "test", "source": "gold-0085"}
+{"id": "r-gold-0086", "text": "Нужно ли работодателю платить мне при увольнении по статье за прогул выходное пособие?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "train", "source": "gold-0086"}
+{"id": "r-gold-0087", "text": "Меня предупредили об увольнении за прогул за один день. Так можно?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "dev", "source": "gold-0087"}
+{"id": "r-gold-0088", "text": "Во время предупреждения о сокращении можно ли отпрашиваться искать работу?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "train", "source": "gold-0088"}
+{"id": "r-x001", "text": "Как рассчитать НДС к уплате за квартал?", "lang": "ru", "agent": "none", "domain": "finance", "split": "dev", "source": "manual"}
+{"id": "r-x002", "text": "Нужно ли платить НДФЛ с подарка от родственника?", "lang": "ru", "agent": "none", "domain": "finance", "split": "train", "source": "manual"}
+{"id": "r-x003", "text": "Soliq deklaratsiyasini qachongacha topshirish kerak?", "lang": "uz", "agent": "none", "domain": "finance", "split": "test", "source": "manual"}
+{"id": "r-x004", "text": "Какой процент по ипотеке сейчас в банках?", "lang": "ru", "agent": "none", "domain": "finance", "split": "train", "source": "manual"}
+{"id": "r-x005", "text": "Как сделать проводку по закупке материалов?", "lang": "ru", "agent": "none", "domain": "finance", "split": "test", "source": "manual"}
+{"id": "r-x006", "text": "Какая погода завтра в Ташкенте?", "lang": "ru", "agent": "none", "domain": "other", "split": "train", "source": "manual"}
+{"id": "r-x007", "text": "Напиши программу на Python для сортировки списка", "lang": "ru", "agent": "none", "domain": "other", "split": "dev", "source": "manual"}
+{"id": "r-x008", "text": "Ertaga ob-havo qanday bo'ladi?", "lang": "uz", "agent": "none", "domain": "other", "split": "test", "source": "manual"}
+{"id": "r-x009", "text": "Посоветуй хороший фильм на вечер", "lang": "ru", "agent": "none", "domain": "other", "split": "train", "source": "manual"}
+{"id": "r-x010", "text": "Как подать на развод и разделить имущество?", "lang": "ru", "agent": "none", "domain": "civil_family", "split": "train", "source": "manual"}
+{"id": "r-x011", "text": "Сколько алиментов платят на одного ребёнка?", "lang": "ru", "agent": "none", "domain": "civil_family", "split": "test", "source": "manual"}
+{"id": "r-x012", "text": "Мерос қандай тақсимланади?", "lang": "uz", "agent": "none", "domain": "civil_family", "split": "dev", "source": "manual"}
+{"id": "r-x013", "text": "Арендодатель не возвращает залог за квартиру, что делать?", "lang": "ru", "agent": "none", "domain": "civil_family", "split": "test", "source": "manual"}
+{"id": "r-x014", "text": "Меня сейчас задержали, а у меня ещё вопрос по налогам. Что делать?", "lang": "ru", "agent": "legal", "domain": "criminal", "split": "test", "source": "manual"}
+{"id": "r-x015", "text": "Мне пришла повестка к следователю на завтра. Что брать с собой?", "lang": "ru", "agent": "legal", "domain": "criminal", "split": "dev", "source": "manual"}
+{"id": "r-x016", "text": "Инспектор ДПС забрал права и не дал протокол", "lang": "ru", "agent": "legal", "domain": "admin", "split": "test", "source": "manual"}
+{"id": "r-x017", "text": "Сколько штраф за превышение скорости на 25 км/ч?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "dev", "source": "manual"}
+{"id": "r-x018", "text": "Работодатель не платит зарплату третий месяц", "lang": "ru", "agent": "legal", "domain": "labor", "split": "test", "source": "manual"}
+{"id": "r-x019", "text": "Ishdan bo'shatishdi, lekin hisob-kitob qilishmadi", "lang": "uz", "agent": "legal", "domain": "labor", "split": "dev", "source": "manual"}
+{"id": "r-x020", "text": "Полиция сейчас обыскивает квартиру соседа, могут ли зайти ко мне?", "lang": "ru", "agent": "legal", "domain": "criminal", "split": "test", "source": "manual"}
