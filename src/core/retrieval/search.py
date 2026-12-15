@@ -24,8 +24,42 @@ SYNONYMS_RU = {
     "пристег": "ремнями безопасности",
     "не заплат": "уплачен штраф",
     "оплат": "уплачен",
+    # 15.12.2026: бытовые слова → термины КоАП, УК, УПК, ПДД
+    "пьян": "состоянии опьянения",
+    "за рул": "управление транспортным средством",
+    "сбил": "нарушение правил безопасности движения",
+    "дтп": "дорожно-транспортного происшествия",
+    "авари": "дорожно-транспортного происшествия",
+    "переш": "пешеходами",
+    "парков": "стоянки",
+    "отвез": "доставление",
+    "в отдел": "доставление",
+    "карман": "личный обыск",
+    "посадить": "заключение под стражу",
+    "под стражей": "заключение под стражу",
+    "адвокат": "защитник",
+    "молч": "отказаться от дачи показаний",
 }
 
+# То же для узбекского (ключ и фраза в любой графике; сравнение после normalize).
+SYNONYMS_UZ = {
+    "mashina": "transport vositasi",
+    "машина": "transport vositasi",
+    "hayda": "transport vositasini boshqarish",
+    "ҳайда": "transport vositasini boshqarish",
+    "inspektor": "ichki ishlar organlari xodimi",
+    "militsiya": "ichki ishlar organlari xodimi",
+    "милиция": "ichki ishlar organlari xodimi",
+    "mast": "mastlik holatida",
+    "маст": "mastlik holatida",
+    "ushlab": "ushlab turish",
+    "advokat": "himoyachi",
+    "адвокат": "himoyachi",
+    "qamoq": "qamoqqa olish",
+}
+
+
+TITLE_BONUS = 0.3
 
 STOP_UZ = set("""men meni menga mening sen siz u biz ular bu shu va bilan uchun ham yana lekin agar mi qancha qanday
 nima nega qachon qayerda bo'ladi bo'lsa kerak mumkin edi emas bor yo'q ichida qildim qilsam qilish""".split())
@@ -34,9 +68,12 @@ STOP_RU = set("и в во на с со по к ко у о об от до за и
 
 
 def synonym_phrases(q: str, language: str) -> list[str]:
+    if language.startswith("uz"):
+        nq = " " + normalize(q, "uz")
+        return list(dict.fromkeys(v for k, v in SYNONYMS_UZ.items() if " " + normalize(k, "uz") in nq))
     if language != "ru":
         return []
-    low = q.lower()
+    low = q.lower().replace("ё", "е")
     return [v for k, v in SYNONYMS_RU.items() if k in low]
 
 
@@ -44,16 +81,16 @@ def expand_query(q: str, language: str) -> str:
     return " ".join([q, *synonym_phrases(q, language)])
 
 
-def search(con, query: str, *, language: str = "ru", code: str | None = None, k: int = 8, pool: int = 80):
+def search(con, query: str, *, language: str = "ru", code: str | None = None, k: int = 8, pool: int = 80,
+           per_article: int = 1):
     """BM25 даёт кандидатов, затем переранжирование по покрытию слов запроса:
     слова самого вопроса весят 1, каждая синоним-фраза целиком 0.5."""
     lang_db = "uz" if language.startswith("uz") else language
     if language == "ru":
         query = " ".join(w for w in query.split() if w.lower().strip(",.?!") not in STOP_RU)
     elif language.startswith("uz"):
-        query = " ".join(w for w in query.split()
-                         if normalize(w, "uz").replace("o_", "o'") not in STOP_UZ
-                         and w.lower().strip(",.?!").replace("ʻ", "'").replace("’", "'") not in STOP_UZ)
+        stop = {normalize(x, "uz") for x in STOP_UZ}
+        query = " ".join(w for w in query.split() if normalize(w, "uz") not in stop)
     orig = list(dict.fromkeys(normalize(query, lang_db).split()))
     groups = [normalize(p, lang_db).split() for p in synonym_phrases(query, language)]
     syn = [t for t in dict.fromkeys(t for g in groups for t in g) if t not in orig]
@@ -83,10 +120,25 @@ def search(con, query: str, *, language: str = "ru", code: str | None = None, k:
 
     def coverage(r) -> float:
         words = set((r["norm"] + " " + r["tnorm"]).split())
-        hit = lambda t: any(w_.startswith(t) for w_ in words) if len(t) >= 4 else t in words
-        # синоним-фраза считается одним понятием: средний вес её найденных слов
+        twords = set(r["tnorm"].split())
+        hit = lambda t, ws=words: any(w_.startswith(t) for w_ in ws) if len(t) >= 4 else t in ws
+        # синоним-фраза считается одним понятием: средний вес её найденных слов;
+        # слово в заголовке статьи весит больше: заголовок говорит, о чём вся статья
         return (sum(w[t] for t in orig if hit(t))
-                + sum(sum(w[t] for t in g if hit(t)) / len(g) for g in groups if g))
+                + sum(sum(w[t] for t in g if hit(t)) / len(g) for g in groups if g)
+                + TITLE_BONUS * (sum(w[t] for t in orig if hit(t, twords))
+                                 + sum(sum(w[t] for t in g if hit(t, twords)) / len(g) for g in groups if g)))
 
     rows.sort(key=lambda r: (-coverage(r), r["score"]))
-    return rows[:k]
+    # Разнообразие: не больше per_article фрагментов одной статьи, иначе одна длинная статья
+    # (перечень пунктов) занимает всю выдачу и соседние нужные статьи не попадают в k.
+    out, seen = [], {}
+    for r in rows:
+        key = (r["code"], r["article"])
+        if per_article and seen.get(key, 0) >= per_article:
+            continue
+        seen[key] = seen.get(key, 0) + 1
+        out.append(r)
+        if len(out) == k:
+            break
+    return out
