@@ -37,7 +37,7 @@ def test_gold_format():
         assert r["lang"] in {"ru", "uz", "en"}
         assert r["split"] in {"train", "dev", "test"}
         assert r["verified"] is False, "без юриста verified=true не ставим"
-        assert r["origin"] in {"owner_question", "article", "pdd", "ovd", "upk", "uk"}
+        assert r["origin"] in {"owner_question", "article", "pdd", "ovd", "upk", "uk", "tk"}
         assert r["expected_citations"], r["id"]
         for c in r["expected_citations"]:
             _parse_cite(c)
