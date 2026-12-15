@@ -1,0 +1,8 @@
+gold-0059 PASS
+gold-0062 FAIL: «по собственному желанию» как обычная речь в ёлочках (цитата не найдена)
+gold-0065 PASS
+gold-0071 PASS
+gold-0074 PASS
+gold-0079 PASS
+gold-0081 PASS
+gold-0085 PASS
