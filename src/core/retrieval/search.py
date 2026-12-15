@@ -54,6 +54,13 @@ SYNONYMS_RU = {
     "сокращ": "изменение численности или штата",
     "передумал": "отозвать заявление",
     "на руки": "экземпляр трудового договора",
+    # налоговое право (НК)
+    "в квартиру": "жилые помещения против воли проживающих",
+    "налог на имущество": "налог на имущество физических лиц уплата равными долями",
+    "хранить документ": "обеспечивать сохранность налоговой отчетности и других документов",
+    "лишний налог": "излишне удержанная сумма налога возврат",
+    "дважды": "повторно к ответственности",
+    "оштраф": "финансовые санкции штраф налоговое правонарушение",
 }
 
 # То же для узбекского (ключ и фраза в любой графике; сравнение после normalize).
@@ -79,6 +86,12 @@ SYNONYMS_UZ = {
     "haftasiga": "ish vaqtining normal davomiyligi",
     "dekret": "homiladorlik va tug'ish ta'tili",
     "oylik": "ish haqi",
+    # солиқ ҳуқуқи (НК)
+    "uyimga": "turar-joy binolari xohishiga qarshi",
+    "уйимга": "turar-joy binolari xohishiga qarshi",
+    "mol-mulk solig": "jismoniy shaxslarning mol-mulk solig'i teng ulushlarda to'lash",
+    "мол-мулк солиғ": "jismoniy shaxslarning mol-mulk solig'i teng ulushlarda to'lash",
+    "ortiqcha": "ortiqcha ushlangan soliq summasi qaytarilishi",
 }
 
 

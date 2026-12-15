@@ -90,7 +90,7 @@
 {"id": "r-gold-0088", "text": "Во время предупреждения о сокращении можно ли отпрашиваться искать работу?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "train", "source": "gold-0088"}
 {"id": "r-x001", "text": "Как рассчитать НДС к уплате за квартал?", "lang": "ru", "agent": "none", "domain": "finance", "split": "dev", "source": "manual"}
 {"id": "r-x002", "text": "Нужно ли платить НДФЛ с подарка от родственника?", "lang": "ru", "agent": "none", "domain": "finance", "split": "train", "source": "manual"}
-{"id": "r-x003", "text": "Soliq deklaratsiyasini qachongacha topshirish kerak?", "lang": "uz", "agent": "none", "domain": "finance", "split": "test", "source": "manual"}
+{"id": "r-x003", "text": "Soliq deklaratsiyasini qachongacha topshirish kerak?", "lang": "uz", "agent": "legal", "domain": "tax", "split": "test", "source": "manual"}
 {"id": "r-x004", "text": "Какой процент по ипотеке сейчас в банках?", "lang": "ru", "agent": "none", "domain": "finance", "split": "train", "source": "manual"}
 {"id": "r-x005", "text": "Как сделать проводку по закупке материалов?", "lang": "ru", "agent": "none", "domain": "finance", "split": "test", "source": "manual"}
 {"id": "r-x006", "text": "Какая погода завтра в Ташкенте?", "lang": "ru", "agent": "none", "domain": "other", "split": "train", "source": "manual"}
@@ -108,3 +108,38 @@
 {"id": "r-x018", "text": "Работодатель не платит зарплату третий месяц", "lang": "ru", "agent": "legal", "domain": "labor", "split": "test", "source": "manual"}
 {"id": "r-x019", "text": "Ishdan bo'shatishdi, lekin hisob-kitob qilishmadi", "lang": "uz", "agent": "legal", "domain": "labor", "split": "dev", "source": "manual"}
 {"id": "r-x020", "text": "Полиция сейчас обыскивает квартиру соседа, могут ли зайти ко мне?", "lang": "ru", "agent": "legal", "domain": "criminal", "split": "test", "source": "manual"}
+{"id": "r-gold-0089", "text": "Налоговая хочет оштрафовать меня за неуплату налога пятилетней давности. Могут?", "lang": "ru", "agent": "legal", "domain": "tax", "split": "test", "source": "gold-0089"}
+{"id": "r-gold-0090", "text": "Какой штраф по Налоговому кодексу за неуплату налога из-за неправильного расчёта?", "lang": "ru", "agent": "legal", "domain": "tax", "split": "train", "source": "gold-0090"}
+{"id": "r-gold-0091", "text": "Если признаю налоговое нарушение и быстро заплачу штраф, его уменьшат?", "lang": "ru", "agent": "legal", "domain": "tax", "split": "test", "source": "gold-0091"}
+{"id": "r-gold-0092", "text": "Что такое пеня по налогу и за какие дни она начисляется?", "lang": "ru", "agent": "legal", "domain": "tax", "split": "train", "source": "gold-0092"}
+{"id": "r-gold-0093", "text": "Заплатил налог не так, потому что следовал письменному разъяснению налоговой. Будут пени и штраф?", "lang": "ru", "agent": "legal", "domain": "tax", "split": "dev", "source": "gold-0093"}
+{"id": "r-gold-0094", "text": "Налоговый инспектор при проверке хочет зайти ко мне в квартиру. Обязан ли я пустить?", "lang": "ru", "agent": "legal", "domain": "tax", "split": "test", "source": "gold-0094"}
+{"id": "r-gold-0095", "text": "Сколько может длиться выездная налоговая проверка?", "lang": "ru", "agent": "legal", "domain": "tax", "split": "train", "source": "gold-0095"}
+{"id": "r-gold-0096", "text": "Сколько может длиться налоговый аудит и с какого дня считается срок?", "lang": "ru", "agent": "legal", "domain": "tax", "split": "train", "source": "gold-0096"}
+{"id": "r-gold-0097", "text": "Как и в какой срок обжаловать решение налоговой по итогам аудита?", "lang": "ru", "agent": "legal", "domain": "tax", "split": "test", "source": "gold-0097"}
+{"id": "r-gold-0098", "text": "Пока моя жалоба на налоговую рассматривается, могут ли списать доначисленный налог?", "lang": "ru", "agent": "legal", "domain": "tax", "split": "dev", "source": "gold-0098"}
+{"id": "r-gold-0099", "text": "В налоговом законе неясность. В чью пользу её толкуют?", "lang": "ru", "agent": "legal", "domain": "tax", "split": "train", "source": "gold-0099"}
+{"id": "r-gold-0100", "text": "Кто должен доказывать мою вину в налоговом правонарушении?", "lang": "ru", "agent": "legal", "domain": "tax", "split": "test", "source": "gold-0100"}
+{"id": "r-gold-0101", "text": "Нет денег заплатить налог сразу. Можно ли физлицу получить отсрочку или рассрочку налога?", "lang": "ru", "agent": "legal", "domain": "tax", "split": "train", "source": "gold-0101"}
+{"id": "r-gold-0102", "text": "До какого числа подавать налоговую декларацию о доходах и что будет за опоздание?", "lang": "ru", "agent": "legal", "domain": "tax", "split": "dev", "source": "gold-0102"}
+{"id": "r-gold-0103", "text": "Налоговая подала на меня в суд из-за долга по налогу в 500 тысяч сумов. Так можно?", "lang": "ru", "agent": "legal", "domain": "tax", "split": "test", "source": "gold-0103"}
+{"id": "r-gold-0104", "text": "В какие сроки платить налог на имущество физических лиц за квартиру?", "lang": "ru", "agent": "legal", "domain": "tax", "split": "train", "source": "gold-0104"}
+{"id": "r-gold-0105", "text": "Работодатель удержал с зарплаты лишний налог. Как его вернуть?", "lang": "ru", "agent": "legal", "domain": "tax", "split": "train", "source": "gold-0105"}
+{"id": "r-gold-0106", "text": "Сколько лет нужно хранить документы по налогам?", "lang": "ru", "agent": "legal", "domain": "tax", "split": "dev", "source": "gold-0106"}
+{"id": "r-gold-0107", "text": "Продаю товары из дома без регистрации ИП. Какой налоговый штраф грозит?", "lang": "ru", "agent": "legal", "domain": "tax", "split": "test", "source": "gold-0107"}
+{"id": "r-gold-0108", "text": "Могут ли налоговая дважды оштрафовать за одно и то же налоговое нарушение?", "lang": "ru", "agent": "legal", "domain": "tax", "split": "train", "source": "gold-0108"}
+{"id": "r-gold-0109", "text": "Soliq inspeksiyasi 5 yil oldingi soliq uchun jarima solmoqchi. Mumkinmi?", "lang": "uz", "agent": "legal", "domain": "tax", "split": "test", "source": "gold-0109"}
+{"id": "r-gold-0110", "text": "Soliq bo'yicha penya nima va qachondan hisoblanadi?", "lang": "uz", "agent": "legal", "domain": "tax", "split": "train", "source": "gold-0110"}
+{"id": "r-gold-0111", "text": "Солиқ жаримасини ўн кун ичида тўласам, камайтириладими?", "lang": "uz", "agent": "legal", "domain": "tax", "split": "dev", "source": "gold-0111"}
+{"id": "r-gold-0112", "text": "Soliq tekshiruvchisi uyimga kirmoqchi. Ruxsat berishim shartmi?", "lang": "uz", "agent": "legal", "domain": "tax", "split": "train", "source": "gold-0112"}
+{"id": "r-gold-0113", "text": "Soliq auditi natijasi bo'yicha qarorga qancha muddatda shikoyat qilsa bo'ladi?", "lang": "uz", "agent": "legal", "domain": "tax", "split": "test", "source": "gold-0113"}
+{"id": "r-gold-0114", "text": "Солиқ тўловчи сифатида солиқ органининг қарори устидан шикоят қилишга ҳаққим борми?", "lang": "uz", "agent": "legal", "domain": "tax", "split": "train", "source": "gold-0114"}
+{"id": "r-gold-0115", "text": "Pulim yo'q, soliqni bo'lib-bo'lib to'lash mumkinmi?", "lang": "uz", "agent": "legal", "domain": "tax", "split": "train", "source": "gold-0115"}
+{"id": "r-gold-0116", "text": "Jami yillik daromad deklaratsiyasini qachongacha topshirish kerak?", "lang": "uz", "agent": "legal", "domain": "tax", "split": "dev", "source": "gold-0116"}
+{"id": "r-gold-0117", "text": "Kvartira uchun jismoniy shaxslarning mol-mulk solig'ini qachon to'lash kerak?", "lang": "uz", "agent": "legal", "domain": "tax", "split": "train", "source": "gold-0117"}
+{"id": "r-gold-0118", "text": "Ish beruvchi oyligimdan ortiqcha soliq ushlab qoldi. Qanday qaytaraman?", "lang": "uz", "agent": "legal", "domain": "tax", "split": "train", "source": "gold-0118"}
+{"id": "r-x021", "text": "Посчитай, сколько налога мне платить с продажи машины за 200 миллионов", "lang": "ru", "agent": "none", "domain": "finance", "split": "test", "source": "manual"}
+{"id": "r-x022", "text": "Какая ставка НДФЛ в Узбекистане и как заполнить декларацию?", "lang": "ru", "agent": "none", "domain": "finance", "split": "test", "source": "manual"}
+{"id": "r-x023", "text": "Soliq qancha bo'ladi, hisoblab bering: oylik 10 million", "lang": "uz", "agent": "none", "domain": "finance", "split": "test", "source": "manual"}
+{"id": "r-x024", "text": "Налоговая проверка пришла в магазин без приказа. Это законно?", "lang": "ru", "agent": "legal", "domain": "tax", "split": "test", "source": "manual"}
+{"id": "r-x025", "text": "Меня сейчас задержали за неуплату налогов, что делать?", "lang": "ru", "agent": "legal", "domain": "criminal", "split": "test", "source": "manual"}

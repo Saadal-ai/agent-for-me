@@ -16,7 +16,7 @@ from ..knowledge.store import get_part
 
 CODE_ALIASES = {
     "коап": "KoAP", "koap": "KoAP", "mjtk": "KoAP", "мжтк": "KoAP",
-    "ук": "UK", "упк": "UPK", "пдд": "PDD", "нк": "NK", "тк": "TK", "tk": "TK",
+    "ук": "UK", "упк": "UPK", "пдд": "PDD", "нк": "NK", "nk": "NK", "тк": "TK", "tk": "TK",
     "pdd": "PDD", "yhq": "PDD", "йҳқ": "PDD", "овд": "OVD", "ovd": "OVD", "iio": "OVD", "иио": "OVD",
     "jk": "UK", "жк": "UK", "jpk": "UPK", "жпк": "UPK",
     "кас": "KAS", "kas": "KAS", "мсиютк": "KAS", "msiyutk": "KAS", "зоо": "OBR", "obr": "OBR",
@@ -31,7 +31,7 @@ TERMS_ALIASES = {"терм", "atama", "атама"}
 
 
 CITE_RE = re.compile(
-    r"\[(?P<code>КоАП|KoAP|MJtK|МЖтК|УПК|УК|ЖПК|JPK|ЖК|JK|КАС|KAS|МСИЮТК|MSIYuTK|ЗОО|OBR|ЗОП|ZOP|PROK|ПТҚ|PTQ|ПДД|PDD|YHQ|ЙҲҚ|ОВД|OVD|IIO|ИИО|НК|ТК|TK|МК|MK)\s*"
+    r"\[(?P<code>КоАП|KoAP|MJtK|МЖтК|УПК|УК|ЖПК|JPK|ЖК|JK|КАС|KAS|МСИЮТК|MSIYuTK|ЗОО|OBR|ЗОП|ZOP|PROK|ПТҚ|PTQ|ПДД|PDD|YHQ|ЙҲҚ|ОВД|OVD|IIO|ИИО|НК|NK|ТК|TK|МК|MK)\s*"
     r"(?:ст\.|art\.|п\.)?\s*(?:(?P<appl>прил|ilova|илова|пост|qaror|қарор)\.?\s*)?"
     r"(?P<art>\d+(?:\^\d+)?|терм|atama|атама)\.?(?:-modda|-модда|-band|-банд)?"
     r"(?:\s*(?:ч\.|p\.|:)\s*(?P<part>\d+)|\s*,?\s*(?P<part2>\d+)-(?:qism|қисм))?"

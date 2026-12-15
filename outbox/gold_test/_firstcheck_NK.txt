@@ -1,0 +1,9 @@
+gold-0089 PASS
+gold-0091 PASS
+gold-0094 PASS
+gold-0097 PASS
+gold-0100 PASS
+gold-0103 PASS
+gold-0107 PASS
+gold-0109 PASS
+gold-0113 PASS
