@@ -297,3 +297,14 @@ def test_session_backend_scrubs_learning(tmp_path):
     law.write_text("гражданин Петров", "utf-8")
     scrub_learning(tmp_path)
     assert "Петров" not in case.read_text("utf-8") and "Петров" in law.read_text("utf-8")
+
+
+def test_laws_action():
+    from src.transport.telegram_logic import laws_action
+    assert laws_action("/laws", paused=False, running=False)[0] == "run"
+    assert laws_action("/laws last", paused=True, running=True) == ("last", "")
+    what, reply = laws_action("/laws", paused=True, running=False)
+    assert what == "reply" and "Пауза" in reply
+    what, reply = laws_action("/laws", paused=False, running=True)
+    assert what == "reply" and "уже идёт" in reply
+    assert laws_action("/laws apply", paused=False, running=False)[0] == "reply"  # перезагрузки из Telegram нет

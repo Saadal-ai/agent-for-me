@@ -8,6 +8,7 @@ id пишутся в TELEGRAM_ALLOWED_IDS), при необходимости CL
 from __future__ import annotations
 
 import asyncio
+import importlib.util
 import io
 import json
 import logging
@@ -25,8 +26,8 @@ from src.core.intake import MAX_BYTES, IntakeError, intake_file, save_attachment
 from src.core.queue import Queue  # noqa: E402
 from src.core.review_queue import TASHKENT, ReviewQueue, digest_cards, digest_due, parse_callback  # noqa: E402
 from src.transport.telegram_logic import (CLI_MISSING, Config, RedactFilter, Secrets, State, authorize,  # noqa: E402
-                                          handle_text, is_owner, log_stranger, pair, process_one, read_dotenv,
-                                          split_message)
+                                          handle_text, is_owner, laws_action, log_stranger, pair, process_one,
+                                          read_dotenv, split_message)
 
 LOG = ROOT / "logs" / "telegram.log"
 ENV = ROOT / ".env"
@@ -104,6 +105,26 @@ async def main() -> int:
             reviews.mark_sent(rid)
         return len(cards)
 
+    laws_running = False
+
+    def check_updates_module():
+        spec = importlib.util.spec_from_file_location("check_updates", ROOT / "scripts" / "check_updates.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    async def run_laws(chat_id: int) -> None:
+        """Проверка lex.uz в отдельном потоке: бот и очередь вопросов не ждут её."""
+        nonlocal laws_running
+        try:
+            text = await asyncio.to_thread(lambda: check_updates_module().check_and_save())
+        except Exception:  # noqa: BLE001
+            logging.exception("laws")
+            text = "Проверка законов не удалась, подробности в logs/telegram.log."
+        finally:
+            laws_running = False
+        await send(text, chat_id)
+
     @dp.callback_query()
     async def on_callback(query: CallbackQuery) -> None:
         uid = query.from_user.id if query.from_user else None
@@ -159,6 +180,7 @@ async def main() -> int:
 
     @dp.message()
     async def on_message(message: Message) -> None:
+        nonlocal laws_running
         uid = message.from_user.id if message.from_user else None
         uname = message.from_user.username if message.from_user else None
         who = authorize(secrets, user_id=uid, username=uname, chat_id=message.chat.id, text=message.text or "")
@@ -176,8 +198,18 @@ async def main() -> int:
             await message.answer("Фото, голос и видео пока не принимаю (нет OCR и распознавания речи). "
                                  "Пришлите файл: txt, md, pdf или docx.")
             return
-        if (message.text or "").strip().split("@")[0].lower() == "/review":
+        cmd = (message.text or "").strip().split(maxsplit=1)[0].split("@")[0].lower() if message.text else ""
+        if cmd == "/review":
             await send_digest(message.chat.id)
+            return
+        if cmd == "/laws":
+            what, reply = laws_action(message.text, paused=state.paused, running=laws_running)
+            if what == "last":
+                reply = check_updates_module().last_text()
+            await message.answer(reply)
+            if what == "run":
+                laws_running = True  # до запуска задачи: второй /laws подряд не начнёт вторую проверку
+                asyncio.create_task(run_laws(message.chat.id))
             return
         await message.answer(handle_text(message.text or "", state=state, queue=queue, cfg=cfg, chat_id=message.chat.id))
 

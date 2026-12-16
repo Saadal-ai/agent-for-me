@@ -4,6 +4,7 @@
   python -X utf8 scripts/check_updates.py --code NK
   python -X utf8 scripts/check_updates.py --apply         # изменившиеся акты сразу перезагрузить в базу
   python -X utf8 scripts/check_updates.py --notify        # отчёт коротко в Telegram владельцу (токен из .env)
+  Из Telegram: /laws запускает ту же проверку (без --apply), /laws last показывает итог последней.
 
 Страницы скачиваются в data/raw/lexuz/check/ (пауза между запросами как у загрузчика), разбираются тем же
 кодом, что и загрузка, и сравниваются с базой по тексту частей. Смотрит также новые даты будущих редакций
@@ -142,6 +143,38 @@ def short_text(summary: dict) -> str:
     return "\n".join(parts) + "\nПодробно: reports/updates/"
 
 
+def save_report(report: str, summary: dict, reports: Path = REPORTS) -> Path:
+    """Отчёт в reports/updates/ДАТА.md и итог в last.json (его читает /laws last в Telegram)."""
+    reports.mkdir(parents=True, exist_ok=True)
+    out = reports / f"{date.today():%Y-%m-%d}.md"
+    out.write_text(report, "utf-8")
+    (reports / "last.json").write_text(json.dumps(dict(summary, date=date.today().isoformat()),
+                                                  ensure_ascii=False, indent=1), "utf-8")
+    return out
+
+
+def last_text(reports: Path = REPORTS) -> str:
+    """Итог последней проверки коротко (без сети)."""
+    path = reports / "last.json"
+    if not path.exists():
+        return "Проверок lex.uz ещё не было. Запустите /laws."
+    summary = json.loads(path.read_text("utf-8"))
+    for key in ("changed", "errors", "future", "pending_done"):
+        summary.setdefault(key, [])
+    when = summary.get("date") or date.fromtimestamp(path.stat().st_mtime).isoformat()
+    return f"Последняя проверка {date.fromisoformat(when):%d.%m.%Y}.\n" + short_text(summary)
+
+
+def check_and_save(codes: set[str] | None = None, *, root: Path = ROOT, reports: Path = REPORTS) -> str:
+    """Проверка без --apply для Telegram (/laws): база не меняется, итог коротким текстом."""
+    report, summary = run(codes, from_raw=False, apply=False, root=root)
+    save_report(report, summary, reports)
+    text = short_text(summary)
+    if summary["changed"]:
+        text += "\nПерезагрузка в базу только на компьютере: scripts/check_updates.py --apply, затем тесты."
+    return text
+
+
 def notify(text: str, root: Path = ROOT) -> int:
     """Короткий отчёт владельцу в Telegram (Bot API, только привязанным аккаунтам). Токен не печатается."""
     from src.transport.telegram_logic import Secrets, read_dotenv
@@ -169,10 +202,7 @@ def main() -> int:
     ap.add_argument("--notify", action="store_true")
     a = ap.parse_args()
     report, summary = run(set(a.code) if a.code else None, from_raw=a.from_raw, apply=a.apply)
-    REPORTS.mkdir(parents=True, exist_ok=True)
-    out = REPORTS / f"{date.today():%Y-%m-%d}.md"
-    out.write_text(report, "utf-8")
-    (REPORTS / "last.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), "utf-8")
+    save_report(report, summary)
     print(report)
     if a.notify:
         notify(short_text(summary))

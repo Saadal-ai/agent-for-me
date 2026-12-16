@@ -15,3 +15,7 @@
 schtasks /Create /TN "Agent lex.uz check" /SC WEEKLY /D MON /ST 09:00 /TR "\"D:\Agent - For me\scripts\check_updates_task.cmd\""
 ```
 Файл `PAUSE` в корне останавливает и эту проверку.
+
+## Из Telegram
+
+`/laws` запускает ту же проверку без `--apply`, `/laws last` показывает итог последней (docs/TELEGRAM.md).
