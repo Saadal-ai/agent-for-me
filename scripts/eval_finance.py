@@ -38,6 +38,9 @@ def run(item: dict) -> pt.Calc:
         from src.core.tools import accounting as acc
         return acc.depreciation(a["cost"], a["life_years"], method=a.get("method", "straight"), salvage=a.get("salvage", 0),
                                 year=a.get("year", 1), units_total=a.get("units_total"), units_year=a.get("units_year"))
+    if item["tool"] == "inventory":
+        from src.core.tools import accounting as acc
+        return acc.inventory_cost([tuple(x) for x in a["lots"]], a["issued"], method=a.get("method", "fifo"))
     if item["tool"] == "legal_land":
         return bt.legal_land_tax(a["area_m2"], a["region"], coefficient=a.get("coefficient", 1.0), months=a.get("months", 12),
                                  unfinished=a.get("unfinished", False), no_docs=a.get("no_docs", False),
