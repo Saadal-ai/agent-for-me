@@ -1,0 +1,15 @@
+{
+ "date": "2026-12-16",
+ "agent": "finance",
+ "items": [
+  "fin-0049",
+  "fin-0050"
+ ],
+ "sum_match": "2/2",
+ "check_first": "2/2",
+ "claims": 9,
+ "confirmed": 9,
+ "distorted": 0,
+ "wrong_article": 0,
+ "incomplete": 0
+}
