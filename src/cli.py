@@ -4,7 +4,7 @@
   article KoAP 289 [--lang uz]                 текст статьи
   check outbox/ответ.md [--lang ru]            детерминированная проверка ссылок и цитат
   brv 15.09.2026 [кратность]                   БРВ на дату и сумма штрафа
-  calc ndfl|property|penya|turnover|vat|vat-from-gross|profit|social|legal-property ...  налоги кодом (финансовый агент)
+  calc ndfl|property|penya|turnover|vat|vat-from-gross|profit|social|legal-property|land ...  налоги кодом (финансовый агент)
   research-apply work/research/<файл>.json     кандидаты в источники и запросы владельцу (из субагента research)
 Ответ по смыслу пишет сессия Claude Code по .claude/skills/legal-answer.
 """
@@ -38,6 +38,9 @@ def main(argv=None) -> int:
     c2.add_argument("--village", action="store_true"); c2.add_argument("--business", action="store_true")
     c2.add_argument("--months", type=int, default=12); c2.add_argument("--coef", type=float, default=1.0)
     c3 = cs.add_parser("penya"); c3.add_argument("unpaid", type=int); c3.add_argument("due"); c3.add_argument("paid")
+    c10 = cs.add_parser("land"); c10.add_argument("area", type=float); c10.add_argument("region")
+    c10.add_argument("--coef", type=float, default=1.0); c10.add_argument("--months", type=int, default=12)
+    c10.add_argument("--triple", action="store_true")
     c4 = cs.add_parser("turnover"); c4.add_argument("turnover", type=int)
     c4.add_argument("--category", default="general",
                     choices=["general", "retail_city", "retail_other", "retail_remote", "ip_selfemployed"])
@@ -67,6 +70,8 @@ def main(argv=None) -> int:
                                   months=args.months, coefficient=args.coef)
         elif args.what == "penya":
             res = pt.penya(args.unpaid, _d(args.due), _d(args.paid))
+        elif args.what == "land":
+            res = pt.land_tax(args.area, args.region, coefficient=args.coef, months=args.months, triple=args.triple)
         elif args.what == "turnover":
             res = bt.turnover_tax(args.turnover, category=args.category, year_income=args.year_income)
         elif args.what == "vat":
@@ -148,6 +153,10 @@ def main(argv=None) -> int:
         for r in rows:
             mark = " [неофиц. перевод]" if r["unofficial_translation"] else ""
             print(f"  ч. {r['part']}{mark}: {r['text']}")
+        from .core.pending import pending_for
+        for ch in pending_for(args.code, args.article):
+            print(f"  ВНИМАНИЕ: принято изменение, в тексте базы его ещё нет: {ch['law']} ({ch['source_url']}), "
+                  f"вступает: {ch['in_force']}. Часть кодекса {ch['part_code']}: {ch['summary']}")
         return 0
     if args.cmd == "check":
         res = check_answer(con, Path(args.file).read_text("utf-8"), quote_language=args.lang)

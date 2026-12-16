@@ -30,6 +30,9 @@ def run(item: dict) -> pt.Calc:
         return pt.property_tax(a["cadastral_value"], a["area_m2"], in_city=a.get("in_city", True),
                                business=a.get("business", False), months=a.get("months", 12),
                                coefficient=a.get("coefficient", 1.0))
+    if item["tool"] == "land":
+        return pt.land_tax(a["area_m2"], a["region"], coefficient=a.get("coefficient", 1.0), months=a.get("months", 12),
+                           triple=a.get("triple", False))
     if item["tool"] == "penya":
         return pt.penya(a["unpaid"], _d(a["due"]), _d(a["paid"]), path=ROOT / pt.REFI_CSV)
     if item["tool"] == "turnover":

@@ -48,9 +48,27 @@ def test_rates_match_law_text():
     assert "сорока двух миллионов" in t("420", 3)
     assert "одной трехсотой" in t("110", 12)
     assert "15 апреля и 15 октября" in t("423", 13)
+    land = t("437", 2).replace(" ", "")
+    assert "1зона2зона3зона4зона5зона18561574129010147" in land
+    for region, v in [("Самаркандская", 463), ("Ферганская", 392), ("Сырдарьинская", 297), ("Сурхандарьинская", 353)]:
+        assert f"{region}область{v}" in land
+    assert "трехкратном" in t("437", 12) and "15 апреля и 15 октября" in t("440", 4)
 
 
 def test_finance_gold_all_pass():
     import subprocess, sys
     r = subprocess.run([sys.executable, "-X", "utf8", "scripts/eval_finance.py"], capture_output=True, text=True)
     assert r.returncode == 0, r.stdout
+
+
+def test_penya_cap_zru1205(tmp_path):
+    csv = tmp_path / "r.csv"
+    csv.write_text("value_percent,valid_from,basis,source_url,verified\n30,01.01.2010,x,u,true\n", "utf-8")
+    c = pt.penya(1_000_000, date(2010, 1, 1), date(2026, 12, 1), path=csv)  # без потолка было бы больше недоимки
+    assert c.amount == 1_000_000 and any("ЗРУ-1205" in w for w in c.warnings)
+
+
+def test_pending_changes_listed():
+    from src.core.pending import pending_for
+    assert any("пеня" in c["quote_uz"].lower() for c in pending_for("NK", "110") if "quote_uz" in c)
+    assert pending_for("NK", "9999") == []
