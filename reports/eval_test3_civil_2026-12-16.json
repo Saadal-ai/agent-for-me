@@ -1,0 +1,19 @@
+{
+ "date": "2026-12-16",
+ "agent": "legal",
+ "items": [
+  "gold-0169",
+  "gold-0170"
+ ],
+ "check_first": "2/2",
+ "claims": 49,
+ "confirmed": 48,
+ "distorted": 0,
+ "wrong_article": 0,
+ "incomplete": 1,
+ "notes": [
+  "толкование «1/3 на двоих детей вместе» верно (помечено [?] осторожно)",
+  "МРОТ агент не нашёл: есть в knowledge/reference/mrot_history.csv, добавлено в приём family_civil.md",
+  "в подвале дата загрузки вместо «редакция на дату загрузки»"
+ ]
+}
