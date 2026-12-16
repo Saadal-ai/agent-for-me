@@ -23,7 +23,11 @@ class BRV:
 
 
 def _parse_date(s: str) -> date:
-    d, m, y = s.strip().split(".")
+    s = s.strip()
+    if "-" in s:  # ISO: 2026-12-16
+        y, m, d = s.split("-")
+    else:
+        d, m, y = s.split(".")
     return date(int(y), int(m), int(d))
 
 

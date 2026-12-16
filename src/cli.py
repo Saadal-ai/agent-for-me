@@ -141,8 +141,7 @@ def main(argv=None) -> int:
         return 0
 
     if args.cmd == "brv":
-        d, m, y = args.date.split(".")
-        day = date(int(y), int(m), int(d))
+        day = brv._parse_date(args.date)
         if args.multiple is None:
             v = brv.brv_on(day)
             total = None
@@ -167,7 +166,7 @@ def main(argv=None) -> int:
         # Оглавление кодекса: статья, заголовок, глава. Когда поиск по словам не нашёл подходящей нормы,
         # агент выбирает статью по смыслу заголовка (поиск не понимает бытовых слов, модель понимает).
         import re as _re
-        rx = _re.compile(args.grep, _re.I) if args.grep else None
+        rx = _re.compile(args.grep.replace("\\|", "|"), _re.I) if args.grep else None  # «а\\|б» как в grep
         seen, last_ch = set(), None
         q = ("SELECT article, article_title, chapter FROM fragments WHERE code=? AND language=? ORDER BY id")
         for art, title, ch in con.execute(q, (args.code, args.lang)):
@@ -209,4 +208,7 @@ def main(argv=None) -> int:
 
 
 if __name__ == "__main__":
+    import signal
+    if hasattr(signal, "SIGPIPE"):  # «... | head» не должен падать с BrokenPipeError (на Windows сигнала нет)
+        signal.signal(signal.SIGPIPE, signal.SIG_DFL)
     sys.exit(main())
