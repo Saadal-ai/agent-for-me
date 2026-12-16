@@ -405,6 +405,11 @@ def parse_std_points(page_html: str, *, code: str, act_id: str, language: str, s
             continue
         if appl != appendix:
             continue
+        if cls == "ACT_TITLE_APPL" and not frags:
+            # заголовок приложения («Перечень товаров, не подлежащих обмену»): заголовок пунктов,
+            # пока не встретилась глава; без него пункты перечня ищутся только по своему тексту
+            chapter = text
+            continue
         if cls == "TEXT_HEADER_DEFAULT":
             chapter = text
             continue
