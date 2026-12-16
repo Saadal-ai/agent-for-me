@@ -56,3 +56,26 @@ def test_unrecognized_article_heading_fails_loudly():
             + _blk("CLAUSE_DEFAULT", 3, "Статья 11 Вторая без точки") + _blk("ACT_TEXT", 4, "Текст"))
     with pytest.raises(LexuzParseError):
         _parse(html)
+
+
+def _blk(cls, i, text):
+    return f'<div class="{cls} lx_elem"><div name="{i}" id="{i}">{text}</div></div>\n'
+
+
+def test_std_points_take_only_first_appendix():
+    html = "<html><body>" + "".join([
+        _blk("ACT_TEXT", 1, "1. Текст приказа, не стандарт."),
+        _blk("APPL_BANNER_LANDSCAPE_TITLE", 2, "1-илова"),
+        _blk("TEXT_HEADER_DEFAULT", 3, "1-боб. Умумий қоидалар"),
+        _blk("ACT_TEXT", 4, "1. Ушбу стандарт тартибни белгилайди."),
+        _blk("ACT_TEXT", 5, "абзац пункта 1"),
+        _blk("TEXT_HEADER_DEFAULT", 6, "2-боб. Баҳолаш"),
+        _blk("ACT_TEXT", 7, "2. Иккинчи банд."),
+        _blk("APPL_BANNER_LANDSCAPE_TITLE", 8, "2-илова"),
+        _blk("ACT_TEXT", 9, "3. Ўз кучини йўқотган ҳужжатлар рўйхати."),
+    ]) + "</body></html>"
+    frags = parse_act(html, code="NSBU5", act_id="1", language="uz", source_url="u", fetched_at="t",
+                      structure="std_points")
+    assert [(f.article, f.part) for f in frags] == [("1", 1), ("1", 2), ("2", 1)]
+    assert frags[2].article_title == "2-боб. Баҳолаш"
+    assert frags[1].text == "абзац пункта 1"

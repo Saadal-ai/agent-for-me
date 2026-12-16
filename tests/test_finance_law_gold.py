@@ -41,3 +41,18 @@ def test_nsbu21_loaded_as_account_groups():
     assert any("6010" in r["text"] for r in rows)
     n = con.execute("SELECT count(DISTINCT article) FROM fragments WHERE code='NSBU21'").fetchone()[0]
     assert n >= 80
+
+
+def test_nsbu5_nsbu4_loaded_as_points():
+    from src.core.knowledge import store
+    from src.core.verifier.citations import check_answer
+    con = store.connect()
+    if not store.get_part(con, "NSBU5", "39", language="uz") or not store.get_part(con, "NSBU4", "62", language="uz"):
+        pytest.skip("НСБУ 5 или 4 не загружены")
+    assert "ФИФО" in store.get_part(con, "NSBU4", "62", 4, language="uz")[0]["text"]
+    for code, n_min in (("NSBU5", 50), ("NSBU4", 90)):
+        n = con.execute("SELECT count(DISTINCT article) FROM fragments WHERE code=?", (code,)).fetchone()[0]
+        assert n >= n_min, code
+    r = check_answer(con, "[НСБУ 5 п. 39 ч. 2], [БҲМС 4 62-band 4-qism], [НСБУ 21 сч. 0100 ч. 17]")
+    assert r.ok, r.errors
+    assert {c["language"] for c in r.citations} == {"uz"}

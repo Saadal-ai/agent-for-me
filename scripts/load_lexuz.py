@@ -33,7 +33,7 @@ def export_markdown(code: str, lang: str, frags, structure: str = "articles") ->
     for f in frags:
         by_art.setdefault(f.article, []).append(f)
     for art, parts in by_art.items():
-        unit = "п." if structure == "points" and art[:1].isdigit() else ("" if structure == "points" else ("сч." if structure == "accounts" else "ст."))
+        unit = "п." if structure == "std_points" or (structure == "points" and art[:1].isdigit()) else ("" if structure == "points" else ("сч." if structure == "accounts" else "ст."))
         lines = [f"# {code} {unit} {art}. {parts[0].article_title}".replace("  ", " "), f"Источник: {parts[0].source_url} · загружено {parts[0].fetched_at}", ""]
         for f in parts:
             mark = " [неофициальный перевод]" if f.unofficial_translation else ""

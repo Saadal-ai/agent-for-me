@@ -134,7 +134,7 @@ TITLE_POOL = 0
 SYN_WEIGHT = 1.5
 # Общие и процессуальные акты (Конституция, ГПК, ЭПК) написаны общими словами и всплывают почти на любой вопрос;
 # без судебных слов в запросе их вес понижается. Подобрано по train и dev.
-SECONDARY_CODES = {"KONST", "GPK", "EPK", "BUX", "NSBU21"}
+SECONDARY_CODES = {"KONST", "GPK", "EPK", "BUX", "NSBU21", "NSBU5", "NSBU4"}
 SECONDARY_WEIGHT = 0.6
 COURT_RE = re.compile(r"суд|иск|конституц|апелляц|кассац|sud|da.?vo|даъво|konstitutsiya|конституция", re.I)
 
