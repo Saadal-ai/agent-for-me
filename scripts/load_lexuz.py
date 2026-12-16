@@ -51,28 +51,46 @@ def main() -> int:
     for act in cfg["acts"]:
         if a.code and act["code"] != a.code:
             continue
-        for lang, url in act["urls"].items():
-            name = f"{act['code']}_{lang}"
-            manual = MANUAL / f"{name}.html"
-            if manual.exists():
-                path, meta = manual, {"url": url, "fetched_at": "manual", "sha256": ""}
-            elif a.from_raw:
-                path = RAW / f"{name}.html"
-                meta = json.loads((RAW / f"{name}.meta.json").read_text("utf-8"))
-            else:
-                path, meta = fetch(url, RAW, name)
-            page = path.read_text("utf-8")
-            frags = parse_act(page, code=act["code"], act_id=act["act_id"][lang], language=lang,
-                              source_url=url, fetched_at=meta["fetched_at"],
-                              edition_date=meta["fetched_at"][:10], min_articles=act.get("min_articles", 1),
-                              structure=act.get("structure", "articles"), appendix=act.get("appendix", 1))
-            if act.get("embedded_edition"):
-                # Закон «о внесении изменений», утверждающий новую редакцию: сначала идут статьи самого
-                # закона-обёртки (поручения, вступление в силу), потом новая редакция с её статьи 1.
-                start = next(i for i, f in enumerate(frags) if f.article == "1")
-                frags = frags[start:]
-            meta.update(act_id=act["act_id"][lang], title=act["title"], source_url=url,
+        for lang, urls in act["urls"].items():
+            # Кодекс из нескольких частей на разных страницах (ГК: часть первая и вторая): список адресов,
+            # части склеиваются в один код, нумерация статей у них сквозная.
+            urls = urls if isinstance(urls, list) else [urls]
+            ids = act["act_id"][lang]
+            ids = ids if isinstance(ids, list) else [ids]
+            frags, pages, metas = [], [], []
+            for k, (url, act_id) in enumerate(zip(urls, ids)):
+                name = f"{act['code']}_{lang}" + (f"_{k + 1}" if k else "")
+                manual = MANUAL / f"{name}.html"
+                if manual.exists():
+                    path, meta = manual, {"url": url, "fetched_at": "manual", "sha256": ""}
+                elif a.from_raw:
+                    path = RAW / f"{name}.html"
+                    meta = json.loads((RAW / f"{name}.meta.json").read_text("utf-8"))
+                else:
+                    path, meta = fetch(url, RAW, name)
+                page = path.read_text("utf-8")
+                part = parse_act(page, code=act["code"], act_id=act_id, language=lang,
+                                 source_url=url, fetched_at=meta["fetched_at"],
+                                 edition_date=meta["fetched_at"][:10],
+                                 min_articles=act.get("min_articles", 1) if len(urls) == 1 else 1,
+                                 structure=act.get("structure", "articles"), appendix=act.get("appendix", 1))
+                if act.get("embedded_edition"):
+                    # Закон «о внесении изменений», утверждающий новую редакцию: сначала идут статьи самого
+                    # закона-обёртки (поручения, вступление в силу), потом новая редакция с её статьи 1.
+                    start = next(i for i, f in enumerate(part) if f.article == "1")
+                    part = part[start:]
+                frags += part
+                pages.append(page)
+                metas.append(meta)
+            if len({f.article for f in frags}) < act.get("min_articles", 1):
+                raise SystemExit(f"{act['code']}_{lang}: статей меньше min_articles")
+            dup = len({(f.article, f.part) for f in frags}) != len(frags)
+            if dup:
+                raise SystemExit(f"{act['code']}_{lang}: статьи частей кодекса пересекаются")
+            meta, url, page = metas[0], urls[0], "".join(pages)
+            meta.update(act_id=",".join(ids), title=act["title"], source_url=" ".join(urls),
                         future_changes=",".join(future_change_dates(page)))
+            name = f"{act['code']}_{lang}"
             n = store.replace_act(con, act["code"], lang, [f.to_dict() for f in frags], meta)
             arts = len({f.article for f in frags})
             fut = meta["future_changes"] or "нет"

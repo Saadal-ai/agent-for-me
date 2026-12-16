@@ -20,7 +20,7 @@ CODE_ALIASES = {
     "pdd": "PDD", "yhq": "PDD", "йҳқ": "PDD", "овд": "OVD", "ovd": "OVD", "iio": "OVD", "иио": "OVD",
     "jk": "UK", "жк": "UK", "jpk": "UPK", "жпк": "UPK",
     "кас": "KAS", "kas": "KAS", "мсиютк": "KAS", "msiyutk": "KAS", "зоо": "OBR", "obr": "OBR",
-    "мк": "TK", "mk": "TK", "конст": "KONST", "konst": "KONST", "гпк": "GPK", "gpk": "GPK", "фпк": "GPK", "fpk": "GPK", "эпк": "EPK", "epk": "EPK", "ипк": "EPK", "ipk": "EPK", "зоп": "PROK", "zop": "PROK", "prok": "PROK", "птқ": "PROK", "ptq": "PROK", "збу": "BUX", "bux": "BUX", "бҳтқ": "BUX", "bhtq": "BUX", "нсбу21": "NSBU21", "nsbu21": "NSBU21", "бҳмс21": "NSBU21", "bhms21": "NSBU21", "нсбу5": "NSBU5", "nsbu5": "NSBU5", "бҳмс5": "NSBU5", "bhms5": "NSBU5", "нсбу4": "NSBU4", "nsbu4": "NSBU4", "бҳмс4": "NSBU4", "bhms4": "NSBU4", "пкм314": "POSOB", "pkm314": "POSOB", "вмқ314": "POSOB", "vmq314": "POSOB", "posob": "POSOB", "пкм314-2": "POSOB2", "pkm314-2": "POSOB2", "вмқ314-2": "POSOB2", "vmq314-2": "POSOB2", "posob2": "POSOB2",
+    "мк": "TK", "mk": "TK", "конст": "KONST", "konst": "KONST", "гпк": "GPK", "gpk": "GPK", "фпк": "GPK", "fpk": "GPK", "эпк": "EPK", "epk": "EPK", "ипк": "EPK", "ipk": "EPK", "зоп": "PROK", "zop": "PROK", "prok": "PROK", "птқ": "PROK", "ptq": "PROK", "збу": "BUX", "bux": "BUX", "бҳтқ": "BUX", "bhtq": "BUX", "нсбу21": "NSBU21", "nsbu21": "NSBU21", "бҳмс21": "NSBU21", "bhms21": "NSBU21", "нсбу5": "NSBU5", "nsbu5": "NSBU5", "бҳмс5": "NSBU5", "bhms5": "NSBU5", "нсбу4": "NSBU4", "nsbu4": "NSBU4", "бҳмс4": "NSBU4", "bhms4": "NSBU4", "пкм314": "POSOB", "pkm314": "POSOB", "вмқ314": "POSOB", "vmq314": "POSOB", "posob": "POSOB", "пкм314-2": "POSOB2", "pkm314-2": "POSOB2", "вмқ314-2": "POSOB2", "vmq314-2": "POSOB2", "posob2": "POSOB2", "гк": "GRK", "grk": "GRK", "фк": "GRK", "fk": "GRK", "ск": "SK", "sk": "SK", "ок": "SK", "ok": "SK",
 }
 _APPL_ALIASES = {"прил": "прил", "ilova": "прил", "илова": "прил", "пост": "пост", "qaror": "пост", "қарор": "пост"}
 def _unit(code: str) -> str:
@@ -31,7 +31,7 @@ TERMS_ALIASES = {"терм", "atama", "атама"}
 
 
 CITE_RE = re.compile(
-    r"\[(?P<code>КоАП|KoAP|MJtK|МЖтК|УПК|УК|ЖПК|JPK|ЖК|JK|КАС|KAS|МСИЮТК|MSIYuTK|ЗОО|OBR|ЗОП|ZOP|PROK|ПТҚ|PTQ|ПДД|PDD|YHQ|ЙҲҚ|ОВД|OVD|IIO|ИИО|НК|NK|Конст|Konst|ГПК|GPK|ФПК|FPK|ЭПК|EPK|ИПК|IPK|ТК|TK|МК|MK|ЗБУ|BUX|БҲТҚ|BHTQ|(?:НСБУ|NSBU|БҲМС|BHMS)\s?(?:21|5|4)(?!\d)|(?:ПКМ|PKM|ВМҚ|VMQ)\s?314(?:-2)?|POSOB2?)\s*"
+    r"\[(?P<code>КоАП|KoAP|MJtK|МЖтК|УПК|УК|ЖПК|JPK|ЖК|JK|КАС|KAS|МСИЮТК|MSIYuTK|ЗОО|OBR|ЗОП|ZOP|PROK|ПТҚ|PTQ|ПДД|PDD|YHQ|ЙҲҚ|ОВД|OVD|IIO|ИИО|НК|NK|Конст|Konst|ГПК|GPK|ФПК|FPK|ГК|GRK|ФК|FK|СК|SK|ОК|OK|ЭПК|EPK|ИПК|IPK|ТК|TK|МК|MK|ЗБУ|BUX|БҲТҚ|BHTQ|(?:НСБУ|NSBU|БҲМС|BHMS)\s?(?:21|5|4)(?!\d)|(?:ПКМ|PKM|ВМҚ|VMQ)\s?314(?:-2)?|POSOB2?)\s*"
     r"(?:ст\.|art\.|п\.|сч\.|сч[её]т|hisobv\.|ҳисобв\.)?\s*(?:(?P<appl>прил|ilova|илова|пост|qaror|қарор)\.?\s*)?"
     r"(?P<art>\d+(?:\^\d+)?|терм|atama|атама)\.?(?:-modda|-модда|-band|-банд)?"
     r"(?:\s*(?:ч\.|p\.|:)\s*(?P<part>\d+)|\s*,?\s*(?P<part2>\d+)-(?:qism|қисм))?"

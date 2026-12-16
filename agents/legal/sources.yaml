@@ -150,3 +150,17 @@ acts:
     urls:
       ru: https://lex.uz/docs/6978572
       uz: https://lex.uz/docs/6978570
+  - code: GRK
+    title: Гражданский кодекс Республики Узбекистан (часть первая от 21.12.1995 и часть вторая от 29.08.1996)
+    min_articles: 1100
+    act_id: {ru: ["111181", "180550"], uz: ["111189", "180552"]}
+    urls:
+      ru: [https://lex.uz/docs/111181, https://lex.uz/docs/180550]   # 16.12.2026: заголовки проверены
+      uz: [https://lex.uz/docs/111189, https://lex.uz/docs/180552]
+  - code: SK
+    title: Семейный кодекс Республики Узбекистан от 30.04.1998
+    min_articles: 200
+    act_id: {ru: "104723", uz: "104720"}
+    urls:
+      ru: https://lex.uz/docs/104723   # 16.12.2026: заголовок проверен
+      uz: https://lex.uz/docs/104720

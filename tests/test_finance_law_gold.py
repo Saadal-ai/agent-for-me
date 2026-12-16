@@ -68,3 +68,17 @@ def test_posob_loaded_and_cited():
     r = check_answer(con, "[ПКМ314 п. 24 ч. 3] и [ПКМ314-2 п. 6 ч. 4] и [VMQ314 24-band 2-qism (uz)]")
     assert r.ok, r.errors
     assert [c["code"] for c in r.citations] == ["POSOB", "POSOB2", "POSOB"]
+
+
+def test_civil_codes_loaded_and_cited():
+    from src.core.knowledge import store
+    from src.core.verifier.citations import check_answer
+    con = store.connect()
+    if not store.get_part(con, "GRK", "1135", language="ru") or not store.get_part(con, "SK", "99", language="ru"):
+        pytest.skip("ГК или СК не загружены")
+    assert store.get_part(con, "GRK", "150", 1, language="ru")[0]["text"].startswith("Общий срок исковой давности")
+    n = con.execute("SELECT count(DISTINCT article) FROM fragments WHERE code='GRK' AND language='ru'").fetchone()[0]
+    assert n >= 1100  # обе части кодекса
+    r = check_answer(con, "[ГК ст. 1135 ч. 1], [СК ст. 99 ч. 1], [ГПК ст. 1], [FK 150-modda 1-qism (uz)]")
+    assert r.ok, r.errors
+    assert [c["code"] for c in r.citations] == ["GRK", "SK", "GPK", "GRK"]
