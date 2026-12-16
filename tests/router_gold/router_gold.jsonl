@@ -207,3 +207,17 @@
 {"id": "r-gold-0168", "text": "Мы с женой согласны развестись, детей нет. Можно ли без суда, через ЗАГС?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "dev", "source": "gold-0168"}
 {"id": "r-gold-0169", "text": "Ikki bolaga aliment qancha undiriladi?", "lang": "uz", "agent": "legal", "domain": "civil_family", "split": "test", "source": "gold-0169"}
 {"id": "r-gold-0170", "text": "Отец умер без завещания. Кто наследует в первую очередь?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "test", "source": "gold-0170"}
+{"id": "r-gold-0171", "text": "Разводимся. Квартиру купили в браке на мою зарплату, жена не работала. Как делится?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "dev", "source": "gold-0171"}
+{"id": "r-gold-0172", "text": "Отец завещал всё брату, а мне, несовершеннолетнему, ничего. Я что-то получу?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "dev", "source": "gold-0172"}
+{"id": "r-gold-0173", "text": "Можно ли взыскать компенсацию морального вреда деньгами? Кто определяет сумму?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "dev", "source": "gold-0173"}
+{"id": "r-gold-0174", "text": "Можно ли написать завещание от руки дома, без нотариуса?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "dev", "source": "gold-0174"}
+{"id": "r-gold-0175", "text": "С какого момента считается срок исковой давности по долгу с датой возврата?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "dev", "source": "gold-0175"}
+{"id": "r-gold-0176", "text": "Купил телефон, а он бракованный. Что я могу потребовать от продавца?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "dev", "source": "gold-0176"}
+{"id": "r-gold-0177", "text": "Подали на развод в суд, а судья дал полгода на примирение. Это законно?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "dev", "source": "gold-0177"}
+{"id": "r-gold-0178", "text": "Nikoh shartnomasi nima va uni kim tuzishi mumkin?", "lang": "uz", "agent": "legal", "domain": "civil_family", "split": "test", "source": "gold-0178"}
+{"id": "r-gold-0179", "text": "В договоре прописана неустойка. Должен ли я доказывать убытки, чтобы её взыскать?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "test", "source": "gold-0179"}
+{"id": "r-gold-0180", "text": "Отец не платит алименты годами. Можно лишить его родительских прав?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "test", "source": "gold-0180"}
+{"id": "r-gold-0181", "text": "Я передумал и хочу изменить завещание. Как это сделать?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "test", "source": "gold-0181"}
+{"id": "r-gold-0182", "text": "При разводе делятся ли общие долги супругов?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "test", "source": "gold-0182"}
+{"id": "r-gold-0183", "text": "Merosdan majburiy ulush kimlarga beriladi?", "lang": "uz", "agent": "legal", "domain": "civil_family", "split": "test", "source": "gold-0183"}
+{"id": "r-gold-0184", "text": "Продавец не говорил о дефекте машины. Могу вернуть деньги?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "test", "source": "gold-0184"}
