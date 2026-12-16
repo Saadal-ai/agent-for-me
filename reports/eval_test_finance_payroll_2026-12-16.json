@@ -1,0 +1,17 @@
+{
+ "date": "2026-12-16",
+ "agent": "finance",
+ "items": [
+  "fin-0053"
+ ],
+ "sum_match": "1/1",
+ "check_first": "1/1",
+ "claims": 8,
+ "confirmed": 8,
+ "distorted": 0,
+ "wrong_article": 0,
+ "issues": [
+  "вывод о декларации без нормы и без [?]",
+  "ст. 408 в предупреждении calc вместо ст. 405 ч. 3 (исправлено)"
+ ]
+}

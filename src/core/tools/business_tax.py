@@ -76,7 +76,7 @@ def profit_tax(profit: int, *, category: str = "general") -> Calc:
 def social_tax(payroll: int, *, category: str = "general") -> Calc:
     rate, item = SOCIAL_RATES[category]
     return Calc(_round(payroll * rate / 100), f"{payroll} × {rate}%", [f"NK 405:2 ({item})", "NK 407:4", "NK 407:5"],
-                ["[?] Пониженные ставки для отдельных категорий (НК ст. 405 ч. 2, ст. 408) код не проверяет.",
+                ["[?] Пониженные ставки для отдельных категорий (НК ст. 405 ч. 2 п. 3–4 и ч. 3) и особый порядок для ИП и других физлиц (ст. 408) код не проверяет.",
                  "Отчётность и уплата ежемесячно до 15 числа следующего месяца, годовая до 15 февраля."])
 
 
