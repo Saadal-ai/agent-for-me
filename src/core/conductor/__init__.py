@@ -56,17 +56,21 @@ BUSINESS_TAX_RE = re.compile(r"(фирм|юрлиц|юридическ\w* лиц
                              r"yuridik shaxs\w* yer solig|юридик шахс\w* ер солиғ|"
                              r"aylanma|foyda solig|ijtimoiy soliq|ижтимоий солиқ|айланма|фойда солиғ", re.I)
 # Бухучёт, кредиты, вклады, инвестиции: пока вне области
-BUSINESS_FIN_RE = re.compile(r"проводк|баланс|отразить|ипотек|кредит|депозит|курс доллар|инвестиц", re.I)
+BUSINESS_FIN_RE = re.compile(r"ипотек|кредит|депозит|курс доллар|инвестиц", re.I)
 # Бухучёт по Закону «О бухгалтерском учете» (16.12.2026): кто ведёт, документы, хранение, отчётность.
-# Проводки и баланс (НСБУ) пока вне области: стандартов в базе нет.
+# Проводки по НСБУ 21 (план счетов и инструкция, только узбекский текст) тоже сюда.
 ACCOUNTING_RE = re.compile(r"бухгалтерск\w* уч[её]т|бухуч[её]т|бухгалтер|финансов\w* отч[её]тност|первичн\w* (учетн\w* )?документ|"
-                           r"инвентаризац|главн\w* бухгалтер|buxgalter|бухгалтер|moliyaviy hisobot|молиявий ҳисобот", re.I)
+                           r"инвентаризац|главн\w* бухгалтер|buxgalter|бухгалтер|moliyaviy hisobot|молиявий ҳисобот|"
+                           r"проводк|отразить в (учете|учёте)|на как\w* сч[её]т|сч[её]т\w* \d{4}|план сч[её]тов|бухгалтерск\w* баланс|дебет|кредит сч[её]т|"
+                           r"hisobvaraq|ҳисобварақ|provodka|проводка", re.I)
 # НДФЛ с льготой на ипотеку или инвестиционный счёт (НК ст. 378) это личный налог, а не кредит или инвестиции
 NDFL_RELIEF_RE = re.compile(r"ндфл|daromad solig|даромад солиғ|льгот|сверх льгот|imtiyoz|имтиёз", re.I)
+# Проводки: даже с налоговым словом («проводка по НДС») это бухучёт, а не расчёт налога
+POSTING_RE = re.compile(r"проводк|отразить|бухгалтери[иия]|сч[её]т\w* \d{4}|дебет|hisobvaraq|ҳисобварақ|provodka", re.I)
 TAX_WORD_RE = re.compile(r"налог|ндс|ндфл|солиқ|солиғ|soliq|solig|qqs|ққс", re.I)
 
 OUT_RULES = [
-    ("finance", re.compile(r"налог|ндс|ндфл|соцналог|проводк|баланс|декларац|солиқ|soliq|"
+    ("finance", re.compile(r"налог|ндс|ндфл|соцналог|декларац|солиқ|soliq|"
                            r"qqs|ққс|кредит|ипотек|депозит|курс доллар|инвестиц", re.I)),
     ("other", re.compile(r"погод|рецепт|фильм|python|javascript|программир|переведи|перевод текста|"
                          r"анекдот|стих|ob-?havo|ob havo|об-ҳаво", re.I)),
@@ -113,7 +117,7 @@ def route(con, text: str, *, k: int = 10) -> Route:
     urgent = bool(URGENT_RE.search(text)) and not WITHHOLD_RE.search(text)
     tax_legal = bool(TAX_WORD_RE.search(text) and TAX_LEGAL_RE.search(text) and not TAX_CALC_RE.search(text))
     out_fin = bool(BUSINESS_FIN_RE.search(text)) and not NDFL_RELIEF_RE.search(text)
-    if not urgent and not out_fin and ACCOUNTING_RE.search(text) and not TAX_WORD_RE.search(text):
+    if not urgent and not out_fin and ACCOUNTING_RE.search(text) and (not TAX_WORD_RE.search(text) or POSTING_RE.search(text)):
         return Route("finance", "accounting", lang, False, "medium", 0.8, False,
                      "бухгалтерский учёт: Закон «О бухгалтерском учете» (финансовый агент, pilot)")
     if not urgent and not tax_legal and not out_fin:
@@ -131,7 +135,7 @@ def route(con, text: str, *, k: int = 10) -> Route:
             if urgent:
                 break
             agent = "none"
-            why = {"finance": "проводки, кредиты, вклады и инвестиции: финансовый агент пока считает налоги и знает закон о бухучёте",
+            why = {"finance": "кредиты, вклады и инвестиции: финансовый агент пока считает налоги и ведёт бухучёт по закону и НСБУ 21",
                    "other": "вопрос не правовой",
                    "civil_family": "гражданское и семейное право: ГК и СК в базе не загружены"}[domain]
             return Route(agent, domain, lang, False, "low", 0.9, True, why)

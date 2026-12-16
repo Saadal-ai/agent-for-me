@@ -22,10 +22,22 @@ def test_law_gold_norms_exist():
         for c in r["expected_citations"]:
             code, rest = c.split(" ", 1)
             art, part = rest.split(":")
-            rows = store.get_part(con, code, art, language=lang)
+            rows = store.get_part(con, code, art, language=lang) or store.get_part(con, code, art, language="uz")
             assert len(rows) >= int(part), c
             text += rows[int(part) - 1]["text"]
         for m in r["must_say"]:
             assert m.lower() in text.lower(), (r["id"], m)
         rt = route(con, r["question"])
         assert (rt.agent, rt.domain) == ("finance", "accounting"), r["id"]
+
+
+def test_nsbu21_loaded_as_account_groups():
+    from src.core.knowledge import store
+    con = store.connect()
+    rows = store.get_part(con, "NSBU21", "6000", language="uz")
+    if not rows:
+        pytest.skip("НСБУ 21 не загружен")
+    assert rows[0]["article_title"].startswith("Мол етказиб берувчилар")
+    assert any("6010" in r["text"] for r in rows)
+    n = con.execute("SELECT count(DISTINCT article) FROM fragments WHERE code='NSBU21'").fetchone()[0]
+    assert n >= 80

@@ -106,6 +106,9 @@ def parse_act(page_html: str, *, code: str, act_id: str, language: str, source_u
     if structure == "points":
         return parse_points(page_html, code=code, act_id=act_id, language=language, source_url=source_url,
                             fetched_at=fetched_at, edition_date=edition_date, min_points=min_articles)
+    if structure == "accounts":
+        return parse_accounts(page_html, code=code, act_id=act_id, language=language, source_url=source_url,
+                              fetched_at=fetched_at, edition_date=edition_date, min_accounts=min_articles)
     if structure != "articles":
         raise LexuzParseError(f"Неизвестная структура акта: {structure}")
     frags: list[Fragment] = []
@@ -306,4 +309,52 @@ def parse_points(page_html: str, *, code: str, act_id: str, language: str, sourc
         raise LexuzParseError(
             f"Найдено пунктов Правил: {n_points}, ожидалось не меньше {min_points}. "
             "Страница не та или вёрстка изменилась.")
+    return frags
+
+
+ACCOUNT_HEAD_RE = re.compile(r"^(?P<title>.+?)\s*\((?P<code>\d{3,4})\)$")
+SECTION_RE = re.compile(r"^(\d+)-(боб|§)\.?\s", re.I)
+
+
+def parse_accounts(page_html: str, *, code: str, act_id: str, language: str, source_url: str,
+                   fetched_at: str, edition_date: str = "", min_accounts: int = 1) -> list[Fragment]:
+    """НСБУ 21 (план счетов и инструкция): «статья» = группа счетов по заголовку «Название (0100)»,
+    части = абзацы инструкции под ним. Абзацы параграфа до первого счёта идут в статью «§N» (общие положения
+    параграфа), вступление инструкции в статью «0». Таблица плана счетов (TABLE_STD) пропускается:
+    те же счета перечислены в тексте инструкции. Приложение со списком утративших силу актов не берётся."""
+    frags: list[Fragment] = []
+    chapter, cur, part, sect = "", None, 0, 0
+    started = False
+    for cls, elem_id, text in iter_blocks(page_html):
+        if not text:
+            continue
+        if cls == "ACT_FORM" and text.upper() in ("ЙЎРИҚНОМА", "ИНСТРУКЦИЯ"):
+            started, cur, part = True, ("0", "Йўриқнома: умумий қоидалар"), 0
+            continue
+        if not started:
+            continue
+        if cls in ("APPL_BANNER_LANDSCAPE_TITLE", "ACT_TITLE_APPL") and frags:
+            break  # следующее приложение (список утративших силу актов)
+        if cls == "TEXT_HEADER_DEFAULT":
+            m = SECTION_RE.match(text)
+            if m and m.group(2) == "§":
+                sect += 1
+                cur, part = (f"§{sect}", text), 0
+            chapter = text if not m or m.group(2).lower() == "боб" else f"{chapter.split(' / ')[0]} / {text}"
+            continue
+        if cls == "TEXT_BOLD_CENTER":
+            m = ACCOUNT_HEAD_RE.match(text)
+            if m:
+                cur, part = (m.group("code"), m.group("title")), 0
+            continue
+        if cls in TEXT_CLASSES and cur:
+            part += 1
+            f = Fragment(code=code, act_id=act_id, article=cur[0], article_title=cur[1], part=part, text=text,
+                         language=language, source_url=source_url, fetched_at=fetched_at, chapter=chapter,
+                         elem_id=elem_id, edition_from=edition_date, unofficial_translation=False)
+            f.hash = hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+            frags.append(f)
+    n = len({f.article for f in frags if f.article[:1].isdigit() and f.article != "0"})
+    if n < min_accounts:
+        raise LexuzParseError(f"Найдено групп счетов: {n}, ожидалось не меньше {min_accounts}.")
     return frags

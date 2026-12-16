@@ -38,6 +38,8 @@ def test_urgent_and_out_of_scope_rules():
     r = route(con, "Как рассчитать НДС за квартал?")
     assert r.agent == "finance" and r.domain == "business_tax" and not r.out_of_scope
     r = route(con, "Как сделать проводку по закупке материалов?")
+    assert (r.agent, r.domain) == ("finance", "accounting") and not r.out_of_scope  # НСБУ 21 загружен 16.12.2026
+    r = route(con, "Возьму ли кредит в банке под 20%?")
     assert r.out_of_scope and r.domain == "finance"
     assert route(con, "Ertaga ob-havo qanday bo'ladi?").out_of_scope
 

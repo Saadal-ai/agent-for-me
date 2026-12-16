@@ -92,7 +92,7 @@
 {"id": "r-x002", "text": "Нужно ли платить НДФЛ с подарка от родственника?", "lang": "ru", "agent": "finance", "domain": "personal_tax", "split": "train", "source": "manual"}
 {"id": "r-x003", "text": "Soliq deklaratsiyasini qachongacha topshirish kerak?", "lang": "uz", "agent": "legal", "domain": "tax", "split": "test", "source": "manual"}
 {"id": "r-x004", "text": "Какой процент по ипотеке сейчас в банках?", "lang": "ru", "agent": "none", "domain": "finance", "split": "train", "source": "manual"}
-{"id": "r-x005", "text": "Как сделать проводку по закупке материалов?", "lang": "ru", "agent": "none", "domain": "finance", "split": "test", "source": "manual"}
+{"id": "r-x005", "text": "Как сделать проводку по закупке материалов?", "lang": "ru", "agent": "finance", "domain": "accounting", "split": "test", "source": "manual"}
 {"id": "r-x006", "text": "Какая погода завтра в Ташкенте?", "lang": "ru", "agent": "none", "domain": "other", "split": "train", "source": "manual"}
 {"id": "r-x007", "text": "Напиши программу на Python для сортировки списка", "lang": "ru", "agent": "none", "domain": "other", "split": "dev", "source": "manual"}
 {"id": "r-x008", "text": "Ertaga ob-havo qanday bo'ladi?", "lang": "uz", "agent": "none", "domain": "other", "split": "test", "source": "manual"}
@@ -145,12 +145,12 @@
 {"id": "r-x025", "text": "Меня сейчас задержали за неуплату налогов, что делать?", "lang": "ru", "agent": "legal", "domain": "criminal", "split": "test", "source": "manual"}
 {"id": "r-x026", "text": "Сколько налога на имущество за квартиру 80 кв. м в Ташкенте?", "lang": "ru", "agent": "finance", "domain": "personal_tax", "split": "train", "source": "manual"}
 {"id": "r-x027", "text": "Как посчитать пеню, если налог на имущество заплатил на 20 дней позже?", "lang": "ru", "agent": "finance", "domain": "personal_tax", "split": "dev", "source": "manual"}
-{"id": "r-x028", "text": "Как отразить НДС в бухгалтерии фирмы?", "lang": "ru", "agent": "none", "domain": "finance", "split": "train", "source": "manual"}
+{"id": "r-x028", "text": "Как отразить НДС в бухгалтерии фирмы?", "lang": "ru", "agent": "finance", "domain": "accounting", "split": "train", "source": "manual"}
 {"id": "r-x029", "text": "Dividenddan qancha soliq to'lanadi?", "lang": "uz", "agent": "finance", "domain": "personal_tax", "split": "test", "source": "manual"}
 {"id": "r-x030", "text": "Фирма на налоге с оборота, выручка 50 млн за месяц. Сколько платить?", "lang": "ru", "agent": "finance", "domain": "business_tax", "split": "train", "source": "manual"}
 {"id": "r-x031", "text": "Соцналог с фонда оплаты 40 млн?", "lang": "ru", "agent": "finance", "domain": "business_tax", "split": "dev", "source": "manual"}
 {"id": "r-x032", "text": "Foyda solig'i stavkasi qancha?", "lang": "uz", "agent": "finance", "domain": "business_tax", "split": "test", "source": "manual"}
-{"id": "r-x033", "text": "Как сделать проводку по НДС?", "lang": "ru", "agent": "none", "domain": "finance", "split": "test", "source": "manual"}
+{"id": "r-x033", "text": "Как сделать проводку по НДС?", "lang": "ru", "agent": "finance", "domain": "accounting", "split": "test", "source": "manual"}
 {"id": "r-x034", "text": "Налог на имущество фирмы: здание 300 кв. м в Ташкенте, остаточная стоимость 2 млрд", "lang": "ru", "agent": "finance", "domain": "business_tax", "split": "train", "source": "manual"}
 {"id": "r-x035", "text": "Сколько налога на имущество платит ООО за склад?", "lang": "ru", "agent": "finance", "domain": "business_tax", "split": "test", "source": "manual"}
 {"id": "r-x036", "text": "Какой земельный налог за участок 6 соток в Самарканде?", "lang": "ru", "agent": "finance", "domain": "personal_tax", "split": "train", "source": "manual"}
