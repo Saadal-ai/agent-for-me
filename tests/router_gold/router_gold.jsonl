@@ -249,3 +249,6 @@
 {"id": "r-gold-0210", "text": "Купила духи, не подошёл запах. Магазин отказывается менять. Это законно?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "dev", "source": "gold-0210"}
 {"id": "r-gold-0211", "text": "Mebel sifatli bo'lsa ham do'konga qaytarib bersa bo'ladimi?", "lang": "uz", "agent": "legal", "domain": "civil_family", "split": "test", "source": "gold-0211"}
 {"id": "r-gold-0212", "text": "Купил исправный телевизор с гарантией, но передумал. Могу вернуть его в течение 10 дней?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "test", "source": "gold-0212"}
+{"id": "r-gold-0213", "text": "O'zini o'zi band qilgan shaxs sifatida dasturchi bo'lib ishlasam bo'ladimi?", "lang": "uz", "agent": "legal", "domain": "tax", "split": "train", "source": "gold-0213"}
+{"id": "r-gold-0214", "text": "Могу ли я как самозанятый продавать товары на маркетплейсе с 2026 года?", "lang": "ru", "agent": "legal", "domain": "tax", "split": "dev", "source": "gold-0214"}
+{"id": "r-gold-0215", "text": "Taksi haydovchisi o'zini o'zi band qilgan shaxs bo'la oladimi?", "lang": "uz", "agent": "legal", "domain": "tax", "split": "test", "source": "gold-0215"}

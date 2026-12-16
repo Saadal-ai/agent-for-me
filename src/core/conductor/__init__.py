@@ -17,7 +17,7 @@ DOMAIN_OF_CODE = {"KoAP": "admin", "PDD": "admin", "OVD": "admin", "KAS": "admin
                   "UK": "criminal", "UPK": "criminal", "PROK": "criminal", "TK": "labor", "POSOB": "labor", "POSOB2": "labor",
                   "NK": "tax", "GRK": "civil_family", "SK": "civil_family",
                   "ZPP": "civil_family", "OSAGO": "civil_family",
-                  "TORG": "civil_family", "TORG2": "civil_family", "TORG3": "civil_family"}
+                  "TORG": "civil_family", "TORG2": "civil_family", "TORG3": "civil_family", "SELF": "tax"}
 DOMAIN_TITLES = {"admin": "административное (КоАП, ПДД, ОВД)", "criminal": "уголовное (УК, УПК)",
                  "labor": "трудовое (ТК)",
                  "civil_family": "гражданское и семейное (ГК, СК, права потребителей, ОСАГО)",
