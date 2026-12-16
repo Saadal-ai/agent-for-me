@@ -41,6 +41,8 @@ def run(item: dict) -> pt.Calc:
     if item["tool"] == "inventory":
         from src.core.tools import accounting as acc
         return acc.inventory_cost([tuple(x) for x in a["lots"]], a["issued"], method=a.get("method", "fifo"))
+    if item["tool"] == "payroll":
+        return bt.payroll(a["gross"], category=a.get("category", "general"))
     if item["tool"] == "legal_land":
         return bt.legal_land_tax(a["area_m2"], a["region"], coefficient=a.get("coefficient", 1.0), months=a.get("months", 12),
                                  unfinished=a.get("unfinished", False), no_docs=a.get("no_docs", False),

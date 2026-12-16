@@ -4,7 +4,7 @@
   article KoAP 289 [--lang uz]                 текст статьи
   check outbox/ответ.md [--lang ru]            детерминированная проверка ссылок и цитат
   brv 15.09.2026 [кратность]                   БРВ на дату и сумма штрафа
-  calc ndfl|ndfl-exempt|ndfl-benefit|property|penya|turnover|vat|vat-from-gross|profit|social|legal-property|legal-land|land|depreciation|inventory ...  налоги кодом (финансовый агент)
+  calc ndfl|ndfl-exempt|ndfl-benefit|property|penya|turnover|vat|vat-from-gross|profit|social|legal-property|legal-land|land|depreciation|inventory|payroll ...  налоги кодом (финансовый агент)
   research-apply work/research/<файл>.json     кандидаты в источники и запросы владельцу (из субагента research)
 Ответ по смыслу пишет сессия Claude Code по .claude/skills/legal-answer.
 """
@@ -51,6 +51,8 @@ def main(argv=None) -> int:
     c15 = cs.add_parser("inventory"); c15.add_argument("issued", type=float)
     c15.add_argument("--lot", action="append", required=True, help="КОЛИЧЕСТВО:ЦЕНА, первая партия = остаток на начало")
     c15.add_argument("--method", default="fifo", choices=["fifo", "aveco"])
+    c16 = cs.add_parser("payroll"); c16.add_argument("gross", type=int)
+    c16.add_argument("--category", default="general", choices=["general", "budget"])
     c13 = cs.add_parser("legal-land"); c13.add_argument("area", type=float); c13.add_argument("region")
     c13.add_argument("--coef", type=float, default=1.0); c13.add_argument("--months", type=int, default=12)
     c13.add_argument("--unfinished", action="store_true"); c13.add_argument("--no-docs", action="store_true")
@@ -95,6 +97,8 @@ def main(argv=None) -> int:
             from .core.tools import accounting as acc
             lots = [(float(x.split(":")[0]), int(x.split(":")[1])) for x in args.lot]
             res = acc.inventory_cost(lots, args.issued, method=args.method)
+        elif args.what == "payroll":
+            res = bt.payroll(args.gross, category=args.category)
         elif args.what == "legal-land":
             res = bt.legal_land_tax(args.area, args.region, coefficient=args.coef, months=args.months,
                                     unfinished=args.unfinished, no_docs=args.no_docs, turnover_payer=args.turnover_payer,

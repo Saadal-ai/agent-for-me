@@ -75,3 +75,24 @@ def test_legal_land_tax():
     assert ind.amount == 2_175_000 and [w for w, _ in ind.schedule] == ["до 15 апреля", "до 15 октября"]
     with pytest.raises(ValueError):
         bt.legal_land_tax(1, "mars")
+
+
+def test_payroll_net_and_employer_cost():
+    from src.core.tools.business_tax import payroll
+    r = payroll(10_000_000)
+    assert r.amount == 8_800_000
+    sched = dict(r.schedule)
+    assert sched["НДФЛ (удерживается из зарплаты)"] == 1_200_000
+    assert sched["социальный налог (платит работодатель сверху)"] == 1_200_000
+    assert sched["расходы работодателя всего"] == 11_200_000
+    assert "NK 385:13" in r.cites
+    assert payroll(10_000_000, category="budget").schedule[1][1] == 2_500_000
+
+
+def test_payroll_inps_cite_text():
+    from src.core.knowledge import store
+    con = store.connect()
+    rows = store.get_part(con, "NK", "385", 13, language="ru")
+    if not rows:
+        pytest.skip("НК не загружен")
+    assert "накопительные пенсионные счета" in rows[0]["text"]
