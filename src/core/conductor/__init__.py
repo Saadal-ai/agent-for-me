@@ -15,10 +15,11 @@ from ..retrieval.search import search
 
 DOMAIN_OF_CODE = {"KoAP": "admin", "PDD": "admin", "OVD": "admin", "KAS": "admin", "OBR": "admin",
                   "UK": "criminal", "UPK": "criminal", "PROK": "criminal", "TK": "labor", "POSOB": "labor", "POSOB2": "labor",
-                  "NK": "tax", "GRK": "civil_family", "SK": "civil_family"}
+                  "NK": "tax", "GRK": "civil_family", "SK": "civil_family",
+                  "ZPP": "civil_family", "OSAGO": "civil_family"}
 DOMAIN_TITLES = {"admin": "административное (КоАП, ПДД, ОВД)", "criminal": "уголовное (УК, УПК)",
                  "labor": "трудовое (ТК)",
-                 "civil_family": "гражданское и семейное (ГК, СК)",
+                 "civil_family": "гражданское и семейное (ГК, СК, права потребителей, ОСАГО)",
                  "tax": "налоговое право в части прав, проверок, ответственности и обжалования (НК)"}
 
 URGENT_RE = re.compile(
@@ -85,7 +86,7 @@ DOMAIN_HINTS = {
                                r"долг|займ|одолжил|расписк|qarz|қарз|задаток|залог за|брак|никоҳ|nikoh|супруг|"
                                r"неустойк|возврат товар|бракованн|гарант\w* срок|опек|усынов|"
                                r"жениться|выйти замуж|фамили\w* (мужа|жены|супруг)|дарени|подарил|доверенност|ishonchnoma|ишончнома|"
-                               r"ota-onasini boq|ота-онасини боқ", re.I),
+                               r"ota-onasini boq|ота-онасини боқ|потребител|магазин|do.?kon|дўкон|страховк|истеъмолчи|iste.?molchi|осаго|страхов\w* (полис|компани|выплат)", re.I),
     "labor": re.compile(r"работодател|пособи[ея] по (временной|уходу|беременн)|нетрудоспособн|больничн|nafaqa|нафақа|kasallik varaq|зарплат|заработн|уволи|уволь|увольн|отпуск|трудов|начальник|испытательн|"
                         r"сверхуроч|декрет|больничн|ish ?beruvchi|ishdan|mehnat|ish haqi|иш берувчи|ишдан|"
                         r"меҳнат|иш ҳақи|ta.?til|таътил|опоздан|простой|отправили домой|прогул|"

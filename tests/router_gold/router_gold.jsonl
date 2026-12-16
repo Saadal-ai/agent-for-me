@@ -237,3 +237,11 @@
 {"id": "r-gold-0198", "text": "После развода бывшая жена не даёт мне видеться с ребёнком. Какие у меня права?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "test", "source": "gold-0198"}
 {"id": "r-gold-0199", "text": "Zakalat haqidagi kelishuv yozma bo'lishi shartmi?", "lang": "uz", "agent": "legal", "domain": "civil_family", "split": "test", "source": "gold-0199"}
 {"id": "r-gold-0200", "text": "Должник вернул деньги на год позже срока. Могу ли я взыскать проценты за просрочку?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "test", "source": "gold-0200"}
+{"id": "r-gold-0201", "text": "Купил холодильник, а он не морозит. Что я могу потребовать от магазина?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "train", "source": "gold-0201"}
+{"id": "r-gold-0202", "text": "Купил машину. В какой срок нужно оформить страховку ОСАГО?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "train", "source": "gold-0202"}
+{"id": "r-gold-0203", "text": "Sifatli kiyimni do'konga qaytarib bersam bo'ladimi? Necha kun ichida?", "lang": "uz", "agent": "legal", "domain": "civil_family", "split": "train", "source": "gold-0203"}
+{"id": "r-gold-0204", "text": "Магазин нарушил мои права потребителя. Можно ли требовать компенсацию морального вреда?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "dev", "source": "gold-0204"}
+{"id": "r-gold-0205", "text": "В меня въехал водитель без страховки и скрылся с деньгами. Кто мне заплатит за ремонт?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "dev", "source": "gold-0205"}
+{"id": "r-gold-0206", "text": "Купил куртку, она целая, но не понравился цвет. Могу обменять?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "test", "source": "gold-0206"}
+{"id": "r-gold-0207", "text": "Kompensatsiya to'lovini qancha muddat ichida talab qilish mumkin?", "lang": "uz", "agent": "legal", "domain": "civil_family", "split": "test", "source": "gold-0207"}
+{"id": "r-gold-0208", "text": "На какой срок заключается полис ОСАГО?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "test", "source": "gold-0208"}
