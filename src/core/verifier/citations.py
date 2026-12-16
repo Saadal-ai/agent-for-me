@@ -36,6 +36,7 @@ CITE_RE = re.compile(
     r"(?P<art>\d+(?:\^\d+)?|терм|atama|атама)\.?(?:-modda|-модда|-band|-банд)?"
     r"(?:\s*(?:ч\.|p\.|:)\s*(?P<part>\d+)|\s*,?\s*(?P<part2>\d+)-(?:qism|қисм))?"
     r"(?P<lang>\s*\((?:ru|uz)\))?\]", re.I)
+UZ_ONLY_CODES = {"NSBU21"}
 QUOTE_RE = re.compile(r"«([^»]{15,})»")
 
 
@@ -64,6 +65,8 @@ def check_answer(con, answer: str, *, quote_language: str = "ru") -> CheckResult
                 art = _APPL_ALIASES[m.group("appl").lower()] + art
             part = m.group("part") or m.group("part2")
             lang = (m.group("lang") or "").strip(" ()") or quote_language
+            if code in UZ_ONLY_CODES:
+                lang = "uz"  # акт есть только на узбекском (НСБУ 21): цитаты из него узбекские в любом ответе
             rows = get_part(con, code, art, int(part) if part else None, language=lang)
             entry = {"line": ln, "code": code, "article": art, "part": part, "language": lang, "found": bool(rows)}
             res.citations.append(entry)

@@ -325,8 +325,23 @@ def parse_accounts(page_html: str, *, code: str, act_id: str, language: str, sou
     frags: list[Fragment] = []
     chapter, cur, part, sect = "", None, 0, 0
     started = False
-    for cls, elem_id, text in iter_blocks(page_html):
+    for m_el in ELEM_RE.finditer(page_html):
+        cls, elem_id, raw = m_el.group(1), m_el.group(2), m_el.group(3)
+        text = clean(raw)
         if not text:
+            continue
+        if cls == "TABLE_STD" and started and cur:
+            # таблица «примеры корреспонденции»: строка = № | содержание операции | Дебет | Кредит
+            for row in re.findall(r"<tr[^>]*>(.*?)</tr>", raw, re.S):
+                cells = [clean(c) for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", row, re.S)]
+                if len(cells) == 4 and re.match(r"^\d+\.?$", cells[0]):
+                    part += 1
+                    t = f"Мисол {cells[0].rstrip('.')}. {cells[1]} — Дебет: {cells[2]}; Кредит: {cells[3]}"
+                    f = Fragment(code=code, act_id=act_id, article=cur[0], article_title=cur[1], part=part, text=t,
+                                 language=language, source_url=source_url, fetched_at=fetched_at, chapter=chapter,
+                                 elem_id=elem_id, edition_from=edition_date, unofficial_translation=False)
+                    f.hash = hashlib.sha256(t.encode("utf-8")).hexdigest()[:16]
+                    frags.append(f)
             continue
         if cls == "ACT_FORM" and text.upper() in ("ЙЎРИҚНОМА", "ИНСТРУКЦИЯ"):
             started, cur, part = True, ("0", "Йўриқнома: умумий қоидалар"), 0
@@ -342,7 +357,7 @@ def parse_accounts(page_html: str, *, code: str, act_id: str, language: str, sou
                 cur, part = (f"§{sect}", text), 0
             chapter = text if not m or m.group(2).lower() == "боб" else f"{chapter.split(' / ')[0]} / {text}"
             continue
-        if cls == "TEXT_BOLD_CENTER":
+        if cls in ("TEXT_BOLD_CENTER", "TEXT_CENTER"):
             m = ACCOUNT_HEAD_RE.match(text)
             if m:
                 cur, part = (m.group("code"), m.group("title")), 0
