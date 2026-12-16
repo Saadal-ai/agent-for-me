@@ -23,10 +23,13 @@ def main() -> int:
     ap.add_argument("-k", type=int, default=8)
     ap.add_argument("--split", default="all")
     ap.add_argument("-v", action="store_true")
+    ap.add_argument("--min-id", default="", help="только эталоны с id не меньше (например gold-0139)")
     a = ap.parse_args()
     recs = [json.loads(x) for x in (ROOT / "agents/legal/gold/gold.jsonl").read_text("utf-8").splitlines() if x.strip()]
     if a.split != "all":
         recs = [r for r in recs if r["split"] == a.split]
+    if a.min_id:
+        recs = [r for r in recs if r["id"].startswith("gold-") and r["id"] >= a.min_id]
     con = store.connect(ROOT / store.DEFAULT_DB)
     by_lang: dict[str, list[int]] = {}
     any_hit = arts_hit = arts_total = 0

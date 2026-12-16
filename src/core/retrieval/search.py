@@ -128,6 +128,7 @@ SYNONYMS_UZ = {
 
 
 TITLE_BONUS = 0.3
+TITLE_POOL = 0
 # Вес синоним-фразы (как одного понятия) относительно слова вопроса.
 SYN_WEIGHT = 1.5
 # Общие и процессуальные акты (Конституция, ГПК, ЭПК) написаны общими словами и всплывают почти на любой вопрос;
@@ -182,6 +183,13 @@ def search(con, query: str, *, language: str = "ru", code: str | None = None, k:
         sql += " AND f.code=?"
         args.append(code)
     rows = con.execute(sql + " ORDER BY score LIMIT ?", args + [pool]).fetchall()
+    if TITLE_POOL:
+        # Второй канал (16.12.2026): статьи, в заголовке которых есть слова вопроса; BM25 по длинному тексту
+        # их часто не поднимает в пул. Они только добавляются в пул, порядок решает общий coverage.
+        tmatch = " OR ".join(f'title_norm : "{t}"*' if len(t) >= 4 else f'title_norm : "{t}"' for t in terms)
+        have = {r["id"] for r in rows}
+        extra = con.execute(sql + " ORDER BY score LIMIT ?", [tmatch] + args[1:] + [TITLE_POOL]).fetchall()
+        rows = list(rows) + [r for r in extra if r["id"] not in have]
 
     # Вес слова = IDF по базе этого языка: редкие слова («телефон», «понятых») важнее частых («транспорт»).
     n_docs = con.execute("SELECT count(*) FROM fragments WHERE language=?", [lang_db]).fetchone()[0] or 1
