@@ -72,3 +72,37 @@ def test_pending_changes_listed():
     from src.core.pending import pending_for
     assert any("пеня" in c["quote_uz"].lower() for c in pending_for("NK", "110") if "quote_uz" in c)
     assert pending_for("NK", "9999") == []
+
+
+def test_exempt_limits_match_law_text():
+    from src.core.knowledge import store
+    con = store.connect()
+    t = lambda a, p: store.get_part(con, "NK", a, language="ru")[p - 1]["text"]
+    if not store.get_part(con, "NK", "378", language="ru"):
+        pytest.skip("НК не загружен")
+    words = {4.22: "4,22-кратного", 2.11: "2,11-кратного", 80: "восьмидесятикратного", 8: "восьмикратного",
+             100: "стократного"}
+    for kind, (mult, unit, cite, _) in pt.EXEMPT_LIMITS.items():
+        art, part = cite.split()[1].split(":")
+        text = t(art, int(part))
+        assert words[mult] in text, kind
+        assert ("базовой расчетной" in text) == (unit == "brv"), kind
+    head = t("380", 1)
+    assert "1,41-кратной" in head and "3-кратного" in head and "пункте 3" in head
+    assert "только одна" in t("380", 11)
+
+
+def test_ndfl_exempt_and_benefit():
+    d = date(2026, 10, 1)  # МРОТ 1 360 000 (УП-115)
+    r = pt.ndfl_exempt("material_aid", 8_000_000, d)
+    assert r.amount == round((8_000_000 - round(4.22 * 1_360_000)) * 0.12)
+    assert pt.ndfl_exempt("gifts", 1_000_000, d).amount == 0
+    assert pt.ndfl_exempt("courses", 5_000_000, d).amount == round((5_000_000 - 8 * 440_000) * 0.12)
+    old = pt.ndfl_exempt("material_aid", 8_000_000, date(2026, 3, 1))  # МРОТ 1 271 000 (УП-91)
+    assert old.amount == round((8_000_000 - round(4.22 * 1_271_000)) * 0.12)
+    b = pt.ndfl_benefit(5_000_000, 12, d, group="disabled")
+    assert b.amount == round((5_000_000 - 3 * 1_360_000) * 0.12) * 12
+    g = pt.ndfl_benefit(3_000_000, 6, d)
+    assert g.amount == round((3_000_000 - round(1.41 * 1_360_000)) * 0.12) * 6
+    with pytest.raises(ValueError):
+        pt.ndfl_exempt("unknown", 1, d)

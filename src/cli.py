@@ -4,7 +4,7 @@
   article KoAP 289 [--lang uz]                 текст статьи
   check outbox/ответ.md [--lang ru]            детерминированная проверка ссылок и цитат
   brv 15.09.2026 [кратность]                   БРВ на дату и сумма штрафа
-  calc ndfl|property|penya|turnover|vat|vat-from-gross|profit|social|legal-property|land ...  налоги кодом (финансовый агент)
+  calc ndfl|ndfl-exempt|ndfl-benefit|property|penya|turnover|vat|vat-from-gross|profit|social|legal-property|land ...  налоги кодом (финансовый агент)
   research-apply work/research/<файл>.json     кандидаты в источники и запросы владельцу (из субагента research)
 Ответ по смыслу пишет сессия Claude Code по .claude/skills/legal-answer.
 """
@@ -38,6 +38,10 @@ def main(argv=None) -> int:
     c2.add_argument("--village", action="store_true"); c2.add_argument("--business", action="store_true")
     c2.add_argument("--months", type=int, default=12); c2.add_argument("--coef", type=float, default=1.0)
     c3 = cs.add_parser("penya"); c3.add_argument("unpaid", type=int); c3.add_argument("due"); c3.add_argument("paid")
+    c11 = cs.add_parser("ndfl-exempt"); c11.add_argument("kind"); c11.add_argument("amount", type=int)
+    c11.add_argument("--date", default=None)
+    c12 = cs.add_parser("ndfl-benefit"); c12.add_argument("monthly_income", type=int); c12.add_argument("--months", type=int, default=12)
+    c12.add_argument("--group", default="general", choices=["general", "disabled"]); c12.add_argument("--date", default=None)
     c10 = cs.add_parser("land"); c10.add_argument("area", type=float); c10.add_argument("region")
     c10.add_argument("--coef", type=float, default=1.0); c10.add_argument("--months", type=int, default=12)
     c10.add_argument("--triple", action="store_true")
@@ -65,6 +69,11 @@ def main(argv=None) -> int:
             return date(int(y), int(m), int(d))
         if args.what == "ndfl":
             res = pt.ndfl(args.income, kind=args.kind)
+        elif args.what == "ndfl-exempt":
+            res = pt.ndfl_exempt(args.kind, args.amount, _d(args.date) if args.date else date.today())
+        elif args.what == "ndfl-benefit":
+            res = pt.ndfl_benefit(args.monthly_income, args.months, _d(args.date) if args.date else date.today(),
+                                  group=args.group)
         elif args.what == "property":
             res = pt.property_tax(args.value, args.area, in_city=not args.village, business=args.business,
                                   months=args.months, coefficient=args.coef)

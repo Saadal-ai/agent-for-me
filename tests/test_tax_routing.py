@@ -24,3 +24,13 @@ def test_nk_citation():
     m = CITE_RE.search("[NK 217-modda 1-qism (uz)]")
     assert m and CODE_ALIASES[m.group("code").lower()] == "NK"
     assert CITE_RE.search("[НК ст. 218 ч. 4]")
+
+
+def test_ndfl_mortgage_relief_is_personal_tax():
+    from src.core.conductor import route
+    from src.core.knowledge import store
+    con = store.connect()
+    r = route(con, "В 2026 году я направил из зарплаты 120 млн сумов на погашение ипотеки. Сколько НДФЛ с суммы сверх льготы?")
+    assert (r.agent, r.domain) == ("finance", "personal_tax")
+    r2 = route(con, "Как взять ипотеку на квартиру?")
+    assert r2.agent == "none"

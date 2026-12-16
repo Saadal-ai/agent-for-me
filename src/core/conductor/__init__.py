@@ -55,6 +55,8 @@ BUSINESS_TAX_RE = re.compile(r"(фирм|юрлиц|юридическ\w* лиц
                              r"aylanma|foyda solig|ijtimoiy soliq|ижтимоий солиқ|айланма|фойда солиғ", re.I)
 # Бухучёт, кредиты, вклады, инвестиции: пока вне области
 BUSINESS_FIN_RE = re.compile(r"проводк|баланс|бухгалт|отразить|ипотек|кредит|депозит|курс доллар|инвестиц", re.I)
+# НДФЛ с льготой на ипотеку или инвестиционный счёт (НК ст. 378) это личный налог, а не кредит или инвестиции
+NDFL_RELIEF_RE = re.compile(r"ндфл|daromad solig|даромад солиғ|льгот|сверх льгот|imtiyoz|имтиёз", re.I)
 TAX_WORD_RE = re.compile(r"налог|ндс|ндфл|солиқ|солиғ|soliq|solig|qqs|ққс", re.I)
 
 OUT_RULES = [
@@ -101,7 +103,8 @@ def route(con, text: str, *, k: int = 10) -> Route:
     lang = detect_language(text)
     urgent = bool(URGENT_RE.search(text)) and not WITHHOLD_RE.search(text)
     tax_legal = bool(TAX_WORD_RE.search(text) and TAX_LEGAL_RE.search(text) and not TAX_CALC_RE.search(text))
-    if not urgent and not tax_legal and not BUSINESS_FIN_RE.search(text):
+    out_fin = bool(BUSINESS_FIN_RE.search(text)) and not NDFL_RELIEF_RE.search(text)
+    if not urgent and not tax_legal and not out_fin:
         if BUSINESS_TAX_RE.search(text):
             return Route("finance", "business_tax", lang, False, "medium", 0.8, False,
                          "налоги бизнеса: расчёт кодом (финансовый агент, pilot)")
