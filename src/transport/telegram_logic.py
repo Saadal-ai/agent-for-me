@@ -31,6 +31,12 @@ class Config:
     pause_between_runs_s: int = 30
     max_attempts: int = 3
     max_turns: int = 40
+    webapp_url: str = ""  # адрес мини-приложения (только https), пусто: кнопки приложения нет
+
+    @property
+    def webapp(self) -> str | None:
+        url = (self.webapp_url or "").strip()
+        return url if url.startswith("https://") else None
 
     @classmethod
     def load(cls, path: Path) -> "Config":
@@ -270,7 +276,7 @@ def handle_text(text: str, *, state: State, queue: Queue, cfg: Config, chat_id: 
     if forced:
         text = text.split(maxsplit=1)[1] if len(text.split(maxsplit=1)) > 1 else ""
     elif cmd:
-        return ("Не знаю такой команды. Есть: /status /queue /pause /resume /review /laws /legal <вопрос> "
+        return ("Не знаю такой команды. Есть: /app /status /queue /pause /resume /review /laws /legal <вопрос> "
                 "/finance <вопрос>.")
     if not text:
         return "Пустой вопрос."

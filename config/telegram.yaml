@@ -5,3 +5,4 @@ run_timeout_min: 10
 pause_between_runs_s: 30
 max_attempts: 3
 max_turns: 40
+webapp_url: ""              # мини-приложение (webapp/, docs/WEBAPP.md): https-адрес после публикации; пусто: кнопки нет

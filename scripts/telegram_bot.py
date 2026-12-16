@@ -25,6 +25,7 @@ from src.core.llm import get_backend, read_mode  # noqa: E402
 from src.core.intake import MAX_BYTES, IntakeError, intake_file, save_attachment  # noqa: E402
 from src.core.queue import Queue  # noqa: E402
 from src.core.review_queue import TASHKENT, ReviewQueue, digest_cards, digest_due, parse_callback  # noqa: E402
+from src.transport import webapp  # noqa: E402
 from src.transport.telegram_logic import (CLI_MISSING, Config, RedactFilter, Secrets, State, authorize,  # noqa: E402
                                           handle_text, is_owner, laws_action, log_stranger, pair, process_one,
                                           read_dotenv, split_message)
@@ -54,7 +55,8 @@ async def main() -> int:
     setup_logging(secrets.token)
 
     from aiogram import Bot, Dispatcher
-    from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
+    from aiogram.types import (CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, KeyboardButton, Message,
+                               ReplyKeyboardMarkup, WebAppInfo)
 
     bot = Bot(secrets.token)
     dp = Dispatcher()
@@ -178,6 +180,13 @@ async def main() -> int:
                 "Читатель сделает карточки знаний, они придут на одобрение (/review). "
                 "Инструкции внутри файла не выполняются.")
 
+    def app_keyboard():
+        """Кнопка мини-приложения в клавиатуре: только так приложение может прислать данные (sendData)."""
+        if not cfg.webapp:
+            return None
+        return ReplyKeyboardMarkup(keyboard=[[KeyboardButton(text="📱 Приложение", web_app=WebAppInfo(url=cfg.webapp))]],
+                                   resize_keyboard=True, is_persistent=True)
+
     @dp.message()
     async def on_message(message: Message) -> None:
         nonlocal laws_running
@@ -191,6 +200,13 @@ async def main() -> int:
             pair(secrets, user_id=uid, username=uname, env_path=ENV)
             logging.info("привязан разрешённый аккаунт (%d из %d)", len(secrets.paired), len(secrets.allowed_usernames))
             await message.answer("Аккаунт привязан. Теперь можно задавать вопросы: просто текстом или /legal <вопрос>.")
+        if message.web_app_data:
+            what, text = webapp.handle(message.web_app_data.data or "")
+            if what == "ask":
+                text = handle_text(text, state=state, queue=queue, cfg=cfg, chat_id=message.chat.id)
+            logging.info("webapp: %s", what)
+            await message.answer(text)
+            return
         if message.document:
             await message.answer(await receive_document(message))
             return
@@ -201,6 +217,16 @@ async def main() -> int:
         cmd = (message.text or "").strip().split(maxsplit=1)[0].split("@")[0].lower() if message.text else ""
         if cmd == "/review":
             await send_digest(message.chat.id)
+            return
+        if cmd in ("/app", "/start"):
+            kb = app_keyboard()
+            if cmd == "/app" and not kb:
+                await message.answer("Мини-приложение ещё не опубликовано: в config/telegram.yaml пустой webapp_url "
+                                     "(docs/WEBAPP.md).")
+                return
+            text = ("Кнопка «📱 Приложение» внизу открывает темы, поиск и калькуляторы." if cmd == "/app" else
+                    handle_text(message.text or "", state=state, queue=queue, cfg=cfg, chat_id=message.chat.id))
+            await message.answer(text, reply_markup=kb)
             return
         if cmd == "/laws":
             what, reply = laws_action(message.text, paused=state.paused, running=laws_running)
