@@ -102,3 +102,16 @@ def test_consumer_router():
     if not store.get_part(con, "ZPP", "13", language="ru"):
         pytest.skip("закон о потребителях не загружен")
     assert route(con, "Купил бракованный телефон, магазин не меняет. Что делать?").domain == "civil_family"
+
+
+def test_trade_rules_loaded_and_cited():
+    from src.core.knowledge import store
+    from src.core.verifier.citations import check_answer
+    con = store.connect()
+    if not store.get_part(con, "TORG2", "5", language="ru"):
+        pytest.skip("правила торговли (ПКМ № 75) не загружены")
+    r = check_answer(con, "[ПРТ п. 99 ч. 1], [ПРТ2 п. 5], [ПРТ 3 п. 2], [ЧСҚ2 8-банд (uz)]")
+    assert r.ok, r.errors
+    assert [c["code"] for c in r.citations] == ["TORG", "TORG2", "TORG3", "TORG2"]
+    # пункт перечня получает заголовок приложения: без него «не подлежит обмену» не находится
+    assert "не подлежащих возврату или обмену" in store.get_part(con, "TORG2", "5", language="ru")[0]["article_title"]

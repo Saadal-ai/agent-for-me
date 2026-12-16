@@ -245,3 +245,7 @@
 {"id": "r-gold-0206", "text": "Купил куртку, она целая, но не понравился цвет. Могу обменять?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "test", "source": "gold-0206"}
 {"id": "r-gold-0207", "text": "Kompensatsiya to'lovini qancha muddat ichida talab qilish mumkin?", "lang": "uz", "agent": "legal", "domain": "civil_family", "split": "test", "source": "gold-0207"}
 {"id": "r-gold-0208", "text": "На какой срок заключается полис ОСАГО?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "test", "source": "gold-0208"}
+{"id": "r-gold-0209", "text": "Можно ли сдать обратно в магазин золотое кольцо без брака, если передумал?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "train", "source": "gold-0209"}
+{"id": "r-gold-0210", "text": "Купила духи, не подошёл запах. Магазин отказывается менять. Это законно?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "dev", "source": "gold-0210"}
+{"id": "r-gold-0211", "text": "Mebel sifatli bo'lsa ham do'konga qaytarib bersa bo'ladimi?", "lang": "uz", "agent": "legal", "domain": "civil_family", "split": "test", "source": "gold-0211"}
+{"id": "r-gold-0212", "text": "Купил исправный телевизор с гарантией, но передумал. Могу вернуть его в течение 10 дней?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "test", "source": "gold-0212"}
