@@ -221,3 +221,19 @@
 {"id": "r-gold-0182", "text": "При разводе делятся ли общие долги супругов?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "test", "source": "gold-0182"}
 {"id": "r-gold-0183", "text": "Merosdan majburiy ulush kimlarga beriladi?", "lang": "uz", "agent": "legal", "domain": "civil_family", "split": "test", "source": "gold-0183"}
 {"id": "r-gold-0184", "text": "Продавец не говорил о дефекте машины. Могу вернуть деньги?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "test", "source": "gold-0184"}
+{"id": "r-gold-0185", "text": "С какого возраста можно жениться в Узбекистане?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "train", "source": "gold-0185"}
+{"id": "r-gold-0186", "text": "Покупаю дом у знакомого. Можно ли просто передать деньги без письменного договора?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "train", "source": "gold-0186"}
+{"id": "r-gold-0187", "text": "Ishonchnoma necha yilga beriladi? Muddat yozilmagan bo'lsa-chi?", "lang": "uz", "agent": "legal", "domain": "civil_family", "split": "train", "source": "gold-0187"}
+{"id": "r-gold-0188", "text": "Подарил сыну машину. Можно ли отменить дарение, если он меня избил?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "train", "source": "gold-0188"}
+{"id": "r-gold-0189", "text": "Обязана ли жена брать фамилию мужа при регистрации брака?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "train", "source": "gold-0189"}
+{"id": "r-gold-0190", "text": "Снимаю квартиру и хочу съехать раньше срока. Как расторгнуть договор найма?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "train", "source": "gold-0190"}
+{"id": "r-gold-0191", "text": "Ребёнок родился вне брака, отец его не признаёт. Кто может подать в суд на установление отцовства?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "dev", "source": "gold-0191"}
+{"id": "r-gold-0192", "text": "Katta yoshdagi bolalar keksa ota-onasini boqishi shartmi?", "lang": "uz", "agent": "legal", "domain": "civil_family", "split": "dev", "source": "gold-0192"}
+{"id": "r-gold-0193", "text": "Отдал задаток за квартиру на словах, без бумаги. Это считается задатком?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "dev", "source": "gold-0193"}
+{"id": "r-gold-0194", "text": "Алименты назначены твёрдой суммой. Их индексируют, если растёт минимальная зарплата?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "dev", "source": "gold-0194"}
+{"id": "r-gold-0195", "text": "Когда нотариус выдаст свидетельство о праве на наследство?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "dev", "source": "gold-0195"}
+{"id": "r-gold-0196", "text": "Nikoh yoshi necha yosh?", "lang": "uz", "agent": "legal", "domain": "civil_family", "split": "test", "source": "gold-0196"}
+{"id": "r-gold-0197", "text": "Меня сбила машина на переходе. Кто должен возместить вред?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "test", "source": "gold-0197"}
+{"id": "r-gold-0198", "text": "После развода бывшая жена не даёт мне видеться с ребёнком. Какие у меня права?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "test", "source": "gold-0198"}
+{"id": "r-gold-0199", "text": "Zakalat haqidagi kelishuv yozma bo'lishi shartmi?", "lang": "uz", "agent": "legal", "domain": "civil_family", "split": "test", "source": "gold-0199"}
+{"id": "r-gold-0200", "text": "Должник вернул деньги на год позже срока. Могу ли я взыскать проценты за просрочку?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "test", "source": "gold-0200"}
