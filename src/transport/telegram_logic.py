@@ -222,6 +222,22 @@ COMMANDS_LATER = {"/usage", "/report", "/research"}
 FORCED = {"/legal": "legal", "/finance": "finance"}
 
 
+def laws_action(text: str, *, paused: bool, running: bool) -> tuple[str, str]:
+    """Команда /laws: ("last", "") показать итог последней проверки, ("run", ответ) запустить проверку
+    lex.uz в фоне, ("reply", ответ) только ответить. Решение без сети и без модели."""
+    arg = text.split(maxsplit=1)[1].strip().lower() if len(text.split(maxsplit=1)) > 1 else ""
+    if arg in ("last", "итог", "последняя"):
+        return "last", ""
+    if arg:
+        return "reply", "Есть: /laws (проверить законы на lex.uz сейчас) и /laws last (итог последней проверки)."
+    if paused:
+        return "reply", "Пауза: проверку законов не запускаю. /resume снимет паузу."
+    if running:
+        return "reply", "Проверка законов уже идёт, итог пришлю."
+    return "run", ("Запустил проверку законов на lex.uz: около 40 страниц с паузами, это 3–5 минут. "
+                   "Итог пришлю. База сама не меняется.")
+
+
 def handle_text(text: str, *, state: State, queue: Queue, cfg: Config, chat_id: int | None = None) -> str:
     """Ответ бота на сообщение владельца. Вопросы ставятся в очередь, команды выполняются."""
     text = (text or "").strip()
@@ -254,7 +270,7 @@ def handle_text(text: str, *, state: State, queue: Queue, cfg: Config, chat_id: 
     if forced:
         text = text.split(maxsplit=1)[1] if len(text.split(maxsplit=1)) > 1 else ""
     elif cmd:
-        return ("Не знаю такой команды. Есть: /status /queue /pause /resume /review /legal <вопрос> "
+        return ("Не знаю такой команды. Есть: /status /queue /pause /resume /review /laws /legal <вопрос> "
                 "/finance <вопрос>.")
     if not text:
         return "Пустой вопрос."

@@ -44,3 +44,28 @@ def test_short_text():
     cu = _load()
     assert "изменений в законах базы нет" in cu.short_text({"changed": [], "errors": [], "future": [], "pending_done": []})
     assert "NK_ru" in cu.short_text({"changed": ["NK_ru"], "errors": [], "future": [], "pending_done": []})
+
+
+def test_save_and_last_text(tmp_path):
+    cu = _load()
+    assert "ещё не было" in cu.last_text(tmp_path)
+    summary = {"changed": ["NK_ru"], "errors": [], "future": [], "pending_done": []}
+    out = cu.save_report("# отчёт\n", summary, tmp_path)
+    assert out.exists()
+    text = cu.last_text(tmp_path)
+    assert "Последняя проверка" in text and "NK_ru" in text
+
+
+def test_check_and_save_no_apply(tmp_path, monkeypatch):
+    cu = _load()
+    seen = {}
+
+    def fake_run(codes, *, from_raw, apply, root):
+        seen.update(from_raw=from_raw, apply=apply)
+        return "# r\n", {"changed": ["SK_uz"], "errors": [], "future": [], "pending_done": []}
+
+    monkeypatch.setattr(cu, "run", fake_run)
+    text = cu.check_and_save(reports=tmp_path)
+    assert seen == {"from_raw": False, "apply": False}  # из Telegram база не меняется
+    assert "SK_uz" in text and "--apply" in text
+    assert (tmp_path / "last.json").exists()
