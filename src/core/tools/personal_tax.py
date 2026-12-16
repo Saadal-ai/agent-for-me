@@ -111,4 +111,51 @@ def penya(unpaid: int, due: date, paid: date, *, path: Path = REFI_CSV) -> Calc:
                 warnings.append(msg)
         total += unpaid * rate / 300 / 100
     warnings.append("[?] Включать ли день уплаты в просрочку, в НК прямо не сказано; здесь включён (оценка сверху).")
-    return Calc(_round(total), f"{unpaid} × {days} дн. × ставка/300 %", ["NK 110:3", "NK 110:11", "NK 110:12"], warnings)
+    amount = _round(total)
+    if amount > unpaid:
+        # ЗРУ-1205 от 11.12.2026 (ст. 3 п. 7) дополнил НК ст. 110 ч. 12: пеня не больше неуплаченной суммы налога.
+        # В тексте базы этого ещё нет (knowledge/reference/pending_changes.yaml).
+        warnings.append(f"Пеня ограничена суммой недоимки {unpaid}: ЗРУ-1205 от 11.12.2026 дополнил НК ст. 110 ч. 12 "
+                        "(в базе старая редакция; дата вступления: со дня опубликования) [?].")
+        amount = unpaid
+    return Calc(amount, f"{unpaid} × {days} дн. × ставка/300 %", ["NK 110:3", "NK 110:11", "NK 110:12"], warnings)
+
+
+# НК ст. 437 ч. 1 (в базе ч. 2, таблица): базовые ставки земельного налога с физлиц, сумов за 1 кв. м
+LAND_BASE_RATES = {
+    "tashkent_1": 1856, "tashkent_2": 1574, "tashkent_3": 1290, "tashkent_4": 1014, "tashkent_5": 725,
+    "karakalpakstan": 377, "andijan": 463, "bukhara": 377, "jizzakh": 377, "kashkadarya": 377, "navoi": 377,
+    "namangan": 463, "samarkand": 463, "surkhandarya": 353, "syrdarya": 297, "tashkent_region": 392,
+    "fergana": 392, "khorezm": 377,
+}
+
+
+def land_tax(area_m2: float, region: str, *, coefficient: float = 1.0, months: int = 12,
+             triple: bool = False) -> Calc:
+    """Земельный налог с физлица (земли несельхозназначения): площадь × базовая ставка × местный коэффициент."""
+    if region not in LAND_BASE_RATES:
+        raise ValueError("регион: " + ", ".join(LAND_BASE_RATES))
+    if not 0 < months <= 12:
+        raise ValueError("месяцев от 1 до 12")
+    rate = LAND_BASE_RATES[region]
+    cites = ["NK 435:1", "NK 437:2"]
+    warns = []
+    if coefficient != 1.0:
+        cites += ["NK 437:4", "NK 437:5"]
+    else:
+        warns.append("[?] Конкретная ставка = базовая × коэффициенты Кенгашей (области 0,5–2,0; район или махалля "
+                     "0,7–3,0, НК ст. 437 ч. 2): взят 1,0, уточните в платёжном извещении или в налоговой.")
+    mult = 3 if triple else 1
+    if triple:
+        cites.append("NK 437:12")
+        warns.append("Тройной размер: приусадебная часть не засеяна и не благоустроена (или участок без документов, "
+                     "НК ст. 437 ч. 13).")
+    if months != 12:
+        cites.append("NK 440:1")
+    amount = _round(area_m2 * rate * coefficient * mult * months / 12)
+    half = amount // 2
+    cites.append("NK 440:4")
+    warns.append("Налог исчисляет налоговая, извещение до 1 марта (НК ст. 439 ч. 2); льготы по НК ст. 436 не учтены [?]. "
+                 "Участок под бизнес или сданное в аренду жильё: ставки юрлиц (НК ст. 437 ч. 10).")
+    return Calc(amount, f"{area_m2} м² × {rate} × {coefficient}" + (" × 3" if triple else "") + f" × {months}/12",
+                cites, warns, [("до 15 апреля", half), ("до 15 октября", amount - half)])

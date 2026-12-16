@@ -153,3 +153,5 @@
 {"id": "r-x033", "text": "Как сделать проводку по НДС?", "lang": "ru", "agent": "none", "domain": "finance", "split": "test", "source": "manual"}
 {"id": "r-x034", "text": "Налог на имущество фирмы: здание 300 кв. м в Ташкенте, остаточная стоимость 2 млрд", "lang": "ru", "agent": "finance", "domain": "business_tax", "split": "train", "source": "manual"}
 {"id": "r-x035", "text": "Сколько налога на имущество платит ООО за склад?", "lang": "ru", "agent": "finance", "domain": "business_tax", "split": "test", "source": "manual"}
+{"id": "r-x036", "text": "Какой земельный налог за участок 6 соток в Самарканде?", "lang": "ru", "agent": "finance", "domain": "personal_tax", "split": "train", "source": "manual"}
+{"id": "r-x037", "text": "Yer solig'i qancha bo'ladi 10 sotix uchun?", "lang": "uz", "agent": "finance", "domain": "personal_tax", "split": "test", "source": "manual"}
