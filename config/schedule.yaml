@@ -2,3 +2,4 @@ timezone: Asia/Tashkent
 quiet_hours: "22:00-08:00"
 digest_time: "20:00"        # уточнить у владельца
 learning_batch: {max_pages: 100, max_questions: 50}
+law_check: {day: MON, time: "09:00", script: scripts/check_updates_task.cmd}   # проверка lex.uz, docs/UPDATES.md
