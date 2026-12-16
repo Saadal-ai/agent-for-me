@@ -34,3 +34,14 @@ def test_ndfl_mortgage_relief_is_personal_tax():
     assert (r.agent, r.domain) == ("finance", "personal_tax")
     r2 = route(con, "Как взять ипотеку на квартиру?")
     assert r2.agent == "none"
+
+
+def test_legal_land_tax_goes_to_finance():
+    from src.core.conductor import route
+    from src.core.knowledge import store
+    con = store.connect()
+    for q in ["Наше ООО платит налог с оборота, участок 2000 кв. м в Ташкенте, 3 зона. Сколько земельного налога за год и когда платить?",
+              "Samarqanddagi MChJ 1 gektar yerga ega, QQS to'lovchi. Yuridik shaxsning yer solig'i qancha?",
+              "Фирма строит здание на участке 2000 кв. м в Ташкенте (3 зона), стройка не закончена в нормативный срок. Какой земельный налог?"]:
+        r = route(con, q)
+        assert (r.agent, r.domain) == ("finance", "business_tax"), q

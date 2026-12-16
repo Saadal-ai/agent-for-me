@@ -4,7 +4,7 @@
   article KoAP 289 [--lang uz]                 текст статьи
   check outbox/ответ.md [--lang ru]            детерминированная проверка ссылок и цитат
   brv 15.09.2026 [кратность]                   БРВ на дату и сумма штрафа
-  calc ndfl|ndfl-exempt|ndfl-benefit|property|penya|turnover|vat|vat-from-gross|profit|social|legal-property|land ...  налоги кодом (финансовый агент)
+  calc ndfl|ndfl-exempt|ndfl-benefit|property|penya|turnover|vat|vat-from-gross|profit|social|legal-property|legal-land|land ...  налоги кодом (финансовый агент)
   research-apply work/research/<файл>.json     кандидаты в источники и запросы владельцу (из субагента research)
 Ответ по смыслу пишет сессия Claude Code по .claude/skills/legal-answer.
 """
@@ -42,6 +42,10 @@ def main(argv=None) -> int:
     c11.add_argument("--date", default=None)
     c12 = cs.add_parser("ndfl-benefit"); c12.add_argument("monthly_income", type=int); c12.add_argument("--months", type=int, default=12)
     c12.add_argument("--group", default="general", choices=["general", "disabled"]); c12.add_argument("--date", default=None)
+    c13 = cs.add_parser("legal-land"); c13.add_argument("area", type=float); c13.add_argument("region")
+    c13.add_argument("--coef", type=float, default=1.0); c13.add_argument("--months", type=int, default=12)
+    c13.add_argument("--unfinished", action="store_true"); c13.add_argument("--no-docs", action="store_true")
+    c13.add_argument("--turnover-payer", action="store_true"); c13.add_argument("--individual-business", action="store_true")
     c10 = cs.add_parser("land"); c10.add_argument("area", type=float); c10.add_argument("region")
     c10.add_argument("--coef", type=float, default=1.0); c10.add_argument("--months", type=int, default=12)
     c10.add_argument("--triple", action="store_true")
@@ -74,6 +78,10 @@ def main(argv=None) -> int:
         elif args.what == "ndfl-benefit":
             res = pt.ndfl_benefit(args.monthly_income, args.months, _d(args.date) if args.date else date.today(),
                                   group=args.group)
+        elif args.what == "legal-land":
+            res = bt.legal_land_tax(args.area, args.region, coefficient=args.coef, months=args.months,
+                                    unfinished=args.unfinished, no_docs=args.no_docs, turnover_payer=args.turnover_payer,
+                                    individual_business=args.individual_business)
         elif args.what == "property":
             res = pt.property_tax(args.value, args.area, in_city=not args.village, business=args.business,
                                   months=args.months, coefficient=args.coef)
