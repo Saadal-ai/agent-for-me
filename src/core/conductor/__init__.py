@@ -171,3 +171,21 @@ def route(con, text: str, *, k: int = 10) -> Route:
         domain = "criminal"
     risk = "high" if urgent or domain == "criminal" else "medium"
     return Route("legal", domain, lang, urgent, risk, conf, False, DOMAIN_TITLES[domain], votes)
+
+
+def domain_from_answer(answer: str) -> tuple[str | None, dict[str, float]]:
+    """Отрасль по нормам, которые агент процитировал в готовом ответе (а не по словам вопроса).
+    Первая ссылка весит больше: обычно это главная норма ответа. Нет ссылок на кодексы отраслей: (None, {})."""
+    from ..verifier.citations import CITE_RE, CODE_ALIASES
+    votes: dict[str, float] = {}
+    i = 0
+    for m in CITE_RE.finditer(answer):
+        code = CODE_ALIASES.get(re.sub(r"\s+", "", m.group("code").lower()))
+        d = DOMAIN_OF_CODE.get(code or "")
+        if not d:
+            continue
+        i += 1
+        votes[d] = votes.get(d, 0.0) + (2.0 if i == 1 else 1.0)
+    if not votes:
+        return None, {}
+    return max(votes, key=votes.get), votes
