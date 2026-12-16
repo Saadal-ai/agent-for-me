@@ -37,7 +37,7 @@ def ndfl(income: int, *, kind: str = "general") -> Calc:
     if income < 0:
         raise ValueError("доход не может быть отрицательным")
     rate, cite = NDFL_RESIDENT[kind]
-    return Calc(_round(income * rate / 100), f"{income} × {rate}%", [cite, "NK 393:1"] if kind == "general" else [cite],
+    return Calc(_round(income * rate / 100), f"{income} × {rate}%", [cite, "NK 388:4", "NK 390:1"] if kind == "general" else [cite],
                 ["[?] Не учтены освобождения (НК ст. 378) и вычеты (НК ст. 380): проверьте, не относится ли доход к ним.",
                  "[?] Ставки для нерезидентов другие (НК ст. 382)."])
 

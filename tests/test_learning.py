@@ -24,4 +24,4 @@ def test_example_candidates_exist_and_not_approved():
 
 def test_learning_curve_columns():
     rows = list(csv.DictReader((ROOT / "reports/learning_curve.csv").open(encoding="utf-8")))
-    assert rows and all(r["agent"] == "legal" and r["split"] in {"train", "dev", "test"} for r in rows)
+    assert rows and all(r["agent"] in {"legal", "finance"} and r["split"] in {"train", "dev", "test"} for r in rows)
