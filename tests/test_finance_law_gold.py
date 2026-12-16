@@ -82,3 +82,23 @@ def test_civil_codes_loaded_and_cited():
     r = check_answer(con, "[ГК ст. 1135 ч. 1], [СК ст. 99 ч. 1], [ГПК ст. 1], [FK 150-modda 1-qism (uz)]")
     assert r.ok, r.errors
     assert [c["code"] for c in r.citations] == ["GRK", "SK", "GPK", "GRK"]
+
+
+def test_consumer_and_osago_loaded_and_cited():
+    from src.core.knowledge import store
+    from src.core.verifier.citations import check_answer
+    con = store.connect()
+    if not store.get_part(con, "ZPP", "13", language="ru") or not store.get_part(con, "OSAGO", "6", language="ru"):
+        pytest.skip("законы о потребителях и ОСАГО не загружены")
+    r = check_answer(con, "[ЗЗПП ст. 18 ч. 1], [ОСАГО ст. 9 ч. 1], [IHHQ 18-modda 1-qism (uz)], [OSAGO 25-modda 8-qism (uz)]")
+    assert r.ok, r.errors
+    assert [c["code"] for c in r.citations] == ["ZPP", "OSAGO", "ZPP", "OSAGO"]
+
+
+def test_consumer_router():
+    from src.core.conductor import route
+    from src.core.knowledge import store
+    con = store.connect()
+    if not store.get_part(con, "ZPP", "13", language="ru"):
+        pytest.skip("закон о потребителях не загружен")
+    assert route(con, "Купил бракованный телефон, магазин не меняет. Что делать?").domain == "civil_family"
