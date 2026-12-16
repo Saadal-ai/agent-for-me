@@ -62,6 +62,29 @@ SYNONYMS_RU = {
     "лишний налог": "излишне удержанная сумма налога возврат",
     "дважды": "повторно к ответственности",
     "оштраф": "финансовые санкции штраф налоговое правонарушение",
+    # 16.12.2026: промахи train и dev
+    "забыл": "при себе документ на право управления транспортным средством",
+    "не по переход": "переход проезжей части в неустановленных местах",
+    "неположенн": "правил остановки или стоянки",
+    "багажник": "внешний осмотр транспортного средства и грузов",
+    "не исполн": "давность исполнения постановления обращено к исполнению",
+    "со скольки лет": "ответственности подлежат исполнилось шестнадцать лет",
+    "возраст": "ответственности подлежат исполнилось шестнадцать лет",
+    "примирен": "освобождение от уголовной ответственности в связи с примирением",
+    "подрал": "умышленное легкое телесное повреждение",
+    "не использовал": "замена ежегодного трудового отпуска денежной компенсацией",
+    "назад": "давность сроки применения взыскания",
+    "показать": "иметь при себе следующие документы и предъявлять",
+    "предъяв": "иметь при себе следующие документы и предъявлять",
+    "уехал": "оставление места дорожно-транспортного происшествия",
+    "скрылс": "оставление места дорожно-транспортного происшествия",
+    "задел": "дорожно-транспортного происшествия",
+    "больше половины": "ограничение размеров удержаний пятидесяти процентов",
+    "подать в суд": "сроки обращения в суд",
+    "предупредил": "предупредить работника о своем намерении прекратить трудовой договор",
+    "государств": "юридической помощи бесплатно за счет государства",
+    "когда плат": "уплата налога производится равными долями",
+    "сроки плат": "уплата налога производится равными долями",
 }
 
 # То же для узбекского (ключ и фраза в любой графике; сравнение после normalize).
@@ -93,10 +116,20 @@ SYNONYMS_UZ = {
     "mol-mulk solig": "jismoniy shaxslarning mol-mulk solig'i teng ulushlarda to'lash",
     "мол-мулк солиғ": "jismoniy shaxslarning mol-mulk solig'i teng ulushlarda to'lash",
     "ortiqcha": "ortiqcha ushlangan soliq summasi qaytarilishi",
+    # 16.12.2026: промахи train и dev
+    "guvohnoma": "transport vositasini boshqarish huquqini beruvchi hujjat",
+    "unut": "yonida hujjat",
+    "tanishtir": "fuqaroga murojaat etganida",
+    "ehtiyot chora": "ehtiyot choralarining turlari",
+    "yoshdan": "yoshga to'lgan javobgarlikka tortiladilar",
+    "tekshiruvchi": "soliq tekshiruvini o'tkazuvchi mansabdor shaxslarning kirishi",
+    "qachon to'la": "to'lash teng ulushlarda 15 aprelga va 15 oktyabrga qadar",
 }
 
 
 TITLE_BONUS = 0.3
+# Вес синоним-фразы (как одного понятия) относительно слова вопроса.
+SYN_WEIGHT = 1.5
 # Общие и процессуальные акты (Конституция, ГПК, ЭПК) написаны общими словами и всплывают почти на любой вопрос;
 # без судебных слов в запросе их вес понижается. Подобрано по train и dev.
 SECONDARY_CODES = {"KONST", "GPK", "EPK"}
@@ -128,13 +161,14 @@ def search(con, query: str, *, language: str = "ru", code: str | None = None, k:
     """BM25 даёт кандидатов, затем переранжирование по покрытию слов запроса:
     слова самого вопроса весят 1, каждая синоним-фраза целиком 0.5."""
     lang_db = "uz" if language.startswith("uz") else language
+    phrases = synonym_phrases(query, language)  # до удаления стоп-слов: ключи вроде «не исполн»
     if language == "ru":
         query = " ".join(w for w in query.split() if w.lower().strip(",.?!") not in STOP_RU)
     elif language.startswith("uz"):
         stop = {normalize(x, "uz") for x in STOP_UZ}
         query = " ".join(w for w in query.split() if normalize(w, "uz") not in stop)
     orig = list(dict.fromkeys(normalize(query, lang_db).split()))
-    groups = [normalize(p, lang_db).split() for p in synonym_phrases(query, language)]
+    groups = [normalize(p, lang_db).split() for p in phrases]
     syn = [t for t in dict.fromkeys(t for g in groups for t in g) if t not in orig]
     terms = orig + syn
     if not terms:
@@ -167,7 +201,7 @@ def search(con, query: str, *, language: str = "ru", code: str | None = None, k:
         # синоним-фраза считается одним понятием: средний вес её найденных слов;
         # слово в заголовке статьи весит больше: заголовок говорит, о чём вся статья
         return (sum(w[t] for t in orig if hit(t))
-                + sum(sum(w[t] for t in g if hit(t)) / len(g) for g in groups if g)
+                + SYN_WEIGHT * sum(sum(w[t] for t in g if hit(t)) / len(g) for g in groups if g)
                 + TITLE_BONUS * (sum(w[t] for t in orig if hit(t, twords))
                                  + sum(sum(w[t] for t in g if hit(t, twords)) / len(g) for g in groups if g)))
 

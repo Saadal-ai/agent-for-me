@@ -58,7 +58,9 @@ def _stem_ru(word: str) -> str:
 
 
 def normalize(text: str, language: str = "ru") -> str:
-    t = text.lower().replace("ё", "е")
+    t = text.lower()
+    if not language.startswith("uz"):
+        t = t.replace("ё", "е")  # в узбекской кириллице ё это yo (ёш → yosh)
     for a in APOSTROPHES:
         t = t.replace(a, "'")
     if language.startswith("uz"):
