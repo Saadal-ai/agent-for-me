@@ -195,3 +195,9 @@
 {"id": "r-gold-0156", "text": "Не могу сразу заплатить налог. Можно ли попросить рассрочку?", "lang": "ru", "agent": "legal", "domain": "tax", "split": "dev", "source": "gold-0156"}
 {"id": "r-gold-0157", "text": "Kameral soliq tekshiruvida soliqchilar idoramizga kira oladimi?", "lang": "uz", "agent": "legal", "domain": "tax", "split": "dev", "source": "gold-0157"}
 {"id": "r-gold-0158", "text": "Меня держали под домашним арестом, а потом дело прекратили. Возместят ли вред?", "lang": "ru", "agent": "legal", "domain": "criminal", "split": "dev", "source": "gold-0158"}
+{"id": "r-gold-0159", "text": "Стаж 5 лет, заболел. Сколько процентов зарплаты заплатят по больничному?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "train", "source": "gold-0159"}
+{"id": "r-gold-0160", "text": "У меня трое детей до 16 лет. Больничный платят полностью?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "train", "source": "gold-0160"}
+{"id": "r-gold-0161", "text": "Заболел во время отпуска без сохранения зарплаты. Оплатят больничный?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "dev", "source": "gold-0161"}
+{"id": "r-gold-0162", "text": "С какого дня болезни платится пособие по временной нетрудоспособности?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "dev", "source": "gold-0162"}
+{"id": "r-gold-0163", "text": "Kasallik varaqasi bo'yicha nafaqa 10 yillik staj bilan qancha foiz to'lanadi?", "lang": "uz", "agent": "legal", "domain": "labor", "split": "test", "source": "gold-0163"}
+{"id": "r-gold-0164", "text": "Какие документы нужны, чтобы бабушке оформить пособие по уходу за ребёнком до двух лет вместо матери?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "test", "source": "gold-0164"}

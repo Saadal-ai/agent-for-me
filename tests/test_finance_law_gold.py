@@ -56,3 +56,15 @@ def test_nsbu5_nsbu4_loaded_as_points():
     r = check_answer(con, "[НСБУ 5 п. 39 ч. 2], [БҲМС 4 62-band 4-qism], [НСБУ 21 сч. 0100 ч. 17]")
     assert r.ok, r.errors
     assert {c["language"] for c in r.citations} == {"uz"}
+
+
+def test_posob_loaded_and_cited():
+    from src.core.knowledge import store
+    from src.core.verifier.citations import check_answer
+    con = store.connect()
+    if not store.get_part(con, "POSOB", "24", language="ru"):
+        pytest.skip("Положение о пособиях не загружено")
+    assert "60 процентов" in store.get_part(con, "POSOB", "24", 3, language="ru")[0]["text"]
+    r = check_answer(con, "[ПКМ314 п. 24 ч. 3] и [ПКМ314-2 п. 6 ч. 4] и [VMQ314 24-band 2-qism (uz)]")
+    assert r.ok, r.errors
+    assert [c["code"] for c in r.citations] == ["POSOB", "POSOB2", "POSOB"]

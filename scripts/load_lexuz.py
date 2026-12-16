@@ -65,7 +65,7 @@ def main() -> int:
             frags = parse_act(page, code=act["code"], act_id=act["act_id"][lang], language=lang,
                               source_url=url, fetched_at=meta["fetched_at"],
                               edition_date=meta["fetched_at"][:10], min_articles=act.get("min_articles", 1),
-                              structure=act.get("structure", "articles"))
+                              structure=act.get("structure", "articles"), appendix=act.get("appendix", 1))
             if act.get("embedded_edition"):
                 # Закон «о внесении изменений», утверждающий новую редакцию: сначала идут статьи самого
                 # закона-обёртки (поручения, вступление в силу), потом новая редакция с её статьи 1.
