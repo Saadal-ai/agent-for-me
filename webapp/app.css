@@ -47,3 +47,8 @@ nav button{flex:1;padding:7px 0 8px;font-size:11px;color:var(--hint);display:fle
 nav button span{font-size:19px}
 nav button.on{color:var(--accent);font-weight:700}
 #back[hidden]{display:block;visibility:hidden}
+.lang{justify-self:end;font-size:12px;font-weight:700;color:var(--link);border:1px solid var(--line);border-radius:12px;padding:4px 9px}
+nav button b{font-weight:inherit}
+.star{font-size:20px;line-height:1}
+.pd{background:#fff3cd;color:#7a5600;border-radius:10px;padding:8px 10px;font-size:13px;margin-top:8px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}

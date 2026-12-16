@@ -104,6 +104,12 @@ def _alimony(f):
                                 date.today())
 
 
+TITLES_UZ = {"penya": "Soliq kechiktirilgani uchun penya", "ndfl": "JShDS", "property": "Jismoniy shaxslar mol-mulk solig'i",
+             "payroll": "Qo'lga tegadigan ish haqi va ish beruvchi xarajatlari", "turnover": "Oylik aylanmadan soliq",
+             "vat-from-gross": "Summadagi QQS", "alimony": "Bolalar uchun aliment"}
+WORDS = {"ru": ("Итого", "Формула", "Нормы", "сум", "Расчёт сделан кодом. Не проверено специалистом."),
+         "uz": ("Jami", "Formula", "Normalar", "so'm", "Hisob kod bilan bajarildi. Mutaxassis tekshirmagan.")}
+
 # имя → (название для ответа, функция); те же функции, что у `src.cli calc`
 CALCS = {
     "penya": ("Пеня за просрочку налога", _penya),
@@ -149,7 +155,8 @@ def parse(raw: str) -> dict:
             raise WebAppError("неизвестный калькулятор")
         if not isinstance(fields, dict):
             raise WebAppError("нет полей расчёта")
-        return {"type": "calc", "calc": name, "fields": fields}
+        lang = data.get("lang") if data.get("lang") in WORDS else "ru"
+        return {"type": "calc", "calc": name, "fields": fields, "lang": lang}
     raise WebAppError("неизвестный тип данных")
 
 
@@ -157,22 +164,25 @@ def _sp(n: int) -> str:
     return f"{n:,}".replace(",", " ")
 
 
-def run_calc(name: str, fields: dict) -> str:
+def run_calc(name: str, fields: dict, lang: str = "ru") -> str:
     """Расчёт кодом и текст ответа. Числа только из кода (CLAUDE.md, финансовый агент)."""
     title, fn = CALCS[name]
+    total, formula, cites, cur, footer = WORDS.get(lang, WORDS["ru"])
+    if lang == "uz":
+        title = TITLES_UZ[name]
     try:
         res = fn(fields)
     except WebAppError:
         raise
     except (ValueError, KeyError) as e:
         raise WebAppError(str(e)) from None
-    lines = [f"🧮 {title}", f"Итого: {_sp(res.amount)} сум", f"Формула: {res.formula}"]
+    lines = [f"🧮 {title}", f"{total}: {_sp(res.amount)} {cur}", f"{formula}: {res.formula}"]
     for when, x in res.schedule:
-        lines.append(f"  {when}: {_sp(x)} сум")
+        lines.append(f"  {when}: {_sp(x)} {cur}")
     if res.cites:
-        lines.append("Нормы: " + ", ".join(res.cites))
+        lines.append(f"{cites}: " + ", ".join(res.cites))
     lines += [f"⚠ {w}" for w in res.warnings]
-    lines.append("Расчёт сделан кодом. Не проверено специалистом.")
+    lines.append(footer)
     return "\n".join(lines)
 
 
@@ -187,7 +197,7 @@ def handle(raw: str) -> tuple[str, str]:
     try:
         item = parse(raw)
         if item["type"] == "calc":
-            return "reply", run_calc(item["calc"], item["fields"])
+            return "reply", run_calc(item["calc"], item["fields"], item["lang"])
         return "ask", ask_command(item)
     except WebAppError as e:
         return "reply", f"Приложение прислало неверные данные: {e}. Проверьте поля и попробуйте ещё раз."

@@ -84,3 +84,16 @@ def test_webapp_url_must_be_https():
     assert Config(webapp_url="http://x.example").webapp is None
     assert Config().webapp is None
     assert Config(webapp_url="https://x.example/app/").webapp == "https://x.example/app/"
+
+
+def test_calc_answer_in_uzbek():
+    what, text = webapp.handle(raw(type="calc", calc="vat-from-gross", fields={"gross": 1_120_000}, lang="uz"))
+    assert what == "reply" and "Jami:" in text and "so'm" in text and "Mutaxassis tekshirmagan" in text
+    what, text = webapp.handle(raw(type="calc", calc="vat-from-gross", fields={"gross": 1_120_000}, lang="xx"))
+    assert "Итого:" in text
+
+
+def test_frontend_topics_have_uzbek():
+    js = (ROOT / "webapp" / "topics.js").read_text("utf-8")
+    assert js.count("title_uz:") == js.count("title:") and js.count("ask_uz:") == js.count("ask:")
+    assert js.count("label_uz:") == js.count("label:")

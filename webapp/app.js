@@ -1,5 +1,5 @@
 // Мини-приложение «Мой юрист». Ничего не хранит на сервере: вопросы и расчёты уходят в бота через
-// Telegram.WebApp.sendData (бот на компьютере владельца), история только в этом телефоне (localStorage).
+// Telegram.WebApp.sendData (бот на компьютере владельца); история, избранное и черновик только в этом телефоне.
 (function () {
   "use strict";
   const tg = window.Telegram && window.Telegram.WebApp;
@@ -7,177 +7,254 @@
   const $ = (s) => document.querySelector(s);
   const view = $("#view");
   const TOPICS = window.TOPICS, CALCS = window.CALCS;
-  const HKEY = "myLawyerHistory";
-  let stack = [];
+  const K = {hist: "myLawyerHistory", fav: "myLawyerFav", draft: "myLawyerDraft", lang: "myLawyerLang"};
+
+  const STR = {
+    ru: {app: "Мой юрист", preview: "Режим просмотра: страница открыта не из Telegram, отправка в бота выключена.",
+      tab_home: "Главная", tab_ask: "Спросить", tab_calcs: "Расчёты", tab_history: "История",
+      search: "🔎 Поиск: «штраф», «пеня», «возврат»…", fav: "Избранное", topics: "Все темы", recent: "Недавние", empty: "Пока пусто.",
+      faq: "Частые вопросы", count: "Посчитать", own: "Задать свой вопрос", ask: "Спросить", your_q: "Ваш вопрос",
+      q_ph: "Опишите ситуацию своими словами. Имена, телефоны и номера документов не нужны.", to: "Кому",
+      auto: "Сам выберу", legal: "⚖️ Юрист", finance: "🧾 Налоги", send: "Отправить в чат",
+      ask_note: "Ответ придёт в чат с ботом, когда компьютер включён. Каждое утверждение со ссылкой на норму.",
+      unverified: "не проверено юристом", short: "Напишите вопрос чуть подробнее.", calcs: "Расчёты",
+      calcs_note: "Считает код по ставкам из Налогового кодекса; результат придёт в чат.", calc_btn: "Посчитать",
+      calc_note: "Расчёт делает бот на компьютере тем же кодом, что и финансовый агент.", unverified_fin: "не проверено специалистом",
+      fill: "Заполните: ", history: "История", clear: "Очистить историю",
+      hist_empty: "Здесь будут ваши вопросы и расчёты из приложения. Ответы приходят в чат с ботом.",
+      nothing: "Ничего не нашлось.", ask_this: "Спросить: ", draft: "Черновик сохранён",
+      pd: "Похоже, в вопросе есть личные данные (телефон, паспорт или ПИНФЛ). Для ответа они не нужны: бот всё равно их вырежет.",
+      preview_sent: "Просмотр вне Telegram: отправлено бы ", bytes: " байт.", fav_add: "В избранное", fav_del: "Убрать из избранного"},
+    uz: {app: "Mening yuristim", preview: "Ko'rish rejimi: sahifa Telegramdan ochilmagan, botga yuborish o'chirilgan.",
+      tab_home: "Bosh sahifa", tab_ask: "So'rash", tab_calcs: "Hisob-kitob", tab_history: "Tarix",
+      search: "🔎 Qidiruv: «jarima», «penya», «qaytarish»…", fav: "Saralangan", topics: "Barcha mavzular", recent: "Oxirgilar", empty: "Hozircha bo'sh.",
+      faq: "Ko'p beriladigan savollar", count: "Hisoblash", own: "O'z savolimni berish", ask: "So'rash", your_q: "Savolingiz",
+      q_ph: "Vaziyatni o'z so'zlaringiz bilan yozing. Ism, telefon va hujjat raqamlari kerak emas.", to: "Kimga",
+      auto: "O'zi tanlasin", legal: "⚖️ Yurist", finance: "🧾 Soliqlar", send: "Chatga yuborish",
+      ask_note: "Javob kompyuter yoqilganda bot chatiga keladi. Har bir fikr normaga havola bilan.",
+      unverified: "yurist tekshirmagan", short: "Savolni biroz batafsilroq yozing.", calcs: "Hisob-kitob",
+      calcs_note: "Soliq kodeksidagi stavkalar bo'yicha kod hisoblaydi; natija chatga keladi.", calc_btn: "Hisoblash",
+      calc_note: "Hisobni kompyuterdagi bot moliya agenti bilan bir xil kod bilan bajaradi.", unverified_fin: "mutaxassis tekshirmagan",
+      fill: "To'ldiring: ", history: "Tarix", clear: "Tarixni tozalash",
+      hist_empty: "Bu yerda ilovadan yuborgan savol va hisoblaringiz bo'ladi. Javoblar bot chatiga keladi.",
+      nothing: "Hech narsa topilmadi.", ask_this: "So'rash: ", draft: "Qoralama saqlandi",
+      pd: "Savolda shaxsiy ma'lumotlar (telefon, pasport yoki JShShIR) borga o'xshaydi. Javob uchun ular kerak emas: bot ularni baribir o'chiradi.",
+      preview_sent: "Telegramdan tashqari ko'rish: yuborilgan bo'lardi ", bytes: " bayt.", fav_add: "Saralanganga", fav_del: "Saralangandan olish"},
+  };
+
+  function load(key, def) { try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? def : v; } catch (e) { return def; } }
+  function save(key, v) { localStorage.setItem(key, JSON.stringify(v)); }
+
+  const userLang = inTelegram && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code;
+  let lang = load(K.lang, userLang === "uz" ? "uz" : "ru");
+  const t = (k) => STR[lang][k] || STR.ru[k];
+  const L = (o, k) => (lang === "uz" && o[k + "_uz"]) || o[k];
 
   if (tg) { tg.ready(); tg.expand(); }
-  if (!inTelegram) $("#preview").hidden = false;
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
-  const norm = (s) => s.toLowerCase().replace(/ё/g, "е");
+  const norm = (s) => s.toLowerCase().replace(/ё/g, "е").replace(/[ʻʼ‘’`]/g, "'");
   const money = (s) => String(s).replace(/\D/g, "").replace(/\B(?=(\d{3})+(?!\d))/g, " ");
   const today = () => new Date().toISOString().slice(0, 10);
+  // признаки личных данных: телефон, паспорт (AA1234567), ПИНФЛ (14 цифр)
+  const PD = [/(\+?998[\s-]?)?\(?\d{2}\)?[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}\b/, /\b[A-ZА-Я]{2}\s?\d{7}\b/i, /\b\d{14}\b/];
+  const hasPD = (s) => PD.some((r) => r.test(s));
 
-  function history() { try { return JSON.parse(localStorage.getItem(HKEY) || "[]"); } catch (e) { return []; } }
-  function remember(item) {
-    const h = history(); h.unshift(Object.assign({at: new Date().toISOString()}, item));
-    localStorage.setItem(HKEY, JSON.stringify(h.slice(0, 50)));
+  const history = () => load(K.hist, []);
+  function remember(item) { save(K.hist, [Object.assign({at: new Date().toISOString()}, item)].concat(history()).slice(0, 50)); }
+  const favs = () => load(K.fav, []);
+  function toggleFav(id) { const f = favs(); save(K.fav, f.includes(id) ? f.filter((x) => x !== id) : f.concat(id)); }
+
+  // --- главная кнопка: родная кнопка Telegram внизу или обычная кнопка в браузере ---
+  let mainHandler = null;
+  function mainButton(text, fn) {
+    if (inTelegram && tg.MainButton) {
+      if (mainHandler) tg.MainButton.offClick(mainHandler);
+      mainHandler = fn;
+      if (!fn) { tg.MainButton.hide(); return ""; }
+      tg.MainButton.setText(text); tg.MainButton.onClick(fn); tg.MainButton.show();
+      return "";
+    }
+    return fn ? `<button class="btn" id="main">${esc(text)}</button>` : "";
   }
+  function bindMain(fn) { const b = $("#main"); if (b) b.onclick = fn; }
 
   function send(payload, item) {
-    const data = JSON.stringify(Object.assign({v: 1}, payload));
-    if (!inTelegram) { toast("Просмотр вне Telegram: отправлено бы " + data.length + " байт."); return; }
+    const data = JSON.stringify(Object.assign({v: 1, lang}, payload));
+    if (!inTelegram) { toast(t("preview_sent") + data.length + t("bytes")); return; }
     remember(item);
     tg.HapticFeedback && tg.HapticFeedback.notificationOccurred("success");
     tg.sendData(data); // приложение закроется, ответ придёт в чат с ботом
   }
-
   function toast(msg) {
-    if (tg && tg.showAlert && inTelegram) tg.showAlert(msg); else { const d = document.createElement("div");
-      d.className = "small"; d.textContent = msg; view.prepend(d); setTimeout(() => d.remove(), 4000); }
+    if (inTelegram && tg.showAlert) { tg.showAlert(msg); return; }
+    const d = document.createElement("div"); d.className = "small"; d.textContent = msg; view.prepend(d); setTimeout(() => d.remove(), 4000);
   }
 
   // --- навигация ---
-  function go(screen, arg, root) {
-    if (root) stack = [];
-    stack.push([screen, arg]);
-    render();
-  }
+  let stack = [];
+  function go(screen, arg, root) { if (root) stack = []; stack.push([screen, arg]); render(); }
   function back() { if (stack.length > 1) { stack.pop(); render(); } }
   $("#back").onclick = back;
   if (tg && tg.BackButton) tg.BackButton.onClick(back);
   document.querySelectorAll("#tabs button").forEach((b) => b.onclick = () => go(b.dataset.tab, null, true));
+  $("#lang").onclick = () => { lang = lang === "ru" ? "uz" : "ru"; save(K.lang, lang); render(); };
 
   function render() {
     const [screen, arg] = stack[stack.length - 1];
     const canBack = stack.length > 1;
     $("#back").hidden = !canBack;
+    $("#back").textContent = lang === "uz" ? "‹ Orqaga" : "‹ Назад";
+    $("#lang").textContent = lang === "ru" ? "UZ" : "RU";
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-t]").forEach((e) => e.textContent = t(e.dataset.t));
+    $("#preview").hidden = inTelegram;
     if (tg && tg.BackButton) canBack ? tg.BackButton.show() : tg.BackButton.hide();
     const root = stack[0][0];
     document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === root));
     window.scrollTo(0, 0);
+    mainButton(null, null);
     SCREENS[screen](arg);
   }
-  const setTitle = (t) => { $("#title").textContent = t; };
+  const setTitle = (s) => { $("#title").textContent = s; document.title = s; };
+  const row = (attrs, label) => `<button class="li" ${attrs}><span>${label}</span><span class="arrow">›</span></button>`;
+  const topicCard = (x) => `<button class="card" data-topic="${x.id}"><div class="ic">${x.icon}</div><div class="ct">${esc(L(x, "title"))}</div><div class="cs">${esc(L(x, "sub"))}</div></button>`;
+  function bindRows(root) {
+    root.querySelectorAll("[data-topic]").forEach((b) => b.onclick = () => go("topic", b.dataset.topic));
+    root.querySelectorAll("[data-calc]").forEach((b) => b.onclick = () => go("calc", b.dataset.calc));
+  }
 
   // --- экраны ---
   const SCREENS = {
     home() {
-      setTitle("Мой юрист");
-      view.innerHTML = `<input id="q" class="search" type="search" placeholder="🔎 Поиск: «штраф», «пеня», «возврат»…">
-        <div id="found"></div><div class="grid" id="grid"></div>
-        <div class="sec">Недавние</div><div id="recent"></div>`;
-      $("#grid").innerHTML = TOPICS.map((t) => `<button class="card" data-topic="${t.id}"><div class="ic">${t.icon}</div>
-        <div class="ct">${esc(t.title)}</div><div class="cs">${esc(t.sub)}</div></button>`).join("");
-      view.querySelectorAll("[data-topic]").forEach((b) => b.onclick = () => go("topic", b.dataset.topic));
+      setTitle(t("app"));
+      const f = favs().map((id) => TOPICS.find((x) => x.id === id)).filter(Boolean);
       const h = history().slice(0, 3);
-      $("#recent").innerHTML = h.length ? h.map(histRow).join("") : `<div class="small">Пока пусто.</div>`;
+      view.innerHTML = `<input id="q" class="search" type="search" placeholder="${esc(t("search"))}"><div id="found"></div>
+        <div id="main-list">${f.length ? `<div class="sec">⭐ ${t("fav")}</div><div class="grid" style="margin-top:0">${f.map(topicCard).join("")}</div><div class="sec">${t("topics")}</div>` : ""}
+        <div class="grid"${f.length ? ' style="margin-top:0"' : ""}>${TOPICS.filter((x) => !f.includes(x)).map(topicCard).join("")}</div>
+        <div class="sec">${t("recent")}</div>${h.length ? h.map(histRow).join("") : `<div class="small">${t("empty")}</div>`}</div>`;
+      bindRows(view); bindHist(view, h);
       $("#q").oninput = (e) => search(e.target.value);
     },
     topic(id) {
-      const t = TOPICS.find((x) => x.id === id);
-      setTitle(t.icon + " " + t.title);
-      const calcs = (t.calcs || []).map((c) => `<button class="li" data-calc="${c}"><span>${CALCS[c].icon} ${esc(CALCS[c].title)}</span><span class="arrow">›</span></button>`).join("");
-      view.innerHTML = `<div class="box"><b>${esc(t.title)}</b><p class="cs">${esc(t.sub)}</p></div>
-        <div class="sec">Частые вопросы</div>
-        ${t.ask.map((q, i) => `<button class="li" data-q="${i}"><span>${esc(q)}</span><span class="arrow">›</span></button>`).join("")}
-        ${calcs ? `<div class="sec">Посчитать</div>${calcs}` : ""}
-        <button class="btn" id="own">Задать свой вопрос</button>`;
-      view.querySelectorAll("[data-q]").forEach((b) => b.onclick = () => go("ask", {topic: t.id, text: t.ask[+b.dataset.q]}));
-      view.querySelectorAll("[data-calc]").forEach((b) => b.onclick = () => go("calc", b.dataset.calc));
-      $("#own").onclick = () => go("ask", {topic: t.id, text: ""});
+      const x = TOPICS.find((y) => y.id === id);
+      const isFav = favs().includes(id);
+      setTitle(x.icon + " " + L(x, "title"));
+      const asks = L(x, "ask");
+      view.innerHTML = `<div class="box head"><div><b>${esc(L(x, "title"))}</b><p class="cs">${esc(L(x, "sub"))}</p></div>
+          <button class="star" id="fav" title="${t(isFav ? "fav_del" : "fav_add")}">${isFav ? "⭐" : "☆"}</button></div>
+        <div class="sec">${t("faq")}</div>${asks.map((q, i) => row(`data-q="${i}"`, esc(q))).join("")}
+        ${(x.calcs || []).length ? `<div class="sec">${t("count")}</div>` + x.calcs.map((c) => row(`data-calc="${c}"`, CALCS[c].icon + " " + esc(L(CALCS[c], "title")))).join("") : ""}
+        ${mainButton(t("own"), () => go("ask", {topic: x.id, text: ""}))}`;
+      bindMain(() => go("ask", {topic: x.id, text: ""}));
+      $("#fav").onclick = () => { toggleFav(id); tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged(); render(); };
+      view.querySelectorAll("[data-q]").forEach((b) => b.onclick = () => go("ask", {topic: x.id, text: asks[+b.dataset.q]}));
+      bindRows(view);
     },
     ask(arg) {
       arg = arg || {};
       const topic = TOPICS.find((x) => x.id === arg.topic);
       let agent = topic ? topic.agent : "auto";
-      setTitle("Спросить");
-      view.innerHTML = `<div class="box"><label for="text">Ваш вопрос${topic ? " · " + esc(topic.title) : ""}</label>
-        <textarea id="text" maxlength="2000" placeholder="Опишите ситуацию своими словами. Имена, телефоны и номера документов не нужны.">${esc(arg.text || "")}</textarea>
-        <label>Кому</label><div class="chips" id="agents">
-          <button class="chip" data-a="auto">Сам выберу</button><button class="chip" data-a="legal">⚖️ Юрист</button>
-          <button class="chip" data-a="finance">🧾 Налоги</button></div>
-        <button class="btn" id="send">Отправить в чат</button>
-        <p class="small">Ответ придёт в чат с ботом, когда компьютер включён. Каждое утверждение со ссылкой на норму,
-        <span class="tag warn">не проверено юристом</span></p><div class="err" id="err"></div></div>`;
+      const text0 = arg.text != null && arg.text !== "" ? arg.text : load(K.draft, "");
+      setTitle(t("ask"));
+      const submit = () => {
+        const text = $("#text").value.trim();
+        if (text.length < 5) { $("#err").textContent = t("short"); return; }
+        localStorage.removeItem(K.draft);
+        send({type: "ask", text, agent, topic: topic ? topic.id : null}, {kind: "ask", text});
+      };
+      view.innerHTML = `<div class="box"><label for="text">${t("your_q")}${topic ? " · " + esc(L(topic, "title")) : ""}</label>
+        <textarea id="text" maxlength="2000" placeholder="${esc(t("q_ph"))}">${esc(text0)}</textarea><div id="pd"></div>
+        <label>${t("to")}</label><div class="chips">
+          <button class="chip" data-a="auto">${t("auto")}</button><button class="chip" data-a="legal">${t("legal")}</button>
+          <button class="chip" data-a="finance">${t("finance")}</button></div>
+        ${mainButton(t("send"), submit)}
+        <p class="small">${t("ask_note")} <span class="tag warn">${t("unverified")}</span></p><div class="err" id="err"></div></div>`;
+      bindMain(submit);
       const paint = () => view.querySelectorAll("[data-a]").forEach((b) => b.classList.toggle("on", b.dataset.a === agent));
       view.querySelectorAll("[data-a]").forEach((b) => b.onclick = () => { agent = b.dataset.a; paint(); });
       paint();
-      $("#send").onclick = () => {
-        const text = $("#text").value.trim();
-        if (text.length < 5) { $("#err").textContent = "Напишите вопрос чуть подробнее."; return; }
-        send({type: "ask", text, agent, topic: topic ? topic.id : null}, {kind: "ask", text});
-      };
+      const ta = $("#text");
+      const check = () => { $("#pd").innerHTML = hasPD(ta.value) ? `<div class="pd">⚠ ${esc(t("pd"))}</div>` : ""; };
+      ta.oninput = () => { save(K.draft, ta.value); $("#err").textContent = ""; check(); };
+      check();
     },
     calcs() {
-      setTitle("Расчёты");
-      view.innerHTML = `<p class="small" style="margin:0 2px 8px">Считает код по ставкам из Налогового кодекса; результат придёт в чат.</p>` +
-        Object.entries(CALCS).map(([id, c]) => `<button class="li" data-calc="${id}"><span>${c.icon} ${esc(c.title)}</span><span class="arrow">›</span></button>`).join("");
-      view.querySelectorAll("[data-calc]").forEach((b) => b.onclick = () => go("calc", b.dataset.calc));
+      setTitle(t("calcs"));
+      view.innerHTML = `<p class="small" style="margin:0 2px 8px">${t("calcs_note")}</p>` +
+        Object.entries(CALCS).map(([id, c]) => row(`data-calc="${id}"`, c.icon + " " + esc(L(c, "title")))).join("");
+      bindRows(view);
     },
     calc(id) {
       const c = CALCS[id];
-      setTitle(c.icon + " " + c.title);
-      view.innerHTML = `<div class="box">${c.fields.map(field).join("")}
-        <button class="btn" id="send">Посчитать</button><div class="err" id="err"></div>
-        <p class="small">Расчёт делает бот на компьютере тем же кодом, что и финансовый агент. <span class="tag warn">не проверено специалистом</span></p></div>`;
-      view.querySelectorAll("input[data-money]").forEach((i) => i.oninput = () => { i.value = money(i.value); });
-      $("#send").onclick = () => {
+      setTitle(c.icon + " " + L(c, "title"));
+      const submit = () => {
         const fields = {};
         for (const f of c.fields) {
           const el = $("#f_" + f.id);
           if (f.type === "check") { fields[f.id] = el.checked; continue; }
           const v = f.type === "money" ? el.value.replace(/\s/g, "") : el.value.trim();
-          if (!v) { $("#err").textContent = "Заполните: " + f.label; return; }
+          if (!v) { $("#err").textContent = t("fill") + L(f, "label"); el.focus(); return; }
           fields[f.id] = f.type === "money" || (f.type === "number" && /^\d+$/.test(v)) ? Number(v) : v;
         }
-        send({type: "calc", calc: id, fields}, {kind: "calc", text: c.title});
+        send({type: "calc", calc: id, fields}, {kind: "calc", text: L(c, "title")});
       };
+      view.innerHTML = `<div class="box">${c.fields.map(field).join("")}${mainButton(t("calc_btn"), submit)}<div class="err" id="err"></div>
+        <p class="small">${t("calc_note")} <span class="tag warn">${t("unverified_fin")}</span></p></div>`;
+      bindMain(submit);
+      view.querySelectorAll("input[data-money]").forEach((i) => i.oninput = () => { i.value = money(i.value); });
     },
     history() {
-      setTitle("История");
+      setTitle(t("history"));
       const h = history();
-      view.innerHTML = h.length ? h.map(histRow).join("") + `<button class="btn" id="clear" style="background:var(--hint)">Очистить историю</button>`
-        : `<div class="empty">Здесь будут ваши вопросы и расчёты из приложения.<br>Ответы приходят в чат с ботом.</div>`;
+      view.innerHTML = h.length ? h.map(histRow).join("") + `<button class="btn" id="clear" style="background:var(--hint)">${t("clear")}</button>`
+        : `<div class="empty">${t("hist_empty")}</div>`;
       const cl = $("#clear");
-      if (cl) cl.onclick = () => { localStorage.removeItem(HKEY); render(); };
-      view.querySelectorAll("[data-again]").forEach((b) => b.onclick = () => go("ask", {text: h[+b.dataset.again].text}));
+      if (cl) cl.onclick = () => { localStorage.removeItem(K.hist); render(); };
+      bindHist(view, h);
     },
   };
 
   function field(f) {
-    const id = "f_" + f.id;
-    if (f.type === "select") return `<label for="${id}">${esc(f.label)}</label><select id="${id}">${f.options.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join("")}</select>`;
-    if (f.type === "check") return `<label class="check"><input type="checkbox" id="${id}"> ${esc(f.label)}</label>`;
-    if (f.type === "date") return `<label for="${id}">${esc(f.label)}</label><input id="${id}" type="date" value="${f.today ? today() : ""}">`;
-    if (f.type === "money") return `<label for="${id}">${esc(f.label)}</label><input id="${id}" data-money inputmode="numeric" placeholder="2 500 000">`;
-    return `<label for="${id}">${esc(f.label)}</label><input id="${id}" inputmode="decimal" value="${f.value != null ? f.value : ""}">`;
+    const id = "f_" + f.id, lab = `<label for="${id}">${esc(L(f, "label"))}</label>`;
+    if (f.type === "select") return lab + `<select id="${id}">${f.options.map((o) => `<option value="${o[0]}">${esc(lang === "uz" ? o[2] : o[1])}</option>`).join("")}</select>`;
+    if (f.type === "check") return `<label class="check"><input type="checkbox" id="${id}"> ${esc(L(f, "label"))}</label>`;
+    if (f.type === "date") return lab + `<input id="${id}" type="date" value="${f.today ? today() : ""}">`;
+    if (f.type === "money") return lab + `<input id="${id}" data-money inputmode="numeric" placeholder="2 500 000">`;
+    return lab + `<input id="${id}" inputmode="decimal" value="${f.value != null ? f.value : ""}">`;
   }
-
   function histRow(x, i) {
-    const d = new Date(x.at).toLocaleDateString("ru-RU", {day: "2-digit", month: "2-digit"});
-    const again = x.kind === "ask" ? ` data-again="${i}"` : "";
-    return `<button class="li"${again}><span>${x.kind === "calc" ? "🧮" : "💬"} ${esc(x.text.slice(0, 70))}</span><span class="tag ok">${d}</span></button>`;
+    const d = new Date(x.at).toLocaleDateString(lang === "uz" ? "uz-UZ" : "ru-RU", {day: "2-digit", month: "2-digit"});
+    return `<button class="li" data-again="${i}"><span>${x.kind === "calc" ? "🧮" : "💬"} ${esc(x.text.slice(0, 70))}</span><span class="tag ok">${d}</span></button>`;
+  }
+  function bindHist(root, h) {
+    root.querySelectorAll("[data-again]").forEach((b) => b.onclick = () => {
+      const x = h[+b.dataset.again];
+      if (x.kind === "ask") go("ask", {text: x.text});
+      else { const id = Object.keys(CALCS).find((k) => CALCS[k].title === x.text || CALCS[k].title_uz === x.text); if (id) go("calc", id); }
+    });
   }
 
   function search(q) {
     const words = norm(q).split(/\s+/).filter((w) => w.length > 1);
-    const box = $("#found");
-    if (!words.length) { box.innerHTML = ""; $("#grid").hidden = false; return; }
+    const box = $("#found"), list = $("#main-list");
+    if (!words.length) { box.innerHTML = ""; list.hidden = false; return; }
     const hits = [];
-    for (const t of TOPICS) {
-      const hay = norm([t.title, t.sub, t.keys].join(" "));
-      if (words.some((w) => hay.includes(w))) hits.push(`<button class="li" data-topic="${t.id}"><span>${t.icon} ${esc(t.title)}</span><span class="arrow">›</span></button>`);
-      t.ask.forEach((a, i) => { if (words.every((w) => norm(a).includes(w))) hits.push(`<button class="li" data-ask="${t.id}:${i}"><span>💬 ${esc(a)}</span><span class="arrow">›</span></button>`); });
+    for (const x of TOPICS) {
+      const hay = norm([x.title, x.title_uz, x.sub, x.sub_uz, x.keys].join(" "));
+      if (words.some((w) => hay.includes(w))) hits.push(row(`data-topic="${x.id}"`, x.icon + " " + esc(L(x, "title"))));
+      [["ask", x.ask], ["ask_uz", x.ask_uz || []]].forEach(([k, arr]) => arr.forEach((a, i) => {
+        if (words.every((w) => norm(a).includes(w))) hits.push(row(`data-ask="${x.id}:${k}:${i}"`, "💬 " + esc(a)));
+      }));
     }
-    for (const [id, c] of Object.entries(CALCS)) if (words.some((w) => norm(c.title).includes(w))) hits.push(`<button class="li" data-calc="${id}"><span>${c.icon} ${esc(c.title)}</span><span class="arrow">›</span></button>`);
-    $("#grid").hidden = true;
-    box.innerHTML = (hits.length ? hits.join("") : `<div class="small">Ничего не нашлось.</div>`) +
-      `<button class="btn" id="askq">Спросить: «${esc(q.trim().slice(0, 40))}»</button>`;
-    box.querySelectorAll("[data-topic]").forEach((b) => b.onclick = () => go("topic", b.dataset.topic));
-    box.querySelectorAll("[data-calc]").forEach((b) => b.onclick = () => go("calc", b.dataset.calc));
-    box.querySelectorAll("[data-ask]").forEach((b) => b.onclick = () => { const [t, i] = b.dataset.ask.split(":");
-      go("ask", {topic: t, text: TOPICS.find((x) => x.id === t).ask[+i]}); });
+    for (const [id, c] of Object.entries(CALCS)) if (words.some((w) => norm(c.title + " " + c.title_uz).includes(w))) hits.push(row(`data-calc="${id}"`, c.icon + " " + esc(L(c, "title"))));
+    list.hidden = true;
+    box.innerHTML = (hits.length ? hits.join("") : `<div class="small">${t("nothing")}</div>`) +
+      `<button class="btn" id="askq">${esc(t("ask_this"))}«${esc(q.trim().slice(0, 40))}»</button>`;
+    bindRows(box);
+    box.querySelectorAll("[data-ask]").forEach((b) => b.onclick = () => { const [id, k, i] = b.dataset.ask.split(":");
+      go("ask", {topic: id, text: TOPICS.find((x) => x.id === id)[k][+i]}); });
     $("#askq").onclick = () => go("ask", {text: q.trim()});
   }
 
