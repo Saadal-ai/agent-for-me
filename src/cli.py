@@ -4,7 +4,7 @@
   article KoAP 289 [--lang uz]                 текст статьи
   check outbox/ответ.md [--lang ru]            детерминированная проверка ссылок и цитат
   brv 15.09.2026 [кратность]                   БРВ на дату и сумма штрафа
-  calc ndfl|ndfl-exempt|ndfl-benefit|property|penya|turnover|vat|vat-from-gross|profit|social|legal-property|legal-land|land ...  налоги кодом (финансовый агент)
+  calc ndfl|ndfl-exempt|ndfl-benefit|property|penya|turnover|vat|vat-from-gross|profit|social|legal-property|legal-land|land|depreciation ...  налоги кодом (финансовый агент)
   research-apply work/research/<файл>.json     кандидаты в источники и запросы владельцу (из субагента research)
 Ответ по смыслу пишет сессия Claude Code по .claude/skills/legal-answer.
 """
@@ -44,6 +44,10 @@ def main(argv=None) -> int:
     c11.add_argument("--date", default=None)
     c12 = cs.add_parser("ndfl-benefit"); c12.add_argument("monthly_income", type=int); c12.add_argument("--months", type=int, default=12)
     c12.add_argument("--group", default="general", choices=["general", "disabled"]); c12.add_argument("--date", default=None)
+    c14 = cs.add_parser("depreciation"); c14.add_argument("cost", type=int); c14.add_argument("life_years", type=int)
+    c14.add_argument("--method", default="straight", choices=["straight", "production", "double_declining", "sum_of_years"])
+    c14.add_argument("--salvage", type=int, default=0); c14.add_argument("--year", type=int, default=1)
+    c14.add_argument("--units-total", type=float, default=None); c14.add_argument("--units-year", type=float, default=None)
     c13 = cs.add_parser("legal-land"); c13.add_argument("area", type=float); c13.add_argument("region")
     c13.add_argument("--coef", type=float, default=1.0); c13.add_argument("--months", type=int, default=12)
     c13.add_argument("--unfinished", action="store_true"); c13.add_argument("--no-docs", action="store_true")
@@ -80,6 +84,10 @@ def main(argv=None) -> int:
         elif args.what == "ndfl-benefit":
             res = pt.ndfl_benefit(args.monthly_income, args.months, _d(args.date) if args.date else date.today(),
                                   group=args.group)
+        elif args.what == "depreciation":
+            from .core.tools import accounting as acc
+            res = acc.depreciation(args.cost, args.life_years, method=args.method, salvage=args.salvage, year=args.year,
+                                   units_total=args.units_total, units_year=args.units_year)
         elif args.what == "legal-land":
             res = bt.legal_land_tax(args.area, args.region, coefficient=args.coef, months=args.months,
                                     unfinished=args.unfinished, no_docs=args.no_docs, turnover_payer=args.turnover_payer,
