@@ -159,3 +159,69 @@ def land_tax(area_m2: float, region: str, *, coefficient: float = 1.0, months: i
                  "Участок под бизнес или сданное в аренду жильё: ставки юрлиц (НК ст. 437 ч. 10).")
     return Calc(amount, f"{area_m2} м² × {rate} × {coefficient}" + (" × 3" if triple else "") + f" × {months}/12",
                 cites, warns, [("до 15 апреля", half), ("до 15 октября", amount - half)])
+
+
+# --- Освобождения от НДФЛ (НК ст. 378) и частичное освобождение (НК ст. 380) ---
+# Пределы заданы в кратных МРОТ или БРВ; значения МРОТ и БРВ берутся из knowledge/reference (сверены с указами).
+MROT_CSV = Path("knowledge/reference/mrot_history.csv")
+BRV_CSV = Path("knowledge/reference/brv_history.csv")
+
+# вид: (кратность, единица, норма в базе, описание). Номера частей базы, не кодекса.
+EXEMPT_LIMITS = {
+    "material_aid": (4.22, "mrot", "NK 378:4", "материальная помощь (кроме случая смерти) за налоговый период"),
+    "material_aid_death": (4.22, "mrot", "NK 378:3", "материальная помощь в связи со смертью работника или члена его семьи"),
+    "gifts": (2.11, "mrot", "NK 378:18", "подарки от работодателя за налоговый период"),
+    "mortgage": (80, "mrot", "NK 378:31", "доходы на погашение ипотеки и процентов за налоговый период"),
+    "courses": (8, "brv", "NK 378:40", "доходы на взносы международным организациям и платные курсы за налоговый период"),
+    "invest": (100, "mrot", "NK 378:45", "доходы на индивидуальный инвестиционный счёт за налоговый период"),
+}
+# НК ст. 380 ч. 1: в месяц не облагается 1,41 МРОТ, для лиц из п. 3 (инвалидность с детства, I и II группы) 3 МРОТ
+BENEFIT_380 = {"general": (1.41, ["NK 380:1"]), "disabled": (3.0, ["NK 380:1", "NK 380:4"])}
+
+
+def _ref_value(path: Path, day: date):
+    from . import brv as _b
+    return _b.brv_on(day, _b.load(path))
+
+
+def ndfl_exempt(kind: str, amount: int, day: date) -> Calc:
+    """НДФЛ с дохода, который освобождён в пределах лимита НК ст. 378: облагается только превышение."""
+    if kind not in EXEMPT_LIMITS:
+        raise ValueError("вид освобождения: " + ", ".join(EXEMPT_LIMITS))
+    mult, unit, cite, what = EXEMPT_LIMITS[kind]
+    ref = _ref_value(MROT_CSV if unit == "mrot" else BRV_CSV, day)
+    limit = _round(mult * ref.value)
+    taxable = max(0, amount - limit)
+    rate, rcite = NDFL_RESIDENT["general"]
+    name = "МРОТ" if unit == "mrot" else "БРВ"
+    warns = [f"[?] {name} {ref.value} сум на {day:%d.%m.%Y} ({ref.basis}); лимит взят по значению на эту дату; как считать лимит, если {name} менялся в течение года, код не проверял."]
+    if kind == "mortgage":
+        warns.append("[?] Льгота по ипотеке действует при условиях НК ст. 378 (жильё впервые, кредит банка): проверьте их по тексту нормы.")
+    if kind == "invest":
+        warns.append("[?] Деньги нельзя забирать со счёта 12 месяцев, иначе налог удерживается (НК ст. 378, п. 23).")
+    return Calc(_round(taxable * rate / 100),
+                f"{what}: лимит {mult} × {ref.value} = {limit}; облагается {amount} − {limit} = {taxable}; × {rate}%",
+                [cite, rcite], warns)
+
+
+def ndfl_benefit(monthly_income: int, months: int, day: date, *, group: str = "general") -> Calc:
+    """НДФЛ с учётом частичного освобождения НК ст. 380 (льготные категории): с каждого месяца
+    не облагается 1,41 МРОТ (для лиц с инвалидностью с детства, I и II групп 3 МРОТ)."""
+    if group not in BENEFIT_380:
+        raise ValueError("group: general или disabled")
+    if not 1 <= months <= 12:
+        raise ValueError("months от 1 до 12")
+    mult, cites = BENEFIT_380[group]
+    ref = _ref_value(MROT_CSV, day)
+    exempt = _round(mult * ref.value)
+    per_month = max(0, monthly_income - exempt)
+    rate, rcite = NDFL_RESIDENT["general"]
+    monthly_tax = _round(per_month * rate / 100)
+    warns = [f"[?] МРОТ {ref.value} сум на {day:%d.%m.%Y} ({ref.basis}); за месяцы до смены МРОТ считайте отдельно.",
+             "[?] Льгота только по документам (НК ст. 380 ч. 9) и только одна, если оснований несколько (ч. 11); "
+             "проверьте, что владелец входит в перечень ч. 1 (п. 1–7)."]
+    if group == "disabled":
+        warns.append("[?] Русский текст НК ст. 380 ч. 4 в базе неофициальный перевод: сверяйте с узбекским.")
+    return Calc(monthly_tax * months,
+                f"{monthly_income} − {mult} × {ref.value} ({exempt}) = {per_month}; × {rate}% = {monthly_tax} в месяц; × {months} мес.",
+                cites + ["NK 380:12", rcite], warns)
