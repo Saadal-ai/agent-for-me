@@ -79,3 +79,13 @@ def test_std_points_take_only_first_appendix():
     assert [(f.article, f.part) for f in frags] == [("1", 1), ("1", 2), ("2", 1)]
     assert frags[2].article_title == "2-боб. Баҳолаш"
     assert frags[1].text == "абзац пункта 1"
+
+
+def test_std_points_second_appendix():
+    html = "<html><body>" + "".join([
+        _blk("APPL_BANNER_LANDSCAPE_TITLE", 1, "1-илова"), _blk("ACT_TEXT", 2, "1. Биринчи низом."),
+        _blk("APPL_BANNER_LANDSCAPE_TITLE", 3, "2-илова"), _blk("ACT_TEXT", 4, "1. Иккинчи низом."),
+    ]) + "</body></html>"
+    frags = parse_act(html, code="POSOB2", act_id="1", language="uz", source_url="u", fetched_at="t",
+                      structure="std_points", appendix=2)
+    assert [f.text for f in frags] == ["1. Иккинчи низом."]

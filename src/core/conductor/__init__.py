@@ -14,7 +14,7 @@ from ..knowledge.normalize import detect_language
 from ..retrieval.search import search
 
 DOMAIN_OF_CODE = {"KoAP": "admin", "PDD": "admin", "OVD": "admin", "KAS": "admin", "OBR": "admin",
-                  "UK": "criminal", "UPK": "criminal", "PROK": "criminal", "TK": "labor",
+                  "UK": "criminal", "UPK": "criminal", "PROK": "criminal", "TK": "labor", "POSOB": "labor", "POSOB2": "labor",
                   "NK": "tax"}
 DOMAIN_TITLES = {"admin": "административное (КоАП, ПДД, ОВД)", "criminal": "уголовное (УК, УПК)",
                  "labor": "трудовое (ТК)",
@@ -81,7 +81,7 @@ OUT_RULES = [
 
 # Подсказки отрасли по словам вопроса: добавляются к голосам поиска (поиск путает «работник» и «сотрудник»).
 DOMAIN_HINTS = {
-    "labor": re.compile(r"работодател|зарплат|заработн|уволи|уволь|увольн|отпуск|трудов|начальник|испытательн|"
+    "labor": re.compile(r"работодател|пособи[ея] по (временной|уходу|беременн)|нетрудоспособн|больничн|nafaqa|нафақа|kasallik varaq|зарплат|заработн|уволи|уволь|увольн|отпуск|трудов|начальник|испытательн|"
                         r"сверхуроч|декрет|больничн|ish ?beruvchi|ishdan|mehnat|ish haqi|иш берувчи|ишдан|"
                         r"меҳнат|иш ҳақи|ta.?til|таътил|опоздан|простой|отправили домой|прогул|"
                         r"должност|перевел\w* на друг|недостач|материальн\w* ответствен|кассир|трудов\w* книжк|"

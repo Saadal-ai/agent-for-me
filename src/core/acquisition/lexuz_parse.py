@@ -102,13 +102,14 @@ def match_article(text: str):
 
 def parse_act(page_html: str, *, code: str, act_id: str, language: str, source_url: str,
               fetched_at: str, edition_date: str = "", min_articles: int = 1,
-              structure: str = "articles") -> list[Fragment]:
+              structure: str = "articles", appendix: int = 1) -> list[Fragment]:
     if structure == "points":
         return parse_points(page_html, code=code, act_id=act_id, language=language, source_url=source_url,
                             fetched_at=fetched_at, edition_date=edition_date, min_points=min_articles)
     if structure == "std_points":
         return parse_std_points(page_html, code=code, act_id=act_id, language=language, source_url=source_url,
-                                fetched_at=fetched_at, edition_date=edition_date, min_points=min_articles)
+                                fetched_at=fetched_at, edition_date=edition_date, min_points=min_articles,
+                                appendix=appendix)
     if structure == "accounts":
         return parse_accounts(page_html, code=code, act_id=act_id, language=language, source_url=source_url,
                               fetched_at=fetched_at, edition_date=edition_date, min_accounts=min_articles)
@@ -382,21 +383,27 @@ STD_POINT_RE = re.compile(r"^(\d+(?:\^\d+)?)\.\s")
 
 
 def parse_std_points(page_html: str, *, code: str, act_id: str, language: str, source_url: str,
-                     fetched_at: str, edition_date: str = "", min_points: int = 1) -> list[Fragment]:
+                     fetched_at: str, edition_date: str = "", min_points: int = 1, appendix: int = 1) -> list[Fragment]:
     """Национальный стандарт (НСБУ) в приложении № 1 к приказу: «статья» = пункт стандарта («12.»),
     части = сам пункт и абзацы под ним до следующего пункта; заголовок статьи = глава («2-боб. …»).
-    Текст приказа до приложения и следующие приложения (список утративших силу актов) не берутся."""
+    Текст приказа до приложения и следующие приложения (список утративших силу актов) не берутся.
+    appendix: какое по счёту приложение брать (постановление КМ с несколькими положениями: каждое свой код).
+    Пометка lex.uz «Неофициальный перевод» над документом ставит флаг перевода всем частям."""
     frags: list[Fragment] = []
     chapter, cur, part, appl = "", None, 0, 0
+    unofficial_doc = False
     for cls, elem_id, text in iter_blocks(page_html):
         if not text:
             continue
+        if cls == "UNOFFIAL" and appl == 0:
+            unofficial_doc = True
+            continue
         if cls == "APPL_BANNER_LANDSCAPE_TITLE":
             appl += 1
-            if appl > 1 and frags:
+            if appl > appendix and frags:
                 break
             continue
-        if appl != 1:
+        if appl != appendix:
             continue
         if cls == "TEXT_HEADER_DEFAULT":
             chapter = text
@@ -413,7 +420,7 @@ def parse_std_points(page_html: str, *, code: str, act_id: str, language: str, s
         part += 1
         f = Fragment(code=code, act_id=act_id, article=cur, article_title=chapter, part=part, text=text,
                      language=language, source_url=source_url, fetched_at=fetched_at, chapter=chapter,
-                     elem_id=elem_id, edition_from=edition_date, unofficial_translation=False)
+                     elem_id=elem_id, edition_from=edition_date, unofficial_translation=unofficial_doc)
         f.hash = hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
         frags.append(f)
     n = len({f.article for f in frags})
