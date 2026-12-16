@@ -4,7 +4,7 @@
   article KoAP 289 [--lang uz]                 текст статьи
   check outbox/ответ.md [--lang ru]            детерминированная проверка ссылок и цитат
   brv 15.09.2026 [кратность]                   БРВ на дату и сумма штрафа
-  calc ndfl|ndfl-exempt|ndfl-benefit|property|penya|turnover|vat|vat-from-gross|profit|social|legal-property|legal-land|land|depreciation ...  налоги кодом (финансовый агент)
+  calc ndfl|ndfl-exempt|ndfl-benefit|property|penya|turnover|vat|vat-from-gross|profit|social|legal-property|legal-land|land|depreciation|inventory ...  налоги кодом (финансовый агент)
   research-apply work/research/<файл>.json     кандидаты в источники и запросы владельцу (из субагента research)
 Ответ по смыслу пишет сессия Claude Code по .claude/skills/legal-answer.
 """
@@ -48,6 +48,9 @@ def main(argv=None) -> int:
     c14.add_argument("--method", default="straight", choices=["straight", "production", "double_declining", "sum_of_years"])
     c14.add_argument("--salvage", type=int, default=0); c14.add_argument("--year", type=int, default=1)
     c14.add_argument("--units-total", type=float, default=None); c14.add_argument("--units-year", type=float, default=None)
+    c15 = cs.add_parser("inventory"); c15.add_argument("issued", type=float)
+    c15.add_argument("--lot", action="append", required=True, help="КОЛИЧЕСТВО:ЦЕНА, первая партия = остаток на начало")
+    c15.add_argument("--method", default="fifo", choices=["fifo", "aveco"])
     c13 = cs.add_parser("legal-land"); c13.add_argument("area", type=float); c13.add_argument("region")
     c13.add_argument("--coef", type=float, default=1.0); c13.add_argument("--months", type=int, default=12)
     c13.add_argument("--unfinished", action="store_true"); c13.add_argument("--no-docs", action="store_true")
@@ -88,6 +91,10 @@ def main(argv=None) -> int:
             from .core.tools import accounting as acc
             res = acc.depreciation(args.cost, args.life_years, method=args.method, salvage=args.salvage, year=args.year,
                                    units_total=args.units_total, units_year=args.units_year)
+        elif args.what == "inventory":
+            from .core.tools import accounting as acc
+            lots = [(float(x.split(":")[0]), int(x.split(":")[1])) for x in args.lot]
+            res = acc.inventory_cost(lots, args.issued, method=args.method)
         elif args.what == "legal-land":
             res = bt.legal_land_tax(args.area, args.region, coefficient=args.coef, months=args.months,
                                     unfinished=args.unfinished, no_docs=args.no_docs, turnover_payer=args.turnover_payer,

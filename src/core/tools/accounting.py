@@ -83,3 +83,43 @@ def depreciation(cost: int, life_years: int, *, method: str = "straight", salvag
         amount = _round(base * units_year / units_total)
         formula = f"({sp(cost)} − {sp(salvage)}) × {units_year:g} / {units_total:g}"
     return Calc(amount, formula, cites, warn, schedule)
+
+
+INVENTORY_METHODS = ("fifo", "aveco")
+
+
+def inventory_cost(lots: list[tuple[float, int]], issued_qty: float, *, method: str = "fifo") -> Calc:
+    """Себестоимость списанных (проданных) запасов по НСБУ № 4: ФИФО (п. 66) или средневзвешенная AVECO (п. 65),
+    средняя считается за период (периодически). lots: [(количество, цена за единицу)], первая партия = остаток на начало."""
+    if method not in INVENTORY_METHODS:
+        raise ValueError(f"метод: один из {', '.join(INVENTORY_METHODS)}")
+    if not lots or any(q <= 0 or c < 0 for q, c in lots):
+        raise ValueError("нужны партии с количеством > 0 и ценой ≥ 0")
+    total_q = sum(q for q, _ in lots)
+    total_c = sum(q * c for q, c in lots)
+    if not 0 <= issued_qty <= total_q:
+        raise ValueError(f"списано {issued_qty:g}, а в наличии {total_q:g}")
+    sp = lambda n: f"{n:,}".replace(",", " ")
+    warn = ["[?] Метод выбирается для каждой группы запасов в учётной политике и не меняется в течение года (НСБУ4 п. 63 ч. 1, п. 67 ч. 2): код не проверяет, какой метод в ней записан.",
+            "[?] Цены партий берутся как фактическая себестоимость (без возмещаемого НДС): код их не проверяет."]
+    cites = ["NSBU4 62:1"]
+    if method == "fifo":
+        left, cost, used = issued_qty, 0.0, []
+        for q, c in lots:
+            take = min(q, left)
+            if take > 0:
+                cost += take * c
+                used.append(f"{take:g} × {sp(c)}")
+            left -= take
+        amount = _round(cost)
+        formula = " + ".join(used) if used else "0"
+        cites += ["NSBU4 62:4", "NSBU4 66:1"]
+    else:
+        avg = total_c / total_q
+        amount = _round(issued_qty * avg)
+        formula = f"{issued_qty:g} × {sp(total_c) if float(total_c).is_integer() else total_c} / {total_q:g} (средняя {avg:,.2f})".replace(",", " ")
+        cites += ["NSBU4 62:3", "NSBU4 65:1", "NSBU4 65:2"]
+        warn.append("[?] Средняя посчитана за период целиком; если в учётной политике она пересчитывается при каждом поступлении (п. 65 ч. 2), сумма будет другой.")
+    ending = _round(total_c) - amount
+    schedule = [("остаток на конец, количество " + f"{total_q - issued_qty:g}", ending)]
+    return Calc(amount, formula, cites, warn, schedule)

@@ -58,3 +58,37 @@ def test_cites_point_to_matching_text():
             code, ap = c.split(" ")
             a, p = ap.split(":")
             assert store.get_part(con, code, a, int(p), language="uz"), c
+
+
+from src.core.tools.accounting import inventory_cost
+
+LOTS = [(100, 5_000), (200, 5_500), (100, 6_000)]
+
+
+def test_inventory_fifo():
+    r = inventory_cost(LOTS, 250)
+    assert r.amount == 100 * 5_000 + 150 * 5_500
+    assert r.schedule[0][1] == 50 * 5_500 + 100 * 6_000
+    assert "NSBU4 66:1" in r.cites
+
+
+def test_inventory_aveco():
+    r = inventory_cost(LOTS, 250, method="aveco")
+    assert r.amount == round(250 * 2_200_000 / 400)
+    assert "NSBU4 65:2" in r.cites
+
+
+def test_inventory_bad():
+    with pytest.raises(ValueError):
+        inventory_cost(LOTS, 500)
+
+
+def test_inventory_cites_match_text():
+    from src.core.knowledge import store
+    con = store.connect()
+    if not store.get_part(con, "NSBU4", "66", language="uz"):
+        pytest.skip("НСБУ 4 не загружен")
+    t = lambda a, p: store.get_part(con, "NSBU4", a, p, language="uz")[0]["text"]
+    assert "ФИФО" in t("66", 1) and "биринчи навбатда" in t("66", 1)
+    assert "умумий миқдорига бўлиш" in t("65", 2)
+    assert "фақат бир усули" in t("63", 1)
