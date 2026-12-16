@@ -175,3 +175,23 @@
 {"id": "r-gold-0136", "text": "Полицейский надел на меня наручники, хотя я не сопротивлялся. Имел ли право?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "test", "source": "gold-0136"}
 {"id": "r-gold-0137", "text": "Hokimiyat qarori huquqlarimni buzdi. Sudga qancha muddatda murojaat qilsam bo'ladi?", "lang": "uz", "agent": "legal", "domain": "admin", "split": "test", "source": "gold-0137"}
 {"id": "r-gold-0138", "text": "Работаю по совместительству четыре месяца. Дадут ли мне отпуск полностью?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "test", "source": "gold-0138"}
+{"id": "r-gold-0139", "text": "Соседская собака без поводка покусала мне штаны. Хозяина могут оштрафовать?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "dev", "source": "gold-0139"}
+{"id": "r-gold-0140", "text": "Пассажир выкинул бутылку из окна моей машины. Кого штрафуют и сколько?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "dev", "source": "gold-0140"}
+{"id": "r-gold-0141", "text": "Mashinam sug'urtasi tugab qolgan, shunday haydasam jarima bormi?", "lang": "uz", "agent": "legal", "domain": "admin", "split": "dev", "source": "gold-0141"}
+{"id": "r-gold-0142", "text": "Соседи каждую ночь шумят до трёх утра. Есть ли за это ответственность?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "dev", "source": "gold-0142"}
+{"id": "r-gold-0143", "text": "В супермаркете меня поймали с шоколадкой, которую я не оплатил. Что будет?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "dev", "source": "gold-0143"}
+{"id": "r-gold-0144", "text": "Qo'shnim meni o'ldiraman deb qo'rqitdi. Bu jinoyatmi?", "lang": "uz", "agent": "legal", "domain": "criminal", "split": "dev", "source": "gold-0144"}
+{"id": "r-gold-0145", "text": "Бывший муж силой ворвался ко мне в квартиру. Это уголовное дело?", "lang": "ru", "agent": "legal", "domain": "criminal", "split": "dev", "source": "gold-0145"}
+{"id": "r-gold-0146", "text": "Мне угрожают выложить фото, если не заплачу деньги. Что это за преступление?", "lang": "ru", "agent": "legal", "domain": "criminal", "split": "dev", "source": "gold-0146"}
+{"id": "r-gold-0147", "text": "Друг взял мою машину без спроса и покатался. Это угон?", "lang": "ru", "agent": "legal", "domain": "criminal", "split": "dev", "source": "gold-0147"}
+{"id": "r-gold-0148", "text": "Tergovchining harakatlari ustidan qayerga shikoyat qilsam bo'ladi?", "lang": "uz", "agent": "legal", "domain": "criminal", "split": "dev", "source": "gold-0148"}
+{"id": "r-gold-0149", "text": "Меня оправдали после года под следствием. Положена ли компенсация?", "lang": "ru", "agent": "legal", "domain": "criminal", "split": "dev", "source": "gold-0149"}
+{"id": "r-gold-0150", "text": "Работодатель не ведёт мою трудовую книжку. Он обязан?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "dev", "source": "gold-0150"}
+{"id": "r-gold-0151", "text": "Меня без согласия перевели на другую должность. Это законно?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "dev", "source": "gold-0151"}
+{"id": "r-gold-0152", "text": "Коллега пришёл на работу пьяным. Начальник обязан его не допускать?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "dev", "source": "gold-0152"}
+{"id": "r-gold-0153", "text": "Oyligimni ikki oy kechiktirib berishdi. Kompensatsiya olishim mumkinmi?", "lang": "uz", "agent": "legal", "domain": "labor", "split": "dev", "source": "gold-0153"}
+{"id": "r-gold-0154", "text": "Я кассир, у меня недостача. Должен ли я возмещать всё целиком?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "dev", "source": "gold-0154"}
+{"id": "r-gold-0155", "text": "Работаю удалённо. Может ли начальник требовать быть на связи весь день?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "dev", "source": "gold-0155"}
+{"id": "r-gold-0156", "text": "Не могу сразу заплатить налог. Можно ли попросить рассрочку?", "lang": "ru", "agent": "legal", "domain": "tax", "split": "dev", "source": "gold-0156"}
+{"id": "r-gold-0157", "text": "Kameral soliq tekshiruvida soliqchilar idoramizga kira oladimi?", "lang": "uz", "agent": "legal", "domain": "tax", "split": "dev", "source": "gold-0157"}
+{"id": "r-gold-0158", "text": "Меня держали под домашним арестом, а потом дело прекратили. Возместят ли вред?", "lang": "ru", "agent": "legal", "domain": "criminal", "split": "dev", "source": "gold-0158"}
