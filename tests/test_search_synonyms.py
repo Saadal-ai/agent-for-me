@@ -8,3 +8,10 @@ def test_negated_key_survives_stopwords():
 
 def test_uz_cyrillic_key_matches_latin():
     assert any("javobgarlikka" in p for p in synonym_phrases("Жиноий жавобгарлик неча ёшдан бошланади?", "uz"))
+
+
+def test_ru_synonym_key_matches_word_start_only():
+    from src.core.retrieval.search import synonym_phrases
+    assert "сотрудник органов внутренних дел" not in synonym_phrases("Сколько алиментов на ребёнка?", "ru")
+    assert "сотрудник органов внутренних дел" in synonym_phrases("Мент остановил меня", "ru")
+    assert not any("ремн" in p for p in synonym_phrases("Я беременна", "ru"))

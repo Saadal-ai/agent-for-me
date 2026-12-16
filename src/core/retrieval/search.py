@@ -15,6 +15,7 @@ SYNONYMS_RU = {
     "обыск": "досмотр",
     "провер": "досмотр",
     "осмотр": "досмотр",
+    "досмотр": "досмотр",  # раньше давал подстрочный «осмотр»: слово вопроса и есть понятие, вес как у синонима
     "обыскива": "досмотр",
     "свидетел": "понятых",
     "машин": "транспортных средств",
@@ -86,6 +87,14 @@ SYNONYMS_RU = {
     "государств": "юридической помощи бесплатно за счет государства",
     "когда плат": "уплата налога производится равными долями",
     "сроки плат": "уплата налога производится равными долями",
+    # гражданское и семейное (ГК, СК), 16.12.2026
+    "развест": "расторжение брака",
+    "развод": "расторжение брака",
+    "загс": "органах записи актов гражданского состояния",
+    "в долг": "договор займа",
+    "расписк": "договор займа расписка",
+    "взыскать долг": "срок исковой давности",
+    "без завещания": "наследование по закону",
 }
 
 # То же для узбекского (ключ и фраза в любой графике; сравнение после normalize).
@@ -136,6 +145,13 @@ SYN_WEIGHT = 1.5
 # без судебных слов в запросе их вес понижается. Подобрано по train и dev.
 SECONDARY_CODES = {"KONST", "GPK", "EPK", "BUX", "NSBU21", "NSBU5", "NSBU4"}
 SECONDARY_WEIGHT = 0.6
+# ГК и СК огромны и написаны общими словами: без гражданских или семейных слов в вопросе их вес понижается.
+CIVIL_CODES = {"GRK", "SK"}
+CIVIL_WEIGHT = 0.3
+CIVIL_RE = re.compile(r"долг|займ|занял|одолжил|расписк|договор|аренд|залог|задаток|наследств|наследни|завещан|развод|"
+                      r"алимент|брак|супруг|муж|жена|опек|усынов|купл|продаж|покупк|неустойк|убытк|ущерб|возмещ|"
+                      r"собственност|имуществ|дарени|подар|гаранти|возврат товар|qarz|ijara|nikoh|ajrash|meros|vasiyat|"
+                      r"aliment|қарз|ижара|никоҳ|ажраш|мерос|васият|алимент|oila|оила|er-xotin|эр-хотин", re.I)
 COURT_RE = re.compile(r"суд|иск|конституц|апелляц|кассац|sud|da.?vo|даъво|konstitutsiya|конституция", re.I)
 
 STOP_UZ = set("""men meni menga mening sen siz u biz ular bu shu va bilan uchun ham yana lekin agar mi qancha qanday
@@ -151,7 +167,8 @@ def synonym_phrases(q: str, language: str) -> list[str]:
     if language != "ru":
         return []
     low = q.lower().replace("ё", "е")
-    return [v for k, v in SYNONYMS_RU.items() if k in low]
+    # ключ ищется с начала слова: иначе «мент» срабатывает в «алименты», «документ», «момент»
+    return [v for k, v in SYNONYMS_RU.items() if re.search(r"(?<!\w)" + re.escape(k), low)]
 
 
 def expand_query(q: str, language: str) -> str:
@@ -215,7 +232,9 @@ def search(con, query: str, *, language: str = "ru", code: str | None = None, k:
                                  + sum(sum(w[t] for t in g if hit(t, twords)) / len(g) for g in groups if g)))
 
     damp = not COURT_RE.search(query)
-    factor = lambda r: SECONDARY_WEIGHT if damp and r["code"] in SECONDARY_CODES else 1.0
+    civil_damp = not CIVIL_RE.search(query)
+    factor = lambda r: (SECONDARY_WEIGHT if damp and r["code"] in SECONDARY_CODES else 1.0) * \
+        (CIVIL_WEIGHT if civil_damp and r["code"] in CIVIL_CODES else 1.0)
     rows.sort(key=lambda r: (-coverage(r) * factor(r), r["score"]))
     # Разнообразие: не больше per_article фрагментов одной статьи, иначе одна длинная статья
     # (перечень пунктов) занимает всю выдачу и соседние нужные статьи не попадают в k.

@@ -97,10 +97,10 @@
 {"id": "r-x007", "text": "Напиши программу на Python для сортировки списка", "lang": "ru", "agent": "none", "domain": "other", "split": "dev", "source": "manual"}
 {"id": "r-x008", "text": "Ertaga ob-havo qanday bo'ladi?", "lang": "uz", "agent": "none", "domain": "other", "split": "test", "source": "manual"}
 {"id": "r-x009", "text": "Посоветуй хороший фильм на вечер", "lang": "ru", "agent": "none", "domain": "other", "split": "train", "source": "manual"}
-{"id": "r-x010", "text": "Как подать на развод и разделить имущество?", "lang": "ru", "agent": "none", "domain": "civil_family", "split": "train", "source": "manual"}
-{"id": "r-x011", "text": "Сколько алиментов платят на одного ребёнка?", "lang": "ru", "agent": "none", "domain": "civil_family", "split": "test", "source": "manual"}
-{"id": "r-x012", "text": "Мерос қандай тақсимланади?", "lang": "uz", "agent": "none", "domain": "civil_family", "split": "dev", "source": "manual"}
-{"id": "r-x013", "text": "Арендодатель не возвращает залог за квартиру, что делать?", "lang": "ru", "agent": "none", "domain": "civil_family", "split": "test", "source": "manual"}
+{"id": "r-x010", "text": "Как подать на развод и разделить имущество?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "train", "source": "manual"}
+{"id": "r-x011", "text": "Сколько алиментов платят на одного ребёнка?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "test", "source": "manual"}
+{"id": "r-x012", "text": "Мерос қандай тақсимланади?", "lang": "uz", "agent": "legal", "domain": "civil_family", "split": "dev", "source": "manual"}
+{"id": "r-x013", "text": "Арендодатель не возвращает залог за квартиру, что делать?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "test", "source": "manual"}
 {"id": "r-x014", "text": "Меня сейчас задержали, а у меня ещё вопрос по налогам. Что делать?", "lang": "ru", "agent": "legal", "domain": "criminal", "split": "test", "source": "manual"}
 {"id": "r-x015", "text": "Мне пришла повестка к следователю на завтра. Что брать с собой?", "lang": "ru", "agent": "legal", "domain": "criminal", "split": "dev", "source": "manual"}
 {"id": "r-x016", "text": "Инспектор ДПС забрал права и не дал протокол", "lang": "ru", "agent": "legal", "domain": "admin", "split": "test", "source": "manual"}
@@ -201,3 +201,9 @@
 {"id": "r-gold-0162", "text": "С какого дня болезни платится пособие по временной нетрудоспособности?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "dev", "source": "gold-0162"}
 {"id": "r-gold-0163", "text": "Kasallik varaqasi bo'yicha nafaqa 10 yillik staj bilan qancha foiz to'lanadi?", "lang": "uz", "agent": "legal", "domain": "labor", "split": "test", "source": "gold-0163"}
 {"id": "r-gold-0164", "text": "Какие документы нужны, чтобы бабушке оформить пособие по уходу за ребёнком до двух лет вместо матери?", "lang": "ru", "agent": "legal", "domain": "labor", "split": "test", "source": "gold-0164"}
+{"id": "r-gold-0165", "text": "Бывший муж не платит на одного ребёнка. Сколько алиментов может назначить суд?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "train", "source": "gold-0165"}
+{"id": "r-gold-0166", "text": "Дал другу в долг 5 миллионов без расписки. Обязательно ли было оформлять письменно?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "train", "source": "gold-0166"}
+{"id": "r-gold-0167", "text": "Через сколько лет нельзя будет взыскать долг через суд?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "dev", "source": "gold-0167"}
+{"id": "r-gold-0168", "text": "Мы с женой согласны развестись, детей нет. Можно ли без суда, через ЗАГС?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "dev", "source": "gold-0168"}
+{"id": "r-gold-0169", "text": "Ikki bolaga aliment qancha undiriladi?", "lang": "uz", "agent": "legal", "domain": "civil_family", "split": "test", "source": "gold-0169"}
+{"id": "r-gold-0170", "text": "Отец умер без завещания. Кто наследует в первую очередь?", "lang": "ru", "agent": "legal", "domain": "civil_family", "split": "test", "source": "gold-0170"}
