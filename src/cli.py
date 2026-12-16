@@ -169,7 +169,11 @@ def main(argv=None) -> int:
         rx = _re.compile(args.grep.replace("\\|", "|"), _re.I) if args.grep else None  # «а\\|б» как в grep
         seen, last_ch = set(), None
         q = ("SELECT article, article_title, chapter FROM fragments WHERE code=? AND language=? ORDER BY id")
-        for art, title, ch in con.execute(q, (args.code, args.lang)):
+        lang = args.lang
+        if not con.execute("SELECT 1 FROM fragments WHERE code=? AND language=? LIMIT 1", (args.code, lang)).fetchone():
+            lang = "uz"  # акт есть только на узбекском (например, НСБУ 21)
+            print("(текст только на узбекском, официальный)")
+        for art, title, ch in con.execute(q, (args.code, lang)):
             if art in seen:
                 continue
             seen.add(art)
