@@ -41,6 +41,9 @@ def run(item: dict) -> pt.Calc:
     if item["tool"] == "inventory":
         from src.core.tools import accounting as acc
         return acc.inventory_cost([tuple(x) for x in a["lots"]], a["issued"], method=a.get("method", "fifo"))
+    if item["tool"] == "alimony":
+        from src.core.tools import family
+        return family.child_support(a["monthly_income"], a["children"], _d(a["date"]))
     if item["tool"] == "payroll":
         return bt.payroll(a["gross"], category=a.get("category", "general"))
     if item["tool"] == "legal_land":

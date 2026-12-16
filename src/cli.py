@@ -4,7 +4,7 @@
   article KoAP 289 [--lang uz]                 текст статьи
   check outbox/ответ.md [--lang ru]            детерминированная проверка ссылок и цитат
   brv 15.09.2026 [кратность]                   БРВ на дату и сумма штрафа
-  calc ndfl|ndfl-exempt|ndfl-benefit|property|penya|turnover|vat|vat-from-gross|profit|social|legal-property|legal-land|land|depreciation|inventory|payroll ...  налоги кодом (финансовый агент)
+  calc ndfl|ndfl-exempt|ndfl-benefit|property|penya|turnover|vat|vat-from-gross|profit|social|legal-property|legal-land|land|depreciation|inventory|payroll|alimony ...  налоги кодом (финансовый агент)
   research-apply work/research/<файл>.json     кандидаты в источники и запросы владельцу (из субагента research)
 Ответ по смыслу пишет сессия Claude Code по .claude/skills/legal-answer.
 """
@@ -53,6 +53,8 @@ def main(argv=None) -> int:
     c15.add_argument("--method", default="fifo", choices=["fifo", "aveco"])
     c16 = cs.add_parser("payroll"); c16.add_argument("gross", type=int)
     c16.add_argument("--category", default="general", choices=["general", "budget"])
+    c17 = cs.add_parser("alimony"); c17.add_argument("monthly_income", type=int); c17.add_argument("children", type=int)
+    c17.add_argument("--date", default=None)
     c13 = cs.add_parser("legal-land"); c13.add_argument("area", type=float); c13.add_argument("region")
     c13.add_argument("--coef", type=float, default=1.0); c13.add_argument("--months", type=int, default=12)
     c13.add_argument("--unfinished", action="store_true"); c13.add_argument("--no-docs", action="store_true")
@@ -79,7 +81,9 @@ def main(argv=None) -> int:
     if args.cmd == "calc":
         from .core.tools import business_tax as bt
         from .core.tools import personal_tax as pt
-        def _d(x):
+        def _d(x):  # ДД.ММ.ГГГГ или ГГГГ-ММ-ДД
+            if "-" in x:
+                return date.fromisoformat(x)
             d, m, y = x.split(".")
             return date(int(y), int(m), int(d))
         if args.what == "ndfl":
@@ -99,6 +103,9 @@ def main(argv=None) -> int:
             res = acc.inventory_cost(lots, args.issued, method=args.method)
         elif args.what == "payroll":
             res = bt.payroll(args.gross, category=args.category)
+        elif args.what == "alimony":
+            from .core.tools import family
+            res = family.child_support(args.monthly_income, args.children, _d(args.date) if args.date else date.today())
         elif args.what == "legal-land":
             res = bt.legal_land_tax(args.area, args.region, coefficient=args.coef, months=args.months,
                                     unfinished=args.unfinished, no_docs=args.no_docs, turnover_payer=args.turnover_payer,
