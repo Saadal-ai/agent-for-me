@@ -84,3 +84,7 @@ def test_cite_re_uk_upk_aliases():
         assert m, text
         assert CODE_ALIASES[m.group("code").lower()] == code
         assert m.group("art") == art and (m.group("part") or m.group("part2")) == part
+
+
+def test_detect_short_uz_latin_without_english_words():
+    assert detect_language("Nikoh yoshi necha yosh?") == "uz"

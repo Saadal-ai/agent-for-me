@@ -113,7 +113,8 @@ def detect_language(text: str) -> str:
         words = re.findall(r"[a-z'ʻ’‘]+", low)
         uz = sum(w in UZ_LATIN_WORDS or (len(w) > 3 and w.endswith(UZ_SUFFIXES)) for w in words)
         en = sum(w in EN_WORDS for w in words)
-        return "uz" if uz > en else "en"
+        # без единого английского служебного слова латиница у владельца это узбекский («Nikoh yoshi necha yosh?»)
+        return "uz" if uz > en or en == 0 else "en"
     return "ru"
 
 
