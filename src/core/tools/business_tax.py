@@ -179,3 +179,21 @@ def legal_land_tax(area_m2: float, region: str, *, coefficient: float = 1.0, mon
     warn.append("[?] Льготы НК ст. 428 и понижающие коэффициенты ст. 429 (ЛЭП, связь, железные дороги общего пользования, трубопроводы, аэродромы, карьеры) код не проверяет.")
     return Calc(amount, f"{rate_ha} млн сум/га × {area_m2 / 10_000:g} га × {coefficient} × {mult} × {months}/12",
                 cites, warn, schedule)
+
+
+def payroll(gross: int, *, category: str = "general") -> Calc:
+    """Зарплата резидента: «на руки» = начислено − НДФЛ 12%; расходы работодателя = начислено + соцналог.
+    Взносы ИНПС не удерживаются сверх НДФЛ: исчисленный НДФЛ уменьшается на их сумму (НК ст. 385 ч. 13 в базе)."""
+    from .personal_tax import ndfl
+    if gross <= 0:
+        raise ValueError("начисленная зарплата должна быть больше 0")
+    tax = ndfl(gross)
+    soc = social_tax(gross, category=category)
+    net = gross - tax.amount
+    cites = list(dict.fromkeys(tax.cites + soc.cites + ["NK 385:13"]))
+    warn = tax.warnings + soc.warnings[:1] + [
+        "Часть НДФЛ идёт на индивидуальный накопительный пенсионный счёт (ИНПС): удержание от этого не растёт (НК ст. 385 ч. 13).",
+        "[?] Алименты, удержания по исполнительным листам и прочие удержания код не учитывает."]
+    schedule = [("НДФЛ (удерживается из зарплаты)", tax.amount), ("социальный налог (платит работодатель сверху)", soc.amount),
+                ("расходы работодателя всего", gross + soc.amount)]
+    return Calc(net, f"на руки: {gross} − {tax.amount} (НДФЛ)", cites, warn, schedule)
