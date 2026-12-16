@@ -297,6 +297,21 @@ def route_question(root: Path, text: str):
         return None
 
 
+def answered_domain(task: dict, answer: str) -> dict:
+    """Отрасль по нормам, процитированным в ответе (точнее маршрута по словам вопроса): пишется в задачу
+    для статистики и разбора ошибок дирижёра. Ссылок нет: ничего не пишем."""
+    from ..core.conductor import domain_from_answer
+    try:
+        dom, _ = domain_from_answer(answer or "")
+    except Exception:  # noqa: BLE001 — статистика не должна ломать доставку ответа
+        logging.exception("domain_from_answer")
+        return {}
+    if not dom:
+        return {}
+    routed = (task.get("route") or {}).get("domain")
+    return {"answered_domain": dom, "route_mismatch": bool(routed and routed != dom)}
+
+
 def route_dict(rt) -> dict:
     return {"agent": rt.agent, "domain": rt.domain, "urgent": rt.urgent, "risk": rt.risk,
             "confidence": rt.confidence, "language": rt.language}
@@ -333,7 +348,7 @@ async def process_one(*, root: Path, queue: Queue, state: State, cfg: Config, ru
     res = await runner(task["id"])
     chat = task.get("chat_id")
     if res.ok:
-        queue.finish(task, "done")
+        queue.finish(task, "done", **answered_domain(task, res.answer))
         for part in split_message(res.answer):
             await send(part, chat)
         return "done"
