@@ -8,7 +8,7 @@ from __future__ import annotations
 from .personal_tax import Calc, _round
 
 METHODS = ("straight", "production", "double_declining", "sum_of_years")
-NOT_DEPRECIATED_CITE = "NSBU5 38:1"
+NOT_DEPRECIATED_CITE = "НСБУ5 п. 38 ч. 2–9"  # ч. 1 только вводная фраза, перечень в ч. 2–9
 
 
 def _spread(total: int, weights: list[float]) -> list[int]:
@@ -36,10 +36,12 @@ def depreciation(cost: int, life_years: int, *, method: str = "straight", salvag
     base = cost - salvage
     sp = lambda n: f"{n:,}".replace(",", " ")
     warn = [f"[?] Не амортизируются земля, продуктивный скот, библиотечный фонд, законсервированные и полностью "
-            f"самортизированные объекты и др. ({NOT_DEPRECIATED_CITE}): код этого не проверяет.",
+            f"самортизированные объекты и др., полный перечень в {NOT_DEPRECIATED_CITE}: код этого не проверяет.",
             "[?] Метод выбирает организация в учётной политике; код не проверяет, какой метод в ней записан."]
     cites = ["NSBU5 3:3", "NSBU5 3:4"]
     schedule: list[tuple[str, int]] = []
+    if salvage == 0:
+        warn.append("[?] Ликвидационная стоимость принята равной 0 (не задана): уточните её, она уменьшает амортизируемую стоимость (п. 3 ч. 3, ч. 7).")
 
     if method == "straight":
         per_year = _spread(base, [1] * life_years)
