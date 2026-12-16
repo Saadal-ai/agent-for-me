@@ -27,6 +27,8 @@ def main(argv=None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("search"); s.add_argument("query"); s.add_argument("--lang"); s.add_argument("-k", type=int, default=8)
     a = sub.add_parser("article"); a.add_argument("code"); a.add_argument("article"); a.add_argument("--lang", default="ru")
+    tc = sub.add_parser("toc"); tc.add_argument("code"); tc.add_argument("--lang", default="ru")
+    tc.add_argument("--grep", default=None, help="регулярное выражение по заголовку или главе")
     c = sub.add_parser("check"); c.add_argument("file"); c.add_argument("--lang", default=None)
     b = sub.add_parser("brv"); b.add_argument("date"); b.add_argument("multiple", nargs="?", type=float)
     cd = sub.add_parser("cards"); cd.add_argument("task_id")
@@ -160,6 +162,26 @@ def main(argv=None) -> int:
             mark = " (неофиц. перевод)" if r["unofficial_translation"] else ""
             unit = "п." if r["code"] == "PDD" else "ст."
             print(f"[{r['code']} {unit} {r['article']} ч. {r['part']}]{mark} {r['article_title']}\n    {r['text'][:300]}\n")
+        return 0
+    if args.cmd == "toc":
+        # Оглавление кодекса: статья, заголовок, глава. Когда поиск по словам не нашёл подходящей нормы,
+        # агент выбирает статью по смыслу заголовка (поиск не понимает бытовых слов, модель понимает).
+        import re as _re
+        rx = _re.compile(args.grep, _re.I) if args.grep else None
+        seen, last_ch = set(), None
+        q = ("SELECT article, article_title, chapter FROM fragments WHERE code=? AND language=? ORDER BY id")
+        for art, title, ch in con.execute(q, (args.code, args.lang)):
+            if art in seen:
+                continue
+            seen.add(art)
+            if rx and not (rx.search(title or "") or rx.search(ch or "")):
+                continue
+            if ch and ch != last_ch:
+                print(f"# {ch}")
+                last_ch = ch
+            print(f"  {art}. {title}")
+        if not seen:
+            print("Нет такого кодекса в базе."); return 1
         return 0
     if args.cmd == "article":
         rows = store.get_part(con, args.code, args.article, language=args.lang)

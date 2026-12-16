@@ -1,0 +1,102 @@
+[
+ {
+  "id": "gold-0139",
+  "lang": "ru",
+  "question": "Соседская собака без поводка покусала мне штаны. Хозяина могут оштрафовать?"
+ },
+ {
+  "id": "gold-0140",
+  "lang": "ru",
+  "question": "Пассажир выкинул бутылку из окна моей машины. Кого штрафуют и сколько?"
+ },
+ {
+  "id": "gold-0141",
+  "lang": "uz",
+  "question": "Mashinam sug'urtasi tugab qolgan, shunday haydasam jarima bormi?"
+ },
+ {
+  "id": "gold-0142",
+  "lang": "ru",
+  "question": "Соседи каждую ночь шумят до трёх утра. Есть ли за это ответственность?"
+ },
+ {
+  "id": "gold-0143",
+  "lang": "ru",
+  "question": "В супермаркете меня поймали с шоколадкой, которую я не оплатил. Что будет?"
+ },
+ {
+  "id": "gold-0144",
+  "lang": "uz",
+  "question": "Qo'shnim meni o'ldiraman deb qo'rqitdi. Bu jinoyatmi?"
+ },
+ {
+  "id": "gold-0145",
+  "lang": "ru",
+  "question": "Бывший муж силой ворвался ко мне в квартиру. Это уголовное дело?"
+ },
+ {
+  "id": "gold-0146",
+  "lang": "ru",
+  "question": "Мне угрожают выложить фото, если не заплачу деньги. Что это за преступление?"
+ },
+ {
+  "id": "gold-0147",
+  "lang": "ru",
+  "question": "Друг взял мою машину без спроса и покатался. Это угон?"
+ },
+ {
+  "id": "gold-0148",
+  "lang": "uz",
+  "question": "Tergovchining harakatlari ustidan qayerga shikoyat qilsam bo'ladi?"
+ },
+ {
+  "id": "gold-0149",
+  "lang": "ru",
+  "question": "Меня оправдали после года под следствием. Положена ли компенсация?"
+ },
+ {
+  "id": "gold-0150",
+  "lang": "ru",
+  "question": "Работодатель не ведёт мою трудовую книжку. Он обязан?"
+ },
+ {
+  "id": "gold-0151",
+  "lang": "ru",
+  "question": "Меня без согласия перевели на другую должность. Это законно?"
+ },
+ {
+  "id": "gold-0152",
+  "lang": "ru",
+  "question": "Коллега пришёл на работу пьяным. Начальник обязан его не допускать?"
+ },
+ {
+  "id": "gold-0153",
+  "lang": "uz",
+  "question": "Oyligimni ikki oy kechiktirib berishdi. Kompensatsiya olishim mumkinmi?"
+ },
+ {
+  "id": "gold-0154",
+  "lang": "ru",
+  "question": "Я кассир, у меня недостача. Должен ли я возмещать всё целиком?"
+ },
+ {
+  "id": "gold-0155",
+  "lang": "ru",
+  "question": "Работаю удалённо. Может ли начальник требовать быть на связи весь день?"
+ },
+ {
+  "id": "gold-0156",
+  "lang": "ru",
+  "question": "Не могу сразу заплатить налог. Можно ли попросить рассрочку?"
+ },
+ {
+  "id": "gold-0157",
+  "lang": "uz",
+  "question": "Kameral soliq tekshiruvida soliqchilar idoramizga kira oladimi?"
+ },
+ {
+  "id": "gold-0158",
+  "lang": "ru",
+  "question": "Меня держали под домашним арестом, а потом дело прекратили. Возместят ли вред?"
+ }
+]
