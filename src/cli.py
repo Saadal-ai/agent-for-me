@@ -27,7 +27,7 @@ def main(argv=None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("search"); s.add_argument("query"); s.add_argument("--lang"); s.add_argument("-k", type=int, default=8)
     a = sub.add_parser("article"); a.add_argument("code"); a.add_argument("article"); a.add_argument("--lang", default="ru")
-    c = sub.add_parser("check"); c.add_argument("file"); c.add_argument("--lang", default="ru")
+    c = sub.add_parser("check"); c.add_argument("file"); c.add_argument("--lang", default=None)
     b = sub.add_parser("brv"); b.add_argument("date"); b.add_argument("multiple", nargs="?", type=float)
     cd = sub.add_parser("cards"); cd.add_argument("task_id")
     rs = sub.add_parser("research-apply"); rs.add_argument("file")
@@ -176,7 +176,8 @@ def main(argv=None) -> int:
                   f"вступает: {ch['in_force']}. Часть кодекса {ch['part_code']}: {ch['summary']}")
         return 0
     if args.cmd == "check":
-        res = check_answer(con, Path(args.file).read_text("utf-8"), quote_language=args.lang)
+        qlang = args.lang or ("uz" if Path(args.file).name.endswith(".uz.md") else "ru")  # язык цитат по имени файла
+        res = check_answer(con, Path(args.file).read_text("utf-8"), quote_language=qlang)
         print(f"Ссылок: {len(res.citations)}, найдено в базе: {sum(c['found'] for c in res.citations)}")
         for w in dict.fromkeys(res.warnings): print("  ⚠", w)
         for e in res.errors: print("  ✗", e)

@@ -144,7 +144,7 @@ def land_tax(area_m2: float, region: str, *, coefficient: float = 1.0, months: i
         cites += ["NK 437:4", "NK 437:5"]
     else:
         warns.append("[?] Конкретная ставка = базовая × коэффициенты Кенгашей (области 0,5–2,0; район или махалля "
-                     "0,7–3,0, НК ст. 437 ч. 2): взят 1,0, уточните в платёжном извещении или в налоговой.")
+                     "0,7–3,0, НК ст. 437 ч. 4–5 в базе): взят 1,0, уточните в платёжном извещении или в налоговой.")
     mult = 3 if triple else 1
     if triple:
         cites.append("NK 437:12")
@@ -195,13 +195,17 @@ def ndfl_exempt(kind: str, amount: int, day: date) -> Calc:
     rate, rcite = NDFL_RESIDENT["general"]
     name = "МРОТ" if unit == "mrot" else "БРВ"
     warns = [f"[?] {name} {ref.value} сум на {day:%d.%m.%Y} ({ref.basis}); лимит взят по значению на эту дату; как считать лимит, если {name} менялся в течение года, код не проверял."]
+    if kind == "gifts":
+        warns.append("Льгота только для подарков в натуральной форме (вещью) работникам (НК ст. 378, ч. 19 в базе); "
+                     "подарок деньгами облагается полностью: тогда считайте calc ndfl.")
     if kind == "mortgage":
         warns.append("[?] Льгота по ипотеке действует при условиях НК ст. 378 (жильё впервые, кредит банка): проверьте их по тексту нормы.")
     if kind == "invest":
         warns.append("[?] Деньги нельзя забирать со счёта 12 месяцев, иначе налог удерживается (НК ст. 378, п. 23).")
+    cites = [cite, rcite] + (["NK 378:19"] if kind == "gifts" else [])
     return Calc(_round(taxable * rate / 100),
                 f"{what}: лимит {mult} × {ref.value} = {limit}; облагается {amount} − {limit} = {taxable}; × {rate}%",
-                [cite, rcite], warns)
+                cites, warns)
 
 
 def ndfl_benefit(monthly_income: int, months: int, day: date, *, group: str = "general") -> Calc:

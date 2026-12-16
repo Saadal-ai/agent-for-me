@@ -144,7 +144,7 @@ def legal_land_tax(area_m2: float, region: str, *, coefficient: float = 1.0, mon
     rate_ha = LEGAL_LAND_RATES_HA[region]
     mult = 4 if no_docs else (2 if unfinished else 1)
     amount = _round(rate_ha * 1_000_000 * area_m2 / 10_000 * coefficient * mult * months / 12)
-    cites = ["NK 427:2", "NK 429:2"]
+    cites = ["NK 435:1" if individual_business else "NK 427:2", "NK 429:2"]
     warn = ["Русский текст таблицы ставок (НК ст. 429 ч. 2 в базе) неофициальный перевод; ставки совпадают с официальным узбекским (сверено тестом): в ответе на русском метка [T2].",
             "[?] Коэффициент района или махалли (0,7–3,0 для Ташкента, НК ст. 429 ч. 5; для областей ещё 0,5–2,0, ч. 4) "
             "задаёт Кенгаш: без него расчёт по базовой ставке."]
@@ -161,6 +161,8 @@ def legal_land_tax(area_m2: float, region: str, *, coefficient: float = 1.0, mon
         cites += ["NK 437:10", "NK 440:4"]
         half = amount // 2
         schedule = [("до 15 апреля", half), ("до 15 октября", amount - half)]
+        warn.append("[?] НК ст. 437 ч. 10 прямо называет участки под предпринимательство и сдачу в аренду строений и "
+                    "помещений; сдача голого участка не названа: ставку юрлиц применяйте как толкование, с пометкой [?].")
         warn.append("Физлицо: льготы НК ст. 436 на участок под бизнес не распространяются (НК ст. 437 ч. 10).")
     elif turnover_payer:
         q = amount // 4
@@ -174,6 +176,6 @@ def legal_land_tax(area_m2: float, region: str, *, coefficient: float = 1.0, mon
         cites += ["NK 432:3", "NK 431:2"]
     if not individual_business:
         warn.append("Отчётность по землям несельхозназначения не позднее 20 января (НК ст. 431).")
-    warn.append("[?] Льготы НК ст. 428 и понижающие коэффициенты ст. 429 (ЛЭП, связь, дороги, карьеры) код не проверяет.")
+    warn.append("[?] Льготы НК ст. 428 и понижающие коэффициенты ст. 429 (ЛЭП, связь, железные дороги общего пользования, трубопроводы, аэродромы, карьеры) код не проверяет.")
     return Calc(amount, f"{rate_ha} млн сум/га × {area_m2 / 10_000:g} га × {coefficient} × {mult} × {months}/12",
                 cites, warn, schedule)
