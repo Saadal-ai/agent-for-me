@@ -119,3 +119,61 @@ def legal_property_tax(avg_residual_value: int, area_m2: float = 0, *, location:
     warn.append("Справка о сумме налога до 20 января, годовая отчётность до 1 марта следующего года.")
     warn.append("[?] Льготы и объекты без минимальной стоимости («определяются законодательством») код не проверяет.")
     return Calc(amount, f"{base} × {rate}%", cites, warn, schedule)
+
+
+# НК ст. 429 ч. 1 (в базе ч. 2, таблица; русский текст неофициальный): базовые ставки земельного налога
+# с юрлиц за земли несельскохозяйственного назначения, млн сум за 1 гектар.
+LEGAL_LAND_RATES_HA = {
+    "tashkent_1": 319.0, "tashkent_2": 254.2, "tashkent_3": 196.6, "tashkent_4": 130.6, "tashkent_5": 65.9,
+    "karakalpakstan": 41.2, "andijan": 51.8, "bukhara": 42.4, "jizzakh": 42.4, "kashkadarya": 42.4, "navoi": 42.4,
+    "namangan": 51.8, "samarkand": 51.8, "surkhandarya": 37.7, "syrdarya": 31.8, "tashkent_region": 43.5,
+    "fergana": 43.5, "khorezm": 42.4,
+}
+
+
+def legal_land_tax(area_m2: float, region: str, *, coefficient: float = 1.0, months: int = 12,
+                   unfinished: bool = False, no_docs: bool = False, turnover_payer: bool = False,
+                   individual_business: bool = False) -> Calc:
+    """Земельный налог с юрлиц, земли несельскохозяйственного назначения (НК ст. 427, 429, 431, 432).
+    individual_business: физлицо платит по ставкам юрлиц за участок под бизнес или сданный в аренду (НК ст. 437 ч. 10),
+    но в сроки для физлиц (ст. 440)."""
+    if region not in LEGAL_LAND_RATES_HA:
+        raise ValueError("регион: " + ", ".join(LEGAL_LAND_RATES_HA))
+    if not 1 <= months <= 12:
+        raise ValueError("months от 1 до 12")
+    rate_ha = LEGAL_LAND_RATES_HA[region]
+    mult = 4 if no_docs else (2 if unfinished else 1)
+    amount = _round(rate_ha * 1_000_000 * area_m2 / 10_000 * coefficient * mult * months / 12)
+    cites = ["NK 427:2", "NK 429:2"]
+    warn = ["Русский текст таблицы ставок (НК ст. 429 ч. 2 в базе) неофициальный перевод; ставки совпадают с официальным узбекским (сверено тестом): в ответе на русском метка [T2].",
+            "[?] Коэффициент района или махалли (0,7–3,0 для Ташкента, НК ст. 429 ч. 5; для областей ещё 0,5–2,0, ч. 4) "
+            "задаёт Кенгаш: без него расчёт по базовой ставке."]
+    if coefficient != 1.0:
+        cites.append("NK 429:5")
+    if no_docs:
+        cites.append("NK 429:27")
+    elif unfinished:
+        cites.append("NK 429:25")
+        warn.append("Незавершённое строительство: двойная ставка, льготы и понижающие коэффициенты не применяются (НК ст. 429).")
+    if months < 12:
+        cites.append("NK 427:6")
+    if individual_business:
+        cites += ["NK 437:10", "NK 440:4"]
+        half = amount // 2
+        schedule = [("до 15 апреля", half), ("до 15 октября", amount - half)]
+        warn.append("Физлицо: льготы НК ст. 436 на участок под бизнес не распространяются (НК ст. 437 ч. 10).")
+    elif turnover_payer:
+        q = amount // 4
+        schedule = [(f"до 20 {m}", q) for m in ("марта", "июня", "сентября", "декабря")]
+        schedule[-1] = (schedule[-1][0], amount - 3 * q)
+        cites += ["NK 432:2", "NK 431:2"]
+    else:
+        m = amount // 12
+        schedule = [("до 20 января", m)] + [(f"до 10 числа, {MONTHS[i]}", m) for i in range(1, 12)]
+        schedule[-1] = (schedule[-1][0], amount - 11 * m)
+        cites += ["NK 432:3", "NK 431:2"]
+    if not individual_business:
+        warn.append("Отчётность по землям несельхозназначения не позднее 20 января (НК ст. 431).")
+    warn.append("[?] Льготы НК ст. 428 и понижающие коэффициенты ст. 429 (ЛЭП, связь, дороги, карьеры) код не проверяет.")
+    return Calc(amount, f"{rate_ha} млн сум/га × {area_m2 / 10_000:g} га × {coefficient} × {mult} × {months}/12",
+                cites, warn, schedule)

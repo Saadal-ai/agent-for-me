@@ -45,3 +45,33 @@ def test_rates_match_law_text():
     assert "два миллиона триста пятьдесят тысяч" in t("412", 6)
     assert "один миллион триста девяносто тысяч" in t("412", 7)
     assert "20 числа третьего месяца" in t("417", 7) and "10 числа каждого месяца" in t("417", 8)
+
+
+def test_legal_land_rates_match_law_text():
+    from src.core.knowledge import store
+    con = store.connect()
+    if not store.get_part(con, "NK", "429", language="uz"):
+        pytest.skip("НК не загружен")
+    t = lambda a, p, lang="ru": store.get_part(con, "NK", a, language=lang)[p - 1]["text"]
+    uz = t("429", 2, "uz").replace(" ", "")
+    tash = "".join(f"{v:.1f}".replace(".", ",") for k, v in bt.LEGAL_LAND_RATES_HA.items() if k[-1].isdigit())
+    assert "1зона2зона3зона4зона5зона" + tash in uz
+    for name, key in [("Андижонвилояти", "andijan"), ("Сирдарёвилояти", "syrdarya"), ("Тошкентвилояти", "tashkent_region"),
+                      ("Сурхондарёвилояти", "surkhandarya"), ("Хоразмвилояти", "khorezm")]:
+        assert name + f"{bt.LEGAL_LAND_RATES_HA[key]:.1f}".replace(".", ",") in uz
+    assert "удвоенным" in t("429", 25) and "четырехкратном" in t("429", 27)
+    assert "20 числа третьего месяца" in t("432", 2) and "10 числа каждого месяца" in t("432", 3)
+    assert "20 января" in t("431", 2) and "ставкам, установленным для уплаты земельного налога с юридических лиц" in t("437", 10)
+
+
+def test_legal_land_tax():
+    r = bt.legal_land_tax(2000, "tashkent_3", turnover_payer=True)
+    assert r.amount == 39_320_000 and [v for _, v in r.schedule] == [9_830_000] * 4
+    assert bt.legal_land_tax(2000, "tashkent_3", unfinished=True).amount == 78_640_000
+    assert bt.legal_land_tax(2000, "tashkent_3", no_docs=True).amount == 157_280_000
+    m = bt.legal_land_tax(10_000, "samarkand")  # 1 га × 51,8 млн
+    assert m.amount == 51_800_000 and m.schedule[0] == ("до 20 января", 4_316_666)
+    ind = bt.legal_land_tax(500, "fergana", individual_business=True)
+    assert ind.amount == 2_175_000 and [w for w, _ in ind.schedule] == ["до 15 апреля", "до 15 октября"]
+    with pytest.raises(ValueError):
+        bt.legal_land_tax(1, "mars")
