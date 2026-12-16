@@ -66,6 +66,11 @@ def main() -> int:
                               source_url=url, fetched_at=meta["fetched_at"],
                               edition_date=meta["fetched_at"][:10], min_articles=act.get("min_articles", 1),
                               structure=act.get("structure", "articles"))
+            if act.get("embedded_edition"):
+                # Закон «о внесении изменений», утверждающий новую редакцию: сначала идут статьи самого
+                # закона-обёртки (поручения, вступление в силу), потом новая редакция с её статьи 1.
+                start = next(i for i, f in enumerate(frags) if f.article == "1")
+                frags = frags[start:]
             meta.update(act_id=act["act_id"][lang], title=act["title"], source_url=url,
                         future_changes=",".join(future_change_dates(page)))
             n = store.replace_act(con, act["code"], lang, [f.to_dict() for f in frags], meta)
