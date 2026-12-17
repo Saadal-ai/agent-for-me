@@ -124,3 +124,17 @@ def test_practical_facts_have_sources_and_status():
     police = practical.find("милиция")
     assert any(f["key"] == "police_102" and f["verified"] for f in police)
     assert "НЕ ПРОВЕРЕНО" in practical.format_fact(next(f for f in facts if not f["verified"]))
+
+
+def test_russian_question_finds_uzbek_only_self_list():
+    import pytest
+    from src.core.knowledge import store
+    from src.core.retrieval.search import search
+    db = Path(__file__).resolve().parents[1] / store.DEFAULT_DB
+    if not db.exists():
+        pytest.skip("нет базы законов")
+    con = store.connect(db)
+    got = [(r["code"], r["article"]) for r in search(con, "Может ли таксист быть самозанятым?", language="ru")]
+    assert got[0] == ("SELF", "72")  # не «таксидермия» (п. 29)
+    plain = [r["code"] for r in search(con, "Меня оштрафовали за превышение скорости", language="ru")]
+    assert "SELF" not in plain

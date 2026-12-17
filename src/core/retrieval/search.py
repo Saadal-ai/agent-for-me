@@ -96,6 +96,12 @@ SYNONYMS_RU = {
     "взыскать долг": "срок исковой давности",
     "без завещания": "наследование по закону",
     "бракован": "товар ненадлежащего качества",
+    "без страховк": "компенсационная выплата",
+    "скрылся": "компенсационная выплата",
+    "делит": "раздел общего имущества супругов доли",
+    "раздел имущ": "раздел общего имущества супругов доли",
+    "покупаю дом": "договор продажи недвижимости письменной форме",
+    "продаю дом": "договор продажи недвижимости письменной форме",
     "дефект": "товар ненадлежащего качества недостатки",
     "моральн": "компенсация морального вреда",
     "завещал": "завещание обязательная доля",
@@ -207,6 +213,32 @@ def expand_query(q: str, language: str) -> str:
     return " ".join([q, *synonym_phrases(q, language)])
 
 
+# Акты только на узбекском (перечень самозанятых ПФ-50): на русский вопрос с ключевым словом ищем ещё и в них
+# по узбекскому переводу слов вопроса и ставим лучшее совпадение в начало выдачи (17.12.2026, подбор по train и dev).
+UZ_ONLY_TRIGGERS = {"SELF": re.compile(r"самозанят", re.I)}
+RU_UZ_TERMS = {
+    "самозанят": "o'zini o'zi band qilgan", "маркетплейс": "elektron savdo maydonchasi",
+    "интернет": "elektron savdo", "онлайн": "elektron", "продава": "sotish", "продаж": "sotish", "торгов": "savdo",
+    "товар": "tovar", "услуг": "xizmat", "ремонт": "ta'mirlash", "такси": "yo'lovchilarni tashish", "водител": "avtotransport",
+    "перевоз": "tashish", "программ": "dasturiy ta'minot ishlab chiqish", "репетитор": "repetitorlik", "обучен": "o'qitish",
+    "парикмахер": "sartaroshlik", "шить": "tikish", "швей": "tikuvchilik", "уборк": "tozalash", "ремесл": "hunarmandchilik",
+    "фото": "fotosurat", "перевод": "tarjima", "дизайн": "dizayn", "няня": "enaga", "сиделк": "parvarish",
+    "выпечк": "pishiriq", "готов": "tayyorlash", "доставк": "yetkazib berish", "курьер": "kuryerlik",
+}
+
+
+def _uz_only_hits(con, query: str, k: int) -> list:
+    low = query.lower().replace("ё", "е")
+    out = []
+    for code_, rx in UZ_ONLY_TRIGGERS.items():
+        if not rx.search(low):
+            continue
+        uzq = " ".join(v for key, v in RU_UZ_TERMS.items() if key in low)
+        if uzq:
+            out += search(con, uzq, language="uz", code=code_, k=k)
+    return out
+
+
 def search(con, query: str, *, language: str = "ru", code: str | None = None, k: int = 8, pool: int = 80,
            per_article: int = 1):
     """BM25 даёт кандидатов, затем переранжирование по покрытию слов запроса:
@@ -271,12 +303,16 @@ def search(con, query: str, *, language: str = "ru", code: str | None = None, k:
     # Разнообразие: не больше per_article фрагментов одной статьи, иначе одна длинная статья
     # (перечень пунктов) занимает всю выдачу и соседние нужные статьи не попадают в k.
     out, seen = [], {}
+    if language == "ru" and not code:
+        for r in _uz_only_hits(con, query, 1):  # лучший пункт узбекского перечня первым
+            seen[(r["code"], r["article"])] = 1
+            out.append(r)
     for r in rows:
         key = (r["code"], r["article"])
         if per_article and seen.get(key, 0) >= per_article:
             continue
         seen[key] = seen.get(key, 0) + 1
         out.append(r)
-        if len(out) == k:
+        if len(out) >= k:
             break
     return out
