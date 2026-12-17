@@ -114,3 +114,13 @@ def test_live_set_collect_and_recheck(tmp_path):
     assert s["verifier_pass"] == 1 and s["verifier_missing"] == 1 and s["route_mismatch"] == 1
     assert "Живые ответы: 2" in live_set.summary_text(res)
     assert "## Разобрать" in live_set.report_text(res, "2026-12-17")
+
+
+def test_practical_facts_have_sources_and_status():
+    from src.core.tools import practical
+    facts = practical.load()
+    assert facts and all(f.get("source") and isinstance(f.get("verified"), bool) for f in facts)
+    assert all(f.get("checked") for f in facts)
+    police = practical.find("милиция")
+    assert any(f["key"] == "police_102" and f["verified"] for f in police)
+    assert "НЕ ПРОВЕРЕНО" in practical.format_fact(next(f for f in facts if not f["verified"]))

@@ -4,6 +4,7 @@
   article KoAP 289 [--lang uz]                 текст статьи
   check outbox/ответ.md [--lang ru]            детерминированная проверка ссылок и цитат
   brv 15.09.2026 [кратность]                   БРВ на дату и сумма штрафа
+  ref [слово]                                  справочные факты (телефоны, куда обращаться) с источником и статусом
   calc ndfl|ndfl-exempt|ndfl-benefit|property|penya|turnover|vat|vat-from-gross|profit|social|legal-property|legal-land|land|depreciation|inventory|payroll|alimony ...  налоги кодом (финансовый агент)
   research-apply work/research/<файл>.json     кандидаты в источники и запросы владельцу (из субагента research)
 Ответ по смыслу пишет сессия Claude Code по .claude/skills/legal-answer.
@@ -33,6 +34,7 @@ def main(argv=None) -> int:
     b = sub.add_parser("brv"); b.add_argument("date"); b.add_argument("multiple", nargs="?", type=float)
     cd = sub.add_parser("cards"); cd.add_argument("task_id")
     rs = sub.add_parser("research-apply"); rs.add_argument("file")
+    rf = sub.add_parser("ref"); rf.add_argument("query", nargs="?", default="")
     cl = sub.add_parser("calc"); cs = cl.add_subparsers(dest="what", required=True)
     c1 = cs.add_parser("ndfl"); c1.add_argument("income", type=int); c1.add_argument("--kind", default="general",
                                                                                      choices=["general", "dividends_interest"])
@@ -78,6 +80,12 @@ def main(argv=None) -> int:
     c9.add_argument("--turnover-payer", action="store_true"); c9.add_argument("--min-coef", type=float, default=1.0)
     args = ap.parse_args(argv)
 
+    if args.cmd == "ref":
+        from .core.tools import practical
+        facts = practical.find(args.query)
+        print("\n".join(practical.format_fact(f) for f in facts) if facts else
+              "В справочнике нет такого факта: в ответе не называйте, пометьте [?].")
+        return 0
     if args.cmd == "calc":
         from .core.tools import business_tax as bt
         from .core.tools import personal_tax as pt
