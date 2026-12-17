@@ -102,7 +102,12 @@ def match_article(text: str):
 
 def parse_act(page_html: str, *, code: str, act_id: str, language: str, source_url: str,
               fetched_at: str, edition_date: str = "", min_articles: int = 1,
-              structure: str = "articles", appendix: int = 1) -> list[Fragment]:
+              structure: str = "articles", appendix: int = 1,
+              appendix_table: bool = False) -> list[Fragment]:
+    """appendix_table (только для structure="articles"): после подписи закона статьи кончаются,
+    а приложение-таблица («Перечень медицинских противопоказаний» к Закону «О дорожном движении»)
+    становится псевдостатьёй «прил1» с частями по разделам таблицы. Без флага подпись, реквизиты
+    и приложение приписывались последней статье."""
     if structure == "points":
         return parse_points(page_html, code=code, act_id=act_id, language=language, source_url=source_url,
                             fetched_at=fetched_at, edition_date=edition_date, min_points=min_articles)
@@ -123,6 +128,26 @@ def parse_act(page_html: str, *, code: str, act_id: str, language: str, source_u
     pending_future = ""
     for cls, elem_id, text in iter_blocks(page_html):
         if not text:
+            continue
+        if appendix_table and cls == "SIGNATURE" and cur_art is not None:
+            cur_art = None  # подпись: дальше реквизиты закона, а не текст статьи
+            continue
+        if appendix_table and cls == "ACT_TITLE_APPL":
+            # ru: «ПЕРЕЧЕНЬ» отдельным блоком перед названием («медицинских противопоказаний…»)
+            title = f"Перечень {text}" if text[:1].islower() else text
+            cur_art, part = ("прил1", f"Приложение. {title}"), 0
+            continue
+        if appendix_table and cur_art is not None and cur_art[0] == "прил1" and cls == "ACT_FORM" and len(text) < 20:
+            continue  # «ПЕРЕЧЕНЬ» / «РЎЙХАТИ»
+        if appendix_table and cur_art is not None and cur_art[0] == "прил1" and cls in TEXT_CLASSES | {"TABLE_STD"}:
+            for sect in _table_sections(text):
+                part += 1
+                f = Fragment(code=code, act_id=act_id, article=cur_art[0], article_title=cur_art[1],
+                             part=part, text=sect, language=language, source_url=source_url,
+                             fetched_at=fetched_at, chapter=cur_art[1], elem_id=elem_id,
+                             edition_from=edition_date, unofficial_translation=False)
+                f.hash = hashlib.sha256(sect.encode("utf-8")).hexdigest()[:16]
+                frags.append(f)
             continue
         art = match_article(text) if cls in HEADER_CLASSES | TEXT_CLASSES else None
         if art:
@@ -179,6 +204,27 @@ def parse_act(page_html: str, *, code: str, act_id: str, language: str, source_u
             f"Найдено статей: {n_articles}, ожидалось не меньше {min_articles}. "
             "Страница не та или вёрстка изменилась.")
     return frags
+
+
+ROMAN_RE = re.compile(r"^[IVXLC]+\.\s")
+
+
+def _table_sections(text: str) -> list[str]:
+    """Таблица приложения одной строкой со строками через переносы: части = разделы таблицы
+    («I. Наркологические заболевания» и все строки до следующего раздела). Заголовок таблицы
+    («№», «Название заболеваний») и одиночные номера строк («1.») отбрасываются."""
+    rows = [re.sub(r"\s+", " ", r).strip() for r in text.split("\n")]
+    rows = [r for r in rows if r and not re.fullmatch(r"(?:№|Т/р|T/r|\d+\.?)", r)]
+    sections: list[list[str]] = []
+    for r in rows:
+        if ROMAN_RE.match(r) or not sections:
+            sections.append([r])
+        else:
+            sections[-1].append(r)
+    # первый «раздел» до римской цифры: шапка таблицы («Название заболеваний»), если в нём одна строка
+    if len(sections) > 1 and len(sections[0]) == 1 and not ROMAN_RE.match(sections[0][0]):
+        sections = sections[1:]
+    return ["; ".join(sec) for sec in sections]
 
 
 def future_change_dates(page_html: str) -> list[str]:
@@ -391,6 +437,7 @@ def parse_std_points(page_html: str, *, code: str, act_id: str, language: str, s
     Пометка lex.uz «Неофициальный перевод» над документом ставит флаг перевода всем частям."""
     frags: list[Fragment] = []
     chapter, cur, part, appl = "", None, 0, 0
+    form = ""
     unofficial_doc = False
     for cls, elem_id, text in iter_blocks(page_html):
         if not text:
@@ -405,16 +452,24 @@ def parse_std_points(page_html: str, *, code: str, act_id: str, language: str, s
             continue
         if appl != appendix:
             continue
+        if cls == "ACT_FORM" and not frags and len(text) < 20:
+            form = text  # «ПОЛОЖЕНИЕ» отдельным блоком перед названием («о порядке доставления…»)
+            continue
         if cls == "ACT_TITLE_APPL" and not frags:
             # заголовок приложения («Перечень товаров, не подлежащих обмену»): заголовок пунктов,
             # пока не встретилась глава; без него пункты перечня ищутся только по своему тексту
-            chapter = text
+            chapter = f"{form.capitalize()} {text}" if form and text[:1].islower() else text
             continue
         if cls == "TEXT_HEADER_DEFAULT":
             chapter = text
             continue
         if cls not in TEXT_CLASSES:
             if cls == "CHANGES_ORIGINS" and frags:
+                frags[-1].notes.append(text)
+            # пометка lex.uz у отдельного абзаца («Неофициальный перевод. Абзац первый пункта 8 в редакции…»)
+            # стоит после него (ПКМ № 975): флаг перевода только этой части
+            if cls in ("COMMENT", "COMMENTLEXUZ") and "еофициальный перевод" in text and frags:
+                frags[-1].unofficial_translation = True
                 frags[-1].notes.append(text)
             continue
         m = STD_POINT_RE.match(text)

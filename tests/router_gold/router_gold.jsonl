@@ -252,3 +252,19 @@
 {"id": "r-gold-0213", "text": "O'zini o'zi band qilgan shaxs sifatida dasturchi bo'lib ishlasam bo'ladimi?", "lang": "uz", "agent": "legal", "domain": "tax", "split": "train", "source": "gold-0213"}
 {"id": "r-gold-0214", "text": "Могу ли я как самозанятый продавать товары на маркетплейсе с 2026 года?", "lang": "ru", "agent": "legal", "domain": "tax", "split": "dev", "source": "gold-0214"}
 {"id": "r-gold-0215", "text": "Taksi haydovchisi o'zini o'zi band qilgan shaxs bo'la oladimi?", "lang": "uz", "agent": "legal", "domain": "tax", "split": "test", "source": "gold-0215"}
+{"id": "r-gold-0216", "text": "Гаишник остановил меня без нагрудной камеры (боди-камеры). Обязан ли я показывать ему документы?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "train", "source": "gold-0216"}
+{"id": "r-gold-0217", "text": "Может ли инспектор ДПС остановить машину просто для проверки документов, если я ничего не нарушил?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "dev", "source": "gold-0217"}
+{"id": "r-gold-0218", "text": "Имею ли я право снимать сотрудника ГАИ на телефон во время остановки?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "test", "source": "gold-0218"}
+{"id": "r-gold-0219", "text": "Гаишник требует выйти из машины. Я обязан выходить?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "test", "source": "gold-0219"}
+{"id": "r-gold-0220", "text": "Меня проверили алкотестером без понятых. Это законно?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "train", "source": "gold-0220"}
+{"id": "r-gold-0221", "text": "Инспектор не представился и не показал удостоверение. Что он обязан сделать?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "dev", "source": "gold-0221"}
+{"id": "r-gold-0222", "text": "YPX xodimi bodi-kamerasiz to'xtatdi. Hujjatlarimni ko'rsatishim shartmi?", "lang": "uz", "agent": "legal", "domain": "admin", "split": "test", "source": "gold-0222"}
+{"id": "r-gold-0223", "text": "Инспектор ДПС составил протокол не на своём участке, а в другом районе. Протокол действителен?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "test", "source": "gold-0223"}
+{"id": "r-gold-0224", "text": "Может ли гаишник останавливать машину сразу за поворотом или на перекрёстке?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "train", "source": "gold-0224"}
+{"id": "r-gold-0225", "text": "Как проверяют тонировку? Могу ли я попросить показать сертификат тауметра?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "dev", "source": "gold-0225"}
+{"id": "r-gold-0226", "text": "Обязан ли сотрудник ДПС объяснить, за что меня остановил?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "dev", "source": "gold-0226"}
+{"id": "r-gold-0227", "text": "С какого возраста можно получить права на легковой автомобиль?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "train", "source": "gold-0227"}
+{"id": "r-gold-0228", "text": "Кто может лишить водительских прав: гаишник или только суд?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "test", "source": "gold-0228"}
+{"id": "r-gold-0229", "text": "Можно ли водить машину, если у меня эпилепсия?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "dev", "source": "gold-0229"}
+{"id": "r-gold-0230", "text": "Машину увезли на штрафстоянку. Когда и как мне её отдадут?", "lang": "ru", "agent": "legal", "domain": "admin", "split": "train", "source": "gold-0230"}
+{"id": "r-gold-0231", "text": "Mashinamni jarima maydonchasiga olib ketishdi. Ichidagi narsalar buzilsa kim javob beradi?", "lang": "uz", "agent": "legal", "domain": "admin", "split": "test", "source": "gold-0231"}
