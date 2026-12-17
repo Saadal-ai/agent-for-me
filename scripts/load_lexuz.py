@@ -65,7 +65,8 @@ def load_pages(act: dict, lang: str, urls, *, from_raw: bool = False, raw_dir: P
                          source_url=url, fetched_at=meta["fetched_at"],
                          edition_date=meta["fetched_at"][:10],
                          min_articles=act.get("min_articles", 1) if len(urls) == 1 else 1,
-                         structure=act.get("structure", "articles"), appendix=act.get("appendix", 1))
+                         structure=act.get("structure", "articles"), appendix=act.get("appendix", 1),
+                         appendix_table=act.get("appendix_table", False))
         if act.get("embedded_edition"):
             # Закон «о внесении изменений», утверждающий новую редакцию: сначала идут статьи самого
             # закона-обёртки (поручения, вступление в силу), потом новая редакция с её статьи 1.
