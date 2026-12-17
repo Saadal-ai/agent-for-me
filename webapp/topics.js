@@ -109,3 +109,42 @@ window.CALCS = {
     {id: "income", type: "money", label: "Доход плательщика в месяц, сум", label_uz: "To'lovchining oylik daromadi, so'm"},
     {id: "children", type: "number", value: 1, label: "Детей", label_uz: "Bolalar soni"}]},
 };
+
+// Сценарии вкладки «Чат»: бот уточняет ситуацию кнопками и собирает точный вопрос для агента.
+// Здесь только вопросы-уточнения, без юридических ответов: ответ даёт агент по базе законов.
+// o: варианты [ru, uz].
+window.STEPS = {
+  police: [
+    {q: "Что сейчас происходит?", q_uz: "Hozir nima bo'lyapti?", o: [["Просят показать документы", "Hujjat ko'rsatishni so'rashyapti"],
+      ["Хотят досмотреть машину или вещи", "Mashina yoki narsalarni ko'rikdan o'tkazmoqchi"], ["Составляют протокол", "Bayonnoma tuzishyapti"],
+      ["Хотят задержать или увезти", "Ushlab olib ketmoqchi"]]},
+    {q: "Кто вы в этой ситуации?", q_uz: "Bu vaziyatda siz kimsiz?", o: [["Водитель", "Haydovchi"], ["Пассажир", "Yo'lovchi"], ["Пешеход", "Piyoda"]]}],
+  fines: [
+    {q: "Что нужно узнать?", q_uz: "Nimani bilish kerak?", o: [["Размер штрафа", "Jarima miqdori"], ["Срок оплаты и скидку", "To'lash muddati va chegirma"],
+      ["Как обжаловать", "Qanday shikoyat qilish"]]},
+    {q: "За что штраф?", q_uz: "Jarima nima uchun?", o: [["Превышение скорости", "Tezlikni oshirish"], ["Парковка", "To'xtash joyi"],
+      ["Ремень или телефон", "Xavfsizlik kamari yoki telefon"], ["Другое", "Boshqa"]]}],
+  road: [
+    {q: "Что случилось?", q_uz: "Nima bo'ldi?", o: [["ДТП только что", "Hozirgina YTH"], ["Страховая не платит", "Sug'urta to'lamayapti"],
+      ["Спор, кто виноват", "Kim aybdorligi haqida nizo"]]},
+    {q: "Есть пострадавшие?", q_uz: "Jabrlanganlar bormi?", o: [["Нет, только машины", "Yo'q, faqat mashinalar"], ["Да", "Ha"]]}],
+  shop: [
+    {q: "Что с товаром?", q_uz: "Tovar bilan nima bo'ldi?", o: [["Не подошёл", "To'g'ri kelmadi"], ["Брак или сломался", "Nuqsonli yoki buzildi"],
+      ["Не привезли или опоздали", "Yetkazilmadi yoki kechikdi"]]},
+    {q: "Как покупали?", q_uz: "Qanday sotib oldingiz?", o: [["В магазине", "Do'konda"], ["В интернете", "Internetda"]]}],
+  work: [
+    {q: "Что произошло?", q_uz: "Nima bo'ldi?", o: [["Уволили", "Ishdan bo'shatishdi"], ["Задерживают зарплату", "Ish haqini kechiktirishyapti"],
+      ["Не дают отпуск", "Ta'til berishmayapti"], ["Другое", "Boshqa"]]}],
+  criminal: [
+    {q: "Кто вы по делу?", q_uz: "Ishda siz kimsiz?", o: [["Свидетель", "Guvoh"], ["Подозреваемый", "Gumon qilinuvchi"], ["Потерпевший", "Jabrlanuvchi"],
+      ["Родственник задержанного", "Ushlangan shaxsning qarindoshi"]]}],
+  family: [
+    {q: "Что интересует?", q_uz: "Nima qiziqtiradi?", o: [["Алименты", "Aliment"], ["Развод", "Ajrashish"], ["Дети после развода", "Ajrashgandan keyin bolalar"]]}],
+  tax: [
+    {q: "Какой налог?", q_uz: "Qaysi soliq?", o: [["С зарплаты или дохода", "Ish haqi yoki daromaddan"], ["Аренда квартиры", "Kvartira ijarasi"],
+      ["Квартира, дом, машина", "Kvartira, uy, mashina"], ["Пеня и долги", "Penya va qarzlar"]]}],
+  business: [
+    {q: "Какая форма бизнеса?", q_uz: "Biznes shakli qanday?", o: [["ИП", "YaTT"], ["Самозанятый", "O'zini o'zi band qilgan"], ["ООО", "MChJ"]]},
+    {q: "Что нужно?", q_uz: "Nima kerak?", o: [["Какие налоги платить", "Qaysi soliqlarni to'lash"], ["Отчётность и сроки", "Hisobot va muddatlar"],
+      ["Документы и учёт", "Hujjatlar va hisob"]]}],
+};

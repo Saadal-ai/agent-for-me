@@ -7,7 +7,8 @@
   const $ = (s) => document.querySelector(s);
   const view = $("#view");
   const TOPICS = window.TOPICS, CALCS = window.CALCS;
-  const K = {hist: "myLawyerHistory", fav: "myLawyerFav", draft: "myLawyerDraft", lang: "myLawyerLang"};
+  const K = {hist: "myLawyerHistory", fav: "myLawyerFav", draft: "myLawyerDraft", lang: "myLawyerLang", chat: "myLawyerChat"};
+  const STEPS = window.STEPS || {};
 
   const STR = {
     ru: {app: "Мой юрист", preview: "Режим просмотра: страница открыта не из Telegram, отправка в бота выключена.",
@@ -24,7 +25,12 @@
       hist_empty: "Здесь будут ваши вопросы и расчёты из приложения. Ответы приходят в чат с ботом.",
       nothing: "Ничего не нашлось.", ask_this: "Спросить: ", draft: "Черновик сохранён",
       pd: "Похоже, в вопросе есть личные данные (телефон, паспорт или ПИНФЛ). Для ответа они не нужны: бот всё равно их вырежет.",
-      preview_sent: "Просмотр вне Telegram: отправлено бы ", bytes: " байт.", fav_add: "В избранное", fav_del: "Убрать из избранного"},
+      preview_sent: "Просмотр вне Telegram: отправлено бы ",
+      tab_chat: "Чат", chat_title: "Чат с агентом", hello: "Здравствуйте! Что случилось? Выберите тему или просто напишите вопрос своими словами.",
+      own_q: "✍️ Свой вопрос", own_hint: "Напишите вопрос сообщением внизу.", skip: "Пропустить", ready: "Отправлю агенту такой вопрос:",
+      ready2: "Можно дописать подробности сообщением или отправить.", send_agent: "✅ Отправить агенту", restart: "🔄 Начать заново",
+      sent: "Отправлено. Ответ со ссылками на нормы придёт в чат с ботом, когда компьютер включён.", new_q: "Новый вопрос",
+      step: "Шаг", of: "из", type_ph: "Сообщение…", details: "Подробности", bytes: " байт.", fav_add: "В избранное", fav_del: "Убрать из избранного"},
     uz: {app: "Mening yuristim", preview: "Ko'rish rejimi: sahifa Telegramdan ochilmagan, botga yuborish o'chirilgan.",
       tab_home: "Bosh sahifa", tab_ask: "So'rash", tab_calcs: "Hisob-kitob", tab_history: "Tarix",
       search: "🔎 Qidiruv: «jarima», «penya», «qaytarish»…", fav: "Saralangan", topics: "Barcha mavzular", recent: "Oxirgilar", empty: "Hozircha bo'sh.",
@@ -39,7 +45,12 @@
       hist_empty: "Bu yerda ilovadan yuborgan savol va hisoblaringiz bo'ladi. Javoblar bot chatiga keladi.",
       nothing: "Hech narsa topilmadi.", ask_this: "So'rash: ", draft: "Qoralama saqlandi",
       pd: "Savolda shaxsiy ma'lumotlar (telefon, pasport yoki JShShIR) borga o'xshaydi. Javob uchun ular kerak emas: bot ularni baribir o'chiradi.",
-      preview_sent: "Telegramdan tashqari ko'rish: yuborilgan bo'lardi ", bytes: " bayt.", fav_add: "Saralanganga", fav_del: "Saralangandan olish"},
+      preview_sent: "Telegramdan tashqari ko'rish: yuborilgan bo'lardi ",
+      tab_chat: "Suhbat", chat_title: "Agent bilan suhbat", hello: "Assalomu alaykum! Nima bo'ldi? Mavzuni tanlang yoki savolingizni o'z so'zlaringiz bilan yozing.",
+      own_q: "✍️ O'z savolim", own_hint: "Savolingizni pastda xabar qilib yozing.", skip: "O'tkazib yuborish", ready: "Agentga shunday savol yuboraman:",
+      ready2: "Tafsilotlarni xabar qilib qo'shishingiz yoki yuborishingiz mumkin.", send_agent: "✅ Agentga yuborish", restart: "🔄 Qaytadan boshlash",
+      sent: "Yuborildi. Normalarga havolali javob kompyuter yoqilganda bot chatiga keladi.", new_q: "Yangi savol",
+      step: "Qadam", of: "/", type_ph: "Xabar…", details: "Tafsilotlar", bytes: " bayt.", fav_add: "Saralanganga", fav_del: "Saralangandan olish"},
   };
 
   function load(key, def) { try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? def : v; } catch (e) { return def; } }
@@ -146,39 +157,65 @@
           <button class="star" id="fav" title="${t(isFav ? "fav_del" : "fav_add")}">${isFav ? "⭐" : "☆"}</button></div>
         <div class="sec">${t("faq")}</div>${asks.map((q, i) => row(`data-q="${i}"`, esc(q))).join("")}
         ${(x.calcs || []).length ? `<div class="sec">${t("count")}</div>` + x.calcs.map((c) => row(`data-calc="${c}"`, CALCS[c].icon + " " + esc(L(CALCS[c], "title")))).join("") : ""}
-        ${mainButton(t("own"), () => go("ask", {topic: x.id, text: ""}))}`;
-      bindMain(() => go("ask", {topic: x.id, text: ""}));
+        ${mainButton(t("own"), () => go("chat", {topic: x.id}))}`;
+      bindMain(() => go("chat", {topic: x.id}));
       $("#fav").onclick = () => { toggleFav(id); tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged(); render(); };
-      view.querySelectorAll("[data-q]").forEach((b) => b.onclick = () => go("ask", {topic: x.id, text: asks[+b.dataset.q]}));
+      view.querySelectorAll("[data-q]").forEach((b) => b.onclick = () => go("chat", {topic: x.id, text: asks[+b.dataset.q]}));
       bindRows(view);
     },
-    ask(arg) {
-      arg = arg || {};
-      const topic = TOPICS.find((x) => x.id === arg.topic);
-      let agent = topic ? topic.agent : "auto";
-      const text0 = arg.text != null && arg.text !== "" ? arg.text : load(K.draft, "");
-      setTitle(t("ask"));
-      const submit = () => {
-        const text = $("#text").value.trim();
-        if (text.length < 5) { $("#err").textContent = t("short"); return; }
-        localStorage.removeItem(K.draft);
-        send({type: "ask", text, agent, topic: topic ? topic.id : null}, {kind: "ask", text});
+    chat(arg) {
+      setTitle(t("chat_title"));
+      let st = load(K.chat, null);
+      if (!st || (arg && (arg.topic || arg.text)) || st.sent) st = newChat();
+      if (arg && arg.topic) {
+        const x = TOPICS.find((y) => y.id === arg.topic);
+        if (x) { st.msgs.push({me: true, text: x.icon + " " + L(x, "title")}); pickTopic(st, x.id, !!arg.text); }
+      }
+      if (arg && arg.text) { st.msgs.push({me: true, text: arg.text}); st.extra.push(arg.text); ready(st); }
+      const paint = () => {
+        save(K.chat, st);
+        const last = st.msgs.length - 1;
+        $("#chat").innerHTML = st.msgs.map((m, i) => `<div class="b ${m.me ? "out" : "in"}">${m.html ? m.text : esc(m.text).replace(/\n/g, "<br>")}</div>` +
+          (i === last && m.chips ? `<div class="kb">${m.chips.map((c, j) => `<button class="k" data-chip="${j}">${esc(c.l)}</button>`).join("")}</div>` : "")).join("");
+        $("#chat").querySelectorAll("[data-chip]").forEach((b) => b.onclick = () => chip(st.msgs[last].chips[+b.dataset.chip]));
+        mainButton(null, null);
+        if (st.ready && !st.sent && inTelegram) mainButton(t("send_agent"), submit);
+        window.scrollTo(0, document.body.scrollHeight);
       };
-      view.innerHTML = `<div class="box"><label for="text">${t("your_q")}${topic ? " · " + esc(L(topic, "title")) : ""}</label>
-        <textarea id="text" maxlength="2000" placeholder="${esc(t("q_ph"))}">${esc(text0)}</textarea><div id="pd"></div>
-        <label>${t("to")}</label><div class="chips">
-          <button class="chip" data-a="auto">${t("auto")}</button><button class="chip" data-a="legal">${t("legal")}</button>
-          <button class="chip" data-a="finance">${t("finance")}</button></div>
-        ${mainButton(t("send"), submit)}
-        <p class="small">${t("ask_note")} <span class="tag warn">${t("unverified")}</span></p><div class="err" id="err"></div></div>`;
-      bindMain(submit);
-      const paint = () => view.querySelectorAll("[data-a]").forEach((b) => b.classList.toggle("on", b.dataset.a === agent));
-      view.querySelectorAll("[data-a]").forEach((b) => b.onclick = () => { agent = b.dataset.a; paint(); });
-      paint();
-      const ta = $("#text");
+      const chip = (c) => {
+        tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged();
+        if (c.a === "topic") { st.msgs.push({me: true, text: c.l}); pickTopic(st, c.v); }
+        else if (c.a === "free") { st.msgs.push({me: true, text: c.l}); st.msgs.push({text: t("own_hint")}); $("#msg").focus(); }
+        else if (c.a === "opt") { st.msgs.push({me: true, text: c.l}); st.answers.push([c.q, c.l]); st.step++; nextStep(st); }
+        else if (c.a === "skip") { st.msgs.push({me: true, text: c.l}); st.step++; nextStep(st); }
+        else if (c.a === "send") { submit(); return; }
+        else if (c.a === "restart") st = newChat();
+        paint();
+      };
+      const submit = () => {
+        const text = compose(st);
+        if (text.length < 5) { st.msgs.push({text: t("short")}); paint(); return; }
+        st.msgs.push({text: t("sent"), chips: [{l: t("new_q"), a: "restart"}]});
+        st.sent = true; save(K.chat, st);
+        const topic = TOPICS.find((x) => x.id === st.topic);
+        send({type: "ask", text, agent: topic ? topic.agent : "auto", topic: st.topic}, {kind: "ask", text});
+        paint();
+      };
+      view.innerHTML = `<div id="chat" class="chat"></div><div class="bar"><div id="pd"></div><div class="row">
+        <textarea id="msg" rows="1" maxlength="1500" placeholder="${esc(t("type_ph"))}">${esc(load(K.draft, ""))}</textarea>
+        <button id="go" class="go" aria-label="send">➤</button></div></div>`;
+      const ta = $("#msg");
       const check = () => { $("#pd").innerHTML = hasPD(ta.value) ? `<div class="pd">⚠ ${esc(t("pd"))}</div>` : ""; };
-      ta.oninput = () => { save(K.draft, ta.value); $("#err").textContent = ""; check(); };
-      check();
+      ta.oninput = () => { save(K.draft, ta.value); ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, 120) + "px"; check(); };
+      $("#go").onclick = () => {
+        const v = ta.value.trim();
+        if (!v) return;
+        if (st.sent) st = newChat();
+        st.msgs.push({me: true, text: v}); st.extra.push(v);
+        ta.value = ""; ta.style.height = ""; localStorage.removeItem(K.draft); check();
+        ready(st); paint();
+      };
+      check(); paint();
     },
     calcs() {
       setTitle(t("calcs"));
@@ -216,6 +253,38 @@
     },
   };
 
+  // --- чат: бот уточняет ситуацию кнопками и собирает точный вопрос для агента ---
+  function newChat() {
+    return {msgs: [{text: t("hello"), chips: TOPICS.map((x) => ({l: x.icon + " " + L(x, "title"), a: "topic", v: x.id}))
+      .concat([{l: t("own_q"), a: "free"}])}], topic: null, step: 0, answers: [], extra: [], ready: false, sent: false};
+  }
+  function pickTopic(st, id, quiet) {
+    st.topic = id; st.step = 0; st.answers = [];
+    if (!quiet) nextStep(st);
+  }
+  function nextStep(st) {
+    const steps = STEPS[st.topic] || [];
+    if (st.step >= steps.length) { ready(st); return; }
+    const s = steps[st.step], q = L(s, "q");
+    const head = steps.length > 1 ? `<span class="cs">${t("step")} ${st.step + 1} ${t("of")} ${steps.length}</span><div class="dots">${steps.map((_, i) => `<i class="${i <= st.step ? "on" : ""}"></i>`).join("")}</div>` : "";
+    st.msgs.push({html: true, text: head + esc(q), chips: s.o.map((o) => ({l: lang === "uz" ? o[1] : o[0], a: "opt", q}))
+      .concat([{l: t("skip"), a: "skip"}])});
+  }
+  function compose(st) {
+    const topic = TOPICS.find((x) => x.id === st.topic);
+    const parts = [];
+    if (topic) parts.push(L(topic, "title") + ".");
+    st.answers.forEach(([q, a]) => parts.push(q.replace(/\?$/, "") + ": " + a + "."));
+    if (st.extra.length) parts.push((st.answers.length ? t("details") + ": " : "") + st.extra.join(" "));
+    return parts.join(" ").slice(0, 2000);
+  }
+  function ready(st) {
+    st.ready = true;
+    st.msgs = st.msgs.filter((m) => !m.summary); // одна сводка вопроса: старую убираем
+    st.msgs.push({summary: true, html: true, text: `${esc(t("ready"))}<div class="quote">${esc(compose(st))}</div>${esc(t("ready2"))}`,
+      chips: [{l: t("send_agent"), a: "send"}, {l: t("restart"), a: "restart"}]});
+  }
+
   function field(f) {
     const id = "f_" + f.id, lab = `<label for="${id}">${esc(L(f, "label"))}</label>`;
     if (f.type === "select") return lab + `<select id="${id}">${f.options.map((o) => `<option value="${o[0]}">${esc(lang === "uz" ? o[2] : o[1])}</option>`).join("")}</select>`;
@@ -231,7 +300,7 @@
   function bindHist(root, h) {
     root.querySelectorAll("[data-again]").forEach((b) => b.onclick = () => {
       const x = h[+b.dataset.again];
-      if (x.kind === "ask") go("ask", {text: x.text});
+      if (x.kind === "ask") go("chat", {text: x.text});
       else { const id = Object.keys(CALCS).find((k) => CALCS[k].title === x.text || CALCS[k].title_uz === x.text); if (id) go("calc", id); }
     });
   }
@@ -254,8 +323,8 @@
       `<button class="btn" id="askq">${esc(t("ask_this"))}«${esc(q.trim().slice(0, 40))}»</button>`;
     bindRows(box);
     box.querySelectorAll("[data-ask]").forEach((b) => b.onclick = () => { const [id, k, i] = b.dataset.ask.split(":");
-      go("ask", {topic: id, text: TOPICS.find((x) => x.id === id)[k][+i]}); });
-    $("#askq").onclick = () => go("ask", {text: q.trim()});
+      go("chat", {topic: id, text: TOPICS.find((x) => x.id === id)[k][+i]}); });
+    $("#askq").onclick = () => go("chat", {text: q.trim()});
   }
 
   go("home", null, true);
