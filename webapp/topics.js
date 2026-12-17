@@ -1,0 +1,150 @@
+// Каталог тем и калькуляторов мини-приложения (ru и uz латиница). Здесь только темы и примеры вопросов,
+// без ответов и норм: ответы готовит агент на компьютере владельца по базе законов.
+// Имена калькуляторов и полей совпадают с src/transport/webapp.py (проверяет tests/test_webapp.py).
+window.TOPICS = [
+  {id: "police", icon: "🚔", agent: "legal",
+   title: "Остановила полиция", title_uz: "Politsiya to'xtatdi",
+   sub: "документы, досмотр, задержание", sub_uz: "hujjatlar, ko'rik, ushlab turish",
+   keys: "полиция дпс гаи инспектор остановили досмотр обыск задержание документы жетон протокол politsiya ypx inspektor ko'rik",
+   ask: ["Меня остановил инспектор ДПС, какие документы я обязан показать?",
+         "Хотят досмотреть машину без понятых, что делать?",
+         "Могут ли задержать без объяснения причины?"],
+   ask_uz: ["YPX inspektori to'xtatdi, qaysi hujjatlarni ko'rsatishim shart?",
+            "Mashinani xolislarsiz ko'rikdan o'tkazmoqchi, nima qilay?",
+            "Sababini tushuntirmasdan ushlab turishlari mumkinmi?"]},
+  {id: "fines", icon: "💸", agent: "legal",
+   title: "Штрафы", title_uz: "Jarimalar",
+   sub: "размеры, сроки оплаты, обжалование", sub_uz: "miqdori, to'lash muddati, shikoyat",
+   keys: "штраф оплата срок обжаловать жалоба протокол брв скидка камера превышение jarima shikoyat chegirma",
+   ask: ["Сколько штраф за превышение скорости на 30 км/ч?",
+         "За сколько дней нужно оплатить штраф и есть ли скидка?",
+         "Как обжаловать постановление о штрафе?"],
+   ask_uz: ["Tezlikni 30 km/soatga oshirganim uchun jarima qancha?",
+            "Jarimani necha kunda to'lash kerak, chegirma bormi?",
+            "Jarima haqidagi qarorga qanday shikoyat qilaman?"]},
+  {id: "road", icon: "🚗", agent: "legal",
+   title: "ДТП и ОСАГО", title_uz: "YTH va OSAGO",
+   sub: "что делать по шагам, страховка", sub_uz: "qadam-baqadam, sug'urta",
+   keys: "дтп авария осаго страховка страховая выплата ущерб yth avariya sug'urta",
+   ask: ["Попал в ДТП, что делать в первые минуты?",
+         "Страховая не платит по ОСАГО, куда жаловаться?"],
+   ask_uz: ["YTHga tushdim, birinchi daqiqalarda nima qilish kerak?",
+            "Sug'urta kompaniyasi OSAGO bo'yicha to'lamayapti, qayerga shikoyat qilay?"]},
+  {id: "shop", icon: "🛒", agent: "legal",
+   title: "Покупки", title_uz: "Xaridlar",
+   sub: "возврат, обмен, гарантия", sub_uz: "qaytarish, almashtirish, kafolat",
+   keys: "магазин возврат обмен гарантия товар брак потребитель чек do'kon qaytarish almashtirish kafolat iste'molchi",
+   ask: ["Можно ли вернуть телефон, если он не подошёл?",
+         "Магазин отказывается менять бракованный товар, что делать?"],
+   ask_uz: ["To'g'ri kelmagan telefonni qaytarsa bo'ladimi?",
+            "Do'kon nuqsonli tovarni almashtirmayapti, nima qilay?"]},
+  {id: "work", icon: "💼", agent: "legal",
+   title: "Работа", title_uz: "Ish",
+   sub: "увольнение, зарплата, суд", sub_uz: "ishdan bo'shatish, ish haqi, sud",
+   keys: "работа работодатель увольнение зарплата отпуск трудовой договор восстановление ish ta'til ish haqi",
+   ask: ["Меня уволили без предупреждения, как восстановиться?",
+         "Работодатель задерживает зарплату, что делать?"],
+   ask_uz: ["Meni ogohlantirmasdan ishdan bo'shatishdi, qanday tiklanaman?",
+            "Ish beruvchi ish haqini kechiktiryapti, nima qilay?"]},
+  {id: "criminal", icon: "⚖️", agent: "legal",
+   title: "Уголовное дело", title_uz: "Jinoyat ishi",
+   sub: "права при допросе, адвокат", sub_uz: "so'roqdagi huquqlar, advokat",
+   keys: "уголовное дело допрос следователь адвокат подозреваемый свидетель упк ук jinoyat so'roq tergovchi advokat guvoh",
+   ask: ["Меня вызывают на допрос свидетелем, какие у меня права?",
+         "Когда задержанному обязаны дать адвоката?"],
+   ask_uz: ["Meni guvoh sifatida so'roqqa chaqirishyapti, qanday huquqlarim bor?",
+            "Ushlangan shaxsga advokat qachon berilishi shart?"]},
+  {id: "family", icon: "👨‍👩‍👧", agent: "legal",
+   title: "Семья", title_uz: "Oila",
+   sub: "алименты, развод", sub_uz: "aliment, ajrashish",
+   keys: "алименты развод дети семья брак aliment ajrashish oila nikoh",
+   ask: ["Какой размер алиментов на одного ребёнка?"],
+   ask_uz: ["Bitta bolaga aliment miqdori qancha?"], calcs: ["alimony"]},
+  {id: "tax", icon: "🧾", agent: "finance",
+   title: "Мои налоги", title_uz: "Mening soliqlarim",
+   sub: "НДФЛ, имущество, пеня", sub_uz: "JShDS, mol-mulk, penya",
+   keys: "налог ндфл имущество квартира пеня просрочка налоговая вычет soliq jshds penya mol-mulk",
+   ask: ["Нужно ли платить налог, если сдаю квартиру?",
+         "Какие доходы не облагаются НДФЛ?"],
+   ask_uz: ["Kvartirani ijaraga bersam, soliq to'lashim kerakmi?",
+            "Qaysi daromadlar JShDSdan ozod qilinadi?"], calcs: ["ndfl", "property", "penya"]},
+  {id: "business", icon: "🏪", agent: "finance",
+   title: "Бизнес", title_uz: "Biznes",
+   sub: "налог с оборота, НДС, зарплаты", sub_uz: "aylanmadan soliq, QQS, ish haqi",
+   keys: "бизнес ип самозанятый оборот ндс прибыль соцналог бухгалтерия отчётность biznes ytt aylanma qqs",
+   ask: ["Какой налог платит ИП на налоге с оборота?",
+         "Какие документы бизнес обязан хранить и сколько?"],
+   ask_uz: ["Aylanmadan soliq to'lovchi YaTT qanday soliq to'laydi?",
+            "Biznes qaysi hujjatlarni qancha muddat saqlashi shart?"], calcs: ["turnover", "vat-from-gross", "payroll"]},
+];
+
+window.CALCS = {
+  "penya": {icon: "⏰", title: "Пеня за просрочку налога", title_uz: "Soliq kechiktirilgani uchun penya", fields: [
+    {id: "unpaid", type: "money", label: "Недоимка, сум", label_uz: "Boqimanda, so'm"},
+    {id: "due", type: "date", label: "Срок уплаты", label_uz: "To'lash muddati"},
+    {id: "paid", type: "date", today: true, label: "Дата фактической уплаты", label_uz: "Haqiqatda to'langan sana"}]},
+  "ndfl": {icon: "👤", title: "НДФЛ", title_uz: "JShDS", fields: [
+    {id: "income", type: "money", label: "Доход, сум", label_uz: "Daromad, so'm"},
+    {id: "kind", type: "select", label: "Вид дохода", label_uz: "Daromad turi",
+     options: [["general", "Обычный доход", "Oddiy daromad"], ["dividends_interest", "Дивиденды и проценты", "Dividend va foizlar"]]}]},
+  "property": {icon: "🏠", title: "Налог на имущество", title_uz: "Mol-mulk solig'i", fields: [
+    {id: "value", type: "money", label: "Кадастровая стоимость, сум", label_uz: "Kadastr qiymati, so'm"},
+    {id: "area", type: "number", label: "Площадь, м²", label_uz: "Maydoni, m²"},
+    {id: "months", type: "number", value: 12, label: "Месяцев владения в году", label_uz: "Yil davomida egalik qilingan oylar"},
+    {id: "village", type: "check", label: "Жильё в сельской местности", label_uz: "Uy qishloq joyida"}]},
+  "payroll": {icon: "💳", title: "Зарплата на руки", title_uz: "Qo'lga tegadigan ish haqi", fields: [
+    {id: "gross", type: "money", label: "Начислено, сум", label_uz: "Hisoblangan, so'm"},
+    {id: "category", type: "select", label: "Работодатель", label_uz: "Ish beruvchi",
+     options: [["general", "Обычный", "Oddiy"], ["budget", "Бюджетная организация", "Byudjet tashkiloti"]]}]},
+  "turnover": {icon: "📊", title: "Налог с оборота", title_uz: "Aylanmadan soliq", fields: [
+    {id: "turnover", type: "money", label: "Оборот за месяц, сум", label_uz: "Oylik aylanma, so'm"},
+    {id: "category", type: "select", label: "Категория", label_uz: "Toifa",
+     options: [["general", "Общая", "Umumiy"], ["retail_city", "Розница в городе", "Shahardagi chakana savdo"],
+       ["retail_other", "Розница в других местах", "Boshqa joylardagi chakana savdo"],
+       ["retail_remote", "Розница в отдалённых местах", "Chekka joylardagi chakana savdo"],
+       ["ip_selfemployed", "ИП / самозанятый", "YaTT / o'zini o'zi band qilgan"]]}]},
+  "vat-from-gross": {icon: "🧾", title: "Выделить НДС", title_uz: "QQSni ajratish", fields: [
+    {id: "gross", type: "money", label: "Сумма с НДС, сум", label_uz: "QQS bilan summa, so'm"}]},
+  "alimony": {icon: "👶", title: "Алименты", title_uz: "Aliment", fields: [
+    {id: "income", type: "money", label: "Доход плательщика в месяц, сум", label_uz: "To'lovchining oylik daromadi, so'm"},
+    {id: "children", type: "number", value: 1, label: "Детей", label_uz: "Bolalar soni"}]},
+};
+
+// Сценарии вкладки «Чат»: бот уточняет ситуацию кнопками и собирает точный вопрос для агента.
+// Здесь только вопросы-уточнения, без юридических ответов: ответ даёт агент по базе законов.
+// o: варианты [ru, uz].
+window.STEPS = {
+  police: [
+    {q: "Что сейчас происходит?", q_uz: "Hozir nima bo'lyapti?", o: [["Просят показать документы", "Hujjat ko'rsatishni so'rashyapti"],
+      ["Хотят досмотреть машину или вещи", "Mashina yoki narsalarni ko'rikdan o'tkazmoqchi"], ["Составляют протокол", "Bayonnoma tuzishyapti"],
+      ["Хотят задержать или увезти", "Ushlab olib ketmoqchi"]]},
+    {q: "Кто вы в этой ситуации?", q_uz: "Bu vaziyatda siz kimsiz?", o: [["Водитель", "Haydovchi"], ["Пассажир", "Yo'lovchi"], ["Пешеход", "Piyoda"]]}],
+  fines: [
+    {q: "Что нужно узнать?", q_uz: "Nimani bilish kerak?", o: [["Размер штрафа", "Jarima miqdori"], ["Срок оплаты и скидку", "To'lash muddati va chegirma"],
+      ["Как обжаловать", "Qanday shikoyat qilish"]]},
+    {q: "За что штраф?", q_uz: "Jarima nima uchun?", o: [["Превышение скорости", "Tezlikni oshirish"], ["Парковка", "To'xtash joyi"],
+      ["Ремень или телефон", "Xavfsizlik kamari yoki telefon"], ["Другое", "Boshqa"]]}],
+  road: [
+    {q: "Что случилось?", q_uz: "Nima bo'ldi?", o: [["ДТП только что", "Hozirgina YTH"], ["Страховая не платит", "Sug'urta to'lamayapti"],
+      ["Спор, кто виноват", "Kim aybdorligi haqida nizo"]]},
+    {q: "Есть пострадавшие?", q_uz: "Jabrlanganlar bormi?", o: [["Нет, только машины", "Yo'q, faqat mashinalar"], ["Да", "Ha"]]}],
+  shop: [
+    {q: "Что с товаром?", q_uz: "Tovar bilan nima bo'ldi?", o: [["Не подошёл", "To'g'ri kelmadi"], ["Брак или сломался", "Nuqsonli yoki buzildi"],
+      ["Не привезли или опоздали", "Yetkazilmadi yoki kechikdi"]]},
+    {q: "Как покупали?", q_uz: "Qanday sotib oldingiz?", o: [["В магазине", "Do'konda"], ["В интернете", "Internetda"]]}],
+  work: [
+    {q: "Что произошло?", q_uz: "Nima bo'ldi?", o: [["Уволили", "Ishdan bo'shatishdi"], ["Задерживают зарплату", "Ish haqini kechiktirishyapti"],
+      ["Не дают отпуск", "Ta'til berishmayapti"], ["Другое", "Boshqa"]]}],
+  criminal: [
+    {q: "Кто вы по делу?", q_uz: "Ishda siz kimsiz?", o: [["Свидетель", "Guvoh"], ["Подозреваемый", "Gumon qilinuvchi"], ["Потерпевший", "Jabrlanuvchi"],
+      ["Родственник задержанного", "Ushlangan shaxsning qarindoshi"]]}],
+  family: [
+    {q: "Что интересует?", q_uz: "Nima qiziqtiradi?", o: [["Алименты", "Aliment"], ["Развод", "Ajrashish"], ["Дети после развода", "Ajrashgandan keyin bolalar"]]}],
+  tax: [
+    {q: "Какой налог?", q_uz: "Qaysi soliq?", o: [["С зарплаты или дохода", "Ish haqi yoki daromaddan"], ["Аренда квартиры", "Kvartira ijarasi"],
+      ["Квартира, дом, машина", "Kvartira, uy, mashina"], ["Пеня и долги", "Penya va qarzlar"]]}],
+  business: [
+    {q: "Какая форма бизнеса?", q_uz: "Biznes shakli qanday?", o: [["ИП", "YaTT"], ["Самозанятый", "O'zini o'zi band qilgan"], ["ООО", "MChJ"]]},
+    {q: "Что нужно?", q_uz: "Nima kerak?", o: [["Какие налоги платить", "Qaysi soliqlarni to'lash"], ["Отчётность и сроки", "Hisobot va muddatlar"],
+      ["Документы и учёт", "Hujjatlar va hisob"]]}],
+};
