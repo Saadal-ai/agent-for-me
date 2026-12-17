@@ -279,7 +279,7 @@ def handle_text(text: str, *, state: State, queue: Queue, cfg: Config, chat_id: 
     if forced:
         text = text.split(maxsplit=1)[1] if len(text.split(maxsplit=1)) > 1 else ""
     elif cmd:
-        return ("Не знаю такой команды. Есть: /app /status /queue /pause /resume /review /laws /legal <вопрос> "
+        return ("Не знаю такой команды. Есть: /app /status /queue /pause /resume /review /laws /quality /legal <вопрос> "
                 "/finance <вопрос>.")
     if not text:
         return "Пустой вопрос."
@@ -375,7 +375,10 @@ async def process_one(*, root: Path, queue: Queue, state: State, cfg: Config, ru
     res = await runner(task["id"])
     chat = task.get("chat_id")
     if res.ok:
-        queue.finish(task, "done", **answered_domain(task, res.answer))
+        extra = answered_domain(task, res.answer)
+        if getattr(res, "verification", None):
+            extra["verification"] = res.verification
+        queue.finish(task, "done", **extra)
         for part in split_message(res.answer):
             await send(part, chat)
         if on_finish:
