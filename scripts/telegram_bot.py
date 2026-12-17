@@ -27,7 +27,7 @@ from src.core.queue import Queue  # noqa: E402
 from src.core.review_queue import TASHKENT, ReviewQueue, digest_cards, digest_due, parse_callback  # noqa: E402
 from src.transport import cloud_relay, webapp  # noqa: E402
 from src.transport.telegram_logic import (CLI_MISSING, Config, RedactFilter, Secrets, State, authorize,  # noqa: E402
-                                          handle_text, is_owner, laws_action, log_stranger, pair, process_one,
+                                          full_answer, handle_text, is_owner, laws_action, log_stranger, pair, process_one,
                                           read_dotenv, split_message)
 
 LOG = ROOT / "logs" / "telegram.log"
@@ -227,6 +227,11 @@ async def main() -> int:
             text = ("Кнопка «📱 Приложение» внизу открывает темы, поиск и калькуляторы." if cmd == "/app" else
                     handle_text(message.text or "", state=state, queue=queue, cfg=cfg, chat_id=message.chat.id))
             await message.answer(text, reply_markup=kb)
+            return
+        if cmd == "/full":
+            arg = message.text.split(maxsplit=1)[1] if len(message.text.split(maxsplit=1)) > 1 else ""
+            for part in split_message(full_answer(ROOT, arg)):
+                await message.answer(part)
             return
         if cmd == "/quality":
             spec = importlib.util.spec_from_file_location("live_quality", ROOT / "scripts" / "live_quality.py")

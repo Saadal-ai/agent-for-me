@@ -84,3 +84,25 @@ def gate(root: Path, task_id: str, answer: str, *, language: str = "ru") -> tupl
     if chk["status"] == "pass" and ver and ver["verdict"] == "pass":
         return answer.rstrip() + "\n\n" + t["ok"], info
     return answer, info
+
+
+def pick_short(root: Path, task_id: str, full: str, *, language: str = "ru") -> tuple[str, dict]:
+    """Что отправить владельцу: короткую версию outbox/<id>.tg.md, если она есть и код сверил её
+    с полным ответом (числа и ссылки только из полного); иначе полный ответ. Полный доступен по /full."""
+    p = root / "outbox" / f"{task_id}.tg.md"
+    if not p.exists():
+        return full, {"short": "missing"}
+    short = p.read_text("utf-8")
+    from ..knowledge import store
+    db = root / store.DEFAULT_DB
+    if not db.exists():
+        return short, {"short": "no_db"}
+    from .citations import check_short
+    con = store.connect(db)
+    try:
+        res = check_short(con, short, full, quote_language="uz" if language == "uz" else "ru")
+    finally:
+        con.close()
+    if not res.ok:
+        return full, {"short": "fail", "short_errors": res.errors[:5]}
+    return short, {"short": "pass"}
