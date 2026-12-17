@@ -83,3 +83,34 @@ def test_run_task_applies_gate(tmp_path, monkeypatch):
     res = asyncio.run(session_backend.run_task(tmp_path, "claude", "T5"))
     assert res.ok and res.answer.startswith("⚠ Смысловая проверка не выполнена")
     assert res.verification["verifier"] == "missing"
+
+
+def test_live_set_collect_and_recheck(tmp_path):
+    from src.core import live_set
+    done = tmp_path / "work" / "done"
+    done.mkdir(parents=True)
+    base = {"kind": "question", "status": "done", "agent": "legal", "created": "2026-12-17T10:00:00",
+            "route": {"language": "ru", "domain": "admin"}}
+    (done / "A.json").write_text(json.dumps({**base, "id": "A", "question": "Звонить +998 90 123 45 67?",
+                                             "verification": {"verifier": "pass"}}), "utf-8")
+    (done / "B.json").write_text(json.dumps({**base, "id": "B", "question": "Штраф", "route_mismatch": True}), "utf-8")
+    (done / "C.json").write_text(json.dumps({**base, "id": "C", "kind": "book", "question": "книга"}), "utf-8")
+    assert live_set.collect(tmp_path) == (2, 2)
+    assert live_set.collect(tmp_path) == (0, 2)
+    items = [json.loads(x) for x in (tmp_path / live_set.LIVE).read_text("utf-8").splitlines()]
+    assert "+998" not in items[0]["question"]
+
+    class Con:  # check_answer без базы: get_part вернёт пусто
+        def execute(self, *a, **k):
+            class R:
+                def fetchall(self):
+                    return []
+            return R()
+    (tmp_path / "outbox").mkdir()
+    (tmp_path / "outbox" / "A.md").write_text("Ответ без ссылок", "utf-8")
+    res = live_set.recheck(tmp_path, Con())
+    s = res["stats"]
+    assert s["total"] == 2 and s["check_fail"] == 1 and s["no_answer_file"] == 1
+    assert s["verifier_pass"] == 1 and s["verifier_missing"] == 1 and s["route_mismatch"] == 1
+    assert "Живые ответы: 2" in live_set.summary_text(res)
+    assert "## Разобрать" in live_set.report_text(res, "2026-12-17")

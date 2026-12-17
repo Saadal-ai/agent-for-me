@@ -228,6 +228,17 @@ async def main() -> int:
                     handle_text(message.text or "", state=state, queue=queue, cfg=cfg, chat_id=message.chat.id))
             await message.answer(text, reply_markup=kb)
             return
+        if cmd == "/quality":
+            spec = importlib.util.spec_from_file_location("live_quality", ROOT / "scripts" / "live_quality.py")
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            try:
+                reply = await asyncio.to_thread(mod.run, ROOT)
+            except Exception:  # noqa: BLE001
+                logging.exception("quality")
+                reply = "Сводка качества не получилась, подробности в logs/telegram.log."
+            await message.answer(reply)
+            return
         if cmd == "/laws":
             what, reply = laws_action(message.text, paused=state.paused, running=laws_running)
             if what == "last":
