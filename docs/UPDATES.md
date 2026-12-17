@@ -9,11 +9,15 @@
 
 Сама проверка базу не меняет. Перезагрузить изменившиеся акты: `--apply`, затем `python -m pytest -q` и эталоны.
 
-## Расписание (по вашему слову)
-Понедельник 09:00 по Ташкенту, если компьютер включён (`config/schedule.yaml`, `law_check`). Команда в PowerShell из папки проекта:
+## Расписание (владелец разрешил 17.12.2026)
+Понедельник 09:00 по Ташкенту (`config/schedule.yaml`, `law_check`). Если компьютер был выключен, задача запустится, как только он включится (StartWhenAvailable). После проверки законов тот же файл перепроверяет живые ответы (`scripts/live_quality.py`, отчёт `reports/live_quality.md`). Регистрация в PowerShell:
 ```
-schtasks /Create /TN "Agent lex.uz check" /SC WEEKLY /D MON /ST 09:00 /TR "\"D:\Agent - For me\scripts\check_updates_task.cmd\""
+$a = New-ScheduledTaskAction -Execute "D:\Agent - For me\scripts\check_updates_task.cmd"
+$t = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday -At 09:00
+$s = New-ScheduledTaskSettingsSet -StartWhenAvailable
+Register-ScheduledTask -TaskName "Agent lex.uz check" -Action $a -Trigger $t -Settings $s
 ```
+Проверить: `Get-ScheduledTask -TaskName "Agent lex.uz check"`. Снять: `Unregister-ScheduledTask -TaskName "Agent lex.uz check"`.
 Файл `PAUSE` в корне останавливает и эту проверку.
 
 ## Из Telegram
