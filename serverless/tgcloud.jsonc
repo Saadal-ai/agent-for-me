@@ -1,0 +1,7 @@
+{
+  // Страница мини-приложения: копия папки webapp/ (npm run build), раздаётся на https://app<id>.tgcloud.ai/
+  "static": {
+    "source": "public",
+    "headers": {"/*": {"X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer"}}
+  }
+}
