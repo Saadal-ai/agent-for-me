@@ -1,10 +1,10 @@
 enabled: true               # включено 14.12.2026 по просьбе владельца (прислал токен); нужен .env (docs/TELEGRAM.md)
 auto_run: true              # вопрос из Telegram сразу отвечается фоновым claude -p
 max_auto_runs_per_day: 30
-run_timeout_min: 10
+run_timeout_min: 15          # с 17.12.2026 смысловая проверка (verifier) на каждый ответ: +1–3 мин
 pause_between_runs_s: 30
 max_attempts: 3
-max_turns: 40
+max_turns: 70                # поиск по каждому [?] и до 2 кругов check + verifier
 webapp_url: ""              # мини-приложение (webapp/, docs/WEBAPP.md): https-адрес после публикации; пусто: кнопки нет
 cloud_relay: false          # ответы в мини-приложении через Telegram Serverless (docs/SERVERLESS.md); нужен TGCLOUD_TOKEN в .env
 cloud_poll_s: 20            # как часто ПК забирает вопросы из облака, секунд

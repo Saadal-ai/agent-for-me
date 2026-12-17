@@ -38,6 +38,24 @@ CITE_RE = re.compile(
     r"(?P<lang>\s*\((?:ru|uz)\))?\]", re.I)
 UZ_ONLY_CODES = {"NSBU21", "NSBU5", "NSBU4", "SELF"}
 QUOTE_RE = re.compile(r"«([^»]{15,})»")
+# «Не проверял» про то, что можно найти в базе: агент обязан поискать (раздел 11; урок 17.12.2026).
+# Допустимо только «акта/нормы в базе нет» после поиска.
+LAZY_RE = re.compile(r"не\s+провер(?:ял|яла|яли|ялся|ялась|ялось|ялись)\b|не\s+смотрел|не\s+искал|"
+                     r"\btekshirmadim\b|\bтекширмадим\b|\bdid\s+not\s+check|\bnot\s+checked\b", re.I)
+NOT_IN_BASE_RE = re.compile(r"(?:в\s+базе\s+нет|нет\s+в\s+базе|не\s+загружен|bazada\s+yo|базада\s+йў|"
+                            r"not\s+in\s+the\s+(?:data)?base)", re.I)
+LAZY_MSG = ("строка {ln}: «{phrase}»: найдите норму (src.cli search, src.cli toc) и ответьте; если акта или нормы "
+            "в базе нет, так и напишите («в базе нет …») с [?]")
+
+
+def lazy_unknowns(answer: str) -> list[str]:
+    """Пометки «не проверял» вместо поиска. Подвал «не проверено специалистом» сюда не попадает."""
+    out = []
+    for ln, line in enumerate(answer.splitlines(), 1):
+        m = LAZY_RE.search(line)
+        if m and not NOT_IN_BASE_RE.search(line):
+            out.append(LAZY_MSG.format(ln=ln, phrase=m.group(0)))
+    return out
 
 
 @dataclass
@@ -87,6 +105,7 @@ def check_answer(con, answer: str, *, quote_language: str = "ru") -> CheckResult
             pieces = [p.strip(" .;,") for p in re.split(r"\s*(?:…|\.\.\.)\s*", nq) if p.strip(" .;,")]
             if not all(any(p in t for t in parts_text) for p in pieces):
                 res.errors.append(f"строка {ln}: цитата не найдена в тексте указанной статьи: «{q.group(1)[:80]}»")
+    res.errors.extend(lazy_unknowns(answer))
     if not res.citations:
         res.errors.append("в ответе нет ни одной ссылки на норму")
     return res

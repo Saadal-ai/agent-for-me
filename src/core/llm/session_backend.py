@@ -48,6 +48,13 @@ def build_prompt(task_id: str, kind: str = "question", agent: str = "legal") -> 
         f"вопрос владельца. Ответь по навыку {skill} и CLAUDE.md, на языке вопроса. "
         f"Запиши ответ в outbox/{task_id}.md и проверяй командой "
         f".venv/Scripts/python.exe -X utf8 -m src.cli check outbox/{task_id}.md, пока не будет ПРОЙДЕНО. "
+        "Перед проверкой пройди по каждой пометке [?]: сделай ещё один поиск (search с другими словами или toc "
+        "подходящего кодекса); «не проверял» писать нельзя, только «в базе нет …», если нормы правда нет. "
+        f"Потом вызови субагента verifier с путём outbox/{task_id}.md. Вердикт fail: исправь спорные утверждения "
+        "(удали или пометь [?]), снова check и verifier, не больше 2 кругов. Итог последнего круга запиши "
+        f"в work/verify/{task_id}.json строго так: "
+        '{"verdict": "pass" или "fail", "issues": [{"claim": "...", "problem": "..."}], "rounds": N}. '
+        "Без этого файла владелец увидит, что смысловой проверки не было. "
         "Человека для подтверждений нет: если нужно действие вне разрешённого, не делай его, а напиши об этом "
         "в ответе вопросом владельцу. Ничего не удаляй, в интернет не ходи."
     )
@@ -79,6 +86,7 @@ class RunResult:
     ok: bool
     answer: str = ""
     error: str = ""
+    verification: dict | None = None  # итог ворот проверки (src/core/verifier/gate.py)
 
 
 def child_env() -> dict:
@@ -99,12 +107,13 @@ def scrub_learning(root: Path) -> dict:
 
 async def run_task(root: Path, claude_bin: str, task_id: str, *, timeout_s: int = 600,
                    max_turns: int = 40) -> RunResult:
-    kind, agent = "question", "legal"
+    kind, agent, language = "question", "legal", "ru"
     try:
         import json
         task = json.loads((root / "work" / "queue" / f"{task_id}.json").read_text("utf-8"))
         kind = task.get("kind", "question")
         agent = task.get("agent") or "legal"
+        language = (task.get("route") or {}).get("language") or "ru"
     except (OSError, ValueError):
         pass
     cmd = build_command(claude_bin, task_id, max_turns=max_turns, kind=kind,
@@ -124,6 +133,11 @@ async def run_task(root: Path, claude_bin: str, task_id: str, *, timeout_s: int 
     scrub_learning(root)
     answer_file = root / "outbox" / f"{task_id}.md"
     if answer_file.exists():
-        return RunResult(True, answer=answer_file.read_text("utf-8"))
+        answer = answer_file.read_text("utf-8")
+        if kind != "question":
+            return RunResult(True, answer=answer)
+        from ..verifier.gate import gate
+        answer, info = gate(root, task_id, answer, language=language)
+        return RunResult(True, answer=answer, verification=info)
     tail = (err or out or b"").decode("utf-8", "replace")[-300:]
     return RunResult(False, error=f"код {proc.returncode}, ответа нет. {tail}")
