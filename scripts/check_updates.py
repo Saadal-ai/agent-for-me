@@ -61,6 +61,8 @@ def pending_status(pending: list[dict], texts: dict[tuple[str, str], str]) -> li
     """Записи pending_changes.yaml, чья цитата уже есть в свежем тексте lex.uz."""
     out = []
     for entry in pending:
+        if "uz" in (entry.get("incorporated_in") or []):
+            continue  # узбекский уже с изменением; ждём русский перевод (сверка вручную, цитаты ru нет)
         for ch in entry.get("changes", []):
             q = ch.get("quote_uz")
             body = texts.get((entry["act"], "uz"))

@@ -3,6 +3,7 @@
   python -X utf8 scripts/load_lexuz.py            # все акты из agents/legal/sources.yaml (раздел acts)
   python -X utf8 scripts/load_lexuz.py --code KoAP
   python -X utf8 scripts/load_lexuz.py --from-raw  # без сети: из уже скачанных data/raw/lexuz/
+  python -X utf8 scripts/load_lexuz.py --missing   # только акты и языки, которых нет в базе (новое облако, свежий клон)
 Файлы, скачанные владельцем вручную, кладутся в data/raw/manual/<code>_<lang>.html и берутся с --from-raw.
 """
 from __future__ import annotations
@@ -89,28 +90,32 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--code")
     ap.add_argument("--from-raw", action="store_true")
+    ap.add_argument("--missing", action="store_true", help="пропустить акты и языки, которые уже есть в базе")
     a = ap.parse_args()
     cfg = yaml.safe_load((ROOT / "agents/legal/sources.yaml").read_text("utf-8"))
     con = store.connect(ROOT / store.DEFAULT_DB)
-    for act in cfg["acts"]:
-        if a.code and act["code"] != a.code:
-            continue
-        for lang, urls in act["urls"].items():
-            frags, meta, page = load_pages(act, lang, urls, from_raw=a.from_raw)
-            name = f"{act['code']}_{lang}"
-            url = meta["source_url"]
-            n = store.replace_act(con, act["code"], lang, [f.to_dict() for f in frags], meta)
-            arts = len({f.article for f in frags})
-            fut = meta["future_changes"] or "нет"
-            structure = act.get("structure", "articles")
-            export_markdown(act["code"], lang, frags, structure)
-            if structure == "points":
-                pts = len({f.article for f in frags if f.article[:1].isdigit()})
-                other = len({f.article for f in frags}) - pts
-                print(f"{name}: {pts} пунктов Правил, ещё {other} блоков (пункты постановления, приложения), "
-                      f"{n} частей; будущие редакции: {fut}")
-            else:
-                print(f"{name}: {arts} статей, {n} частей; будущие редакции: {fut}")
+    have = store.loaded_acts(con) if a.missing else set()
+    todo = [(act, lang) for act in cfg["acts"] if not a.code or act["code"] == a.code
+            for lang in act["urls"] if (act["code"], lang) not in have]
+    if a.missing:
+        print(f"нет в базе: {len(todo)} (акт, язык)" + (": " + ", ".join(f"{x['code']}_{l}" for x, l in todo) if todo else ""))
+    for act, lang in todo:
+        urls = act["urls"][lang]
+        frags, meta, page = load_pages(act, lang, urls, from_raw=a.from_raw)
+        name = f"{act['code']}_{lang}"
+        url = meta["source_url"]
+        n = store.replace_act(con, act["code"], lang, [f.to_dict() for f in frags], meta)
+        arts = len({f.article for f in frags})
+        fut = meta["future_changes"] or "нет"
+        structure = act.get("structure", "articles")
+        export_markdown(act["code"], lang, frags, structure)
+        if structure == "points":
+            pts = len({f.article for f in frags if f.article[:1].isdigit()})
+            other = len({f.article for f in frags}) - pts
+            print(f"{name}: {pts} пунктов Правил, ещё {other} блоков (пункты постановления, приложения), "
+                  f"{n} частей; будущие редакции: {fut}")
+        else:
+            print(f"{name}: {arts} статей, {n} частей; будущие редакции: {fut}")
     return 0
 
 
