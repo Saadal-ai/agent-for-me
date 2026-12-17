@@ -31,7 +31,9 @@ class Config:
     pause_between_runs_s: int = 30
     max_attempts: int = 3
     max_turns: int = 40
-    webapp_url: str = ""  # адрес мини-приложения (только https), пусто: кнопки приложения нет
+    webapp_url: str = ""
+    cloud_relay: bool = False  # ответы в мини-приложении через Telegram Serverless (docs/SERVERLESS.md)
+    cloud_poll_s: int = 20  # адрес мини-приложения (только https), пусто: кнопки приложения нет
 
     @property
     def webapp(self) -> str | None:
@@ -244,7 +246,8 @@ def laws_action(text: str, *, paused: bool, running: bool) -> tuple[str, str]:
                    "Итог пришлю. База сама не меняется.")
 
 
-def handle_text(text: str, *, state: State, queue: Queue, cfg: Config, chat_id: int | None = None) -> str:
+def handle_text(text: str, *, state: State, queue: Queue, cfg: Config, chat_id: int | None = None,
+                extra: dict | None = None) -> str:
     """Ответ бота на сообщение владельца. Вопросы ставятся в очередь, команды выполняются."""
     text = (text or "").strip()
     cmd = text.split(maxsplit=1)[0].split("@")[0].lower() if text.startswith("/") else ""
@@ -290,7 +293,9 @@ def handle_text(text: str, *, state: State, queue: Queue, cfg: Config, chat_id: 
                 "Если это всё же правовой вопрос, пришлите его так: /legal <вопрос>; "
                 "расчёт личных налогов: /finance <вопрос>.")
     agent = forced or (rt.agent if rt and rt.agent in ("legal", "finance") else "legal")
-    task = queue.enqueue(text, chat_id=chat_id, agent=agent, extra={"route": route_dict(rt)} if rt else None)
+    more = {"route": route_dict(rt)} if rt else {}
+    more.update(extra or {})
+    task = queue.enqueue(text, chat_id=chat_id, agent=agent, extra=more or None)
     if state.paused:
         when = "Отвечу, когда снимете паузу."
     elif not state.cli_path:
@@ -350,7 +355,7 @@ def log_stranger(root: Path, state: State) -> None:
     log.write_text(json.dumps(data, ensure_ascii=False, indent=1), "utf-8")
 
 
-async def process_one(*, root: Path, queue: Queue, state: State, cfg: Config, runner, send) -> str:
+async def process_one(*, root: Path, queue: Queue, state: State, cfg: Config, runner, send, on_finish=None) -> str:
     """Один шаг обработчика очереди. runner(task_id) -> RunResult, send(text, chat_id) -> отправка тому,
     кто задал вопрос (chat_id из задачи; None: всем разрешённым аккаунтам).
     Возвращает, что произошло (для журнала и тестов). Один запуск за раз обеспечивает вызывающий цикл."""
@@ -373,9 +378,13 @@ async def process_one(*, root: Path, queue: Queue, state: State, cfg: Config, ru
         queue.finish(task, "done", **answered_domain(task, res.answer))
         for part in split_message(res.answer):
             await send(part, chat)
+        if on_finish:
+            await on_finish(task, True, res.answer)
         return "done"
     if task["attempts"] >= cfg.max_attempts:
         queue.finish(task, "failed", error=res.error[:300])
+        if on_finish:
+            await on_finish(task, False, "")
         await send(f"Не смог ответить на задачу {task['id']} после {task['attempts']} попыток. "
                    "Задача в work/done/, разберу в ближайшей сессии.", chat)
         return "failed"

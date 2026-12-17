@@ -30,7 +30,11 @@
       own_q: "✍️ Свой вопрос", own_hint: "Напишите вопрос сообщением внизу.", skip: "Пропустить", ready: "Отправлю агенту такой вопрос:",
       ready2: "Можно дописать подробности сообщением или отправить.", send_agent: "✅ Отправить агенту", restart: "🔄 Начать заново",
       sent: "Отправлено. Ответ со ссылками на нормы придёт в чат с ботом, когда компьютер включён.", new_q: "Новый вопрос",
-      step: "Шаг", of: "из", type_ph: "Сообщение…", details: "Подробности", bytes: " байт.", fav_add: "В избранное", fav_del: "Убрать из избранного"},
+      step: "Шаг", of: "из", type_ph: "Сообщение…", details: "Подробности",
+      here: "📲 Ответ прямо здесь", here_dev: "🚧 В разработке: ответ прямо в приложении включится, когда Telegram даст доступ к Serverless. Пока нажмите «Отправить агенту», ответ придёт в чат с ботом.",
+      cloud_sent: "Принял вопрос. Ответ появится здесь, когда компьютер с агентом включён (обычно несколько минут).",
+      cloud_fail: "Не смог ответить на этот вопрос. Попробуйте переформулировать или спросите в чате с ботом.",
+      cloud_err: "Не получилось отправить: ", answer_tag: "не проверено специалистом", waiting: "⏳ Жду ответ…", bytes: " байт.", fav_add: "В избранное", fav_del: "Убрать из избранного"},
     uz: {app: "Mening yuristim", preview: "Ko'rish rejimi: sahifa Telegramdan ochilmagan, botga yuborish o'chirilgan.",
       tab_home: "Bosh sahifa", tab_ask: "So'rash", tab_calcs: "Hisob-kitob", tab_history: "Tarix",
       search: "🔎 Qidiruv: «jarima», «penya», «qaytarish»…", fav: "Saralangan", topics: "Barcha mavzular", recent: "Oxirgilar", empty: "Hozircha bo'sh.",
@@ -50,7 +54,11 @@
       own_q: "✍️ O'z savolim", own_hint: "Savolingizni pastda xabar qilib yozing.", skip: "O'tkazib yuborish", ready: "Agentga shunday savol yuboraman:",
       ready2: "Tafsilotlarni xabar qilib qo'shishingiz yoki yuborishingiz mumkin.", send_agent: "✅ Agentga yuborish", restart: "🔄 Qaytadan boshlash",
       sent: "Yuborildi. Normalarga havolali javob kompyuter yoqilganda bot chatiga keladi.", new_q: "Yangi savol",
-      step: "Qadam", of: "/", type_ph: "Xabar…", details: "Tafsilotlar", bytes: " bayt.", fav_add: "Saralanganga", fav_del: "Saralangandan olish"},
+      step: "Qadam", of: "/", type_ph: "Xabar…", details: "Tafsilotlar",
+      here: "📲 Javob shu yerda", here_dev: "🚧 Ishlab chiqilmoqda: ilova ichidagi javob Telegram Serverlessga ruxsat bergach yoqiladi. Hozircha «Agentga yuborish»ni bosing, javob bot chatiga keladi.",
+      cloud_sent: "Savol qabul qilindi. Javob agentli kompyuter yoqilganda shu yerda paydo bo'ladi (odatda bir necha daqiqa).",
+      cloud_fail: "Bu savolga javob bera olmadim. Boshqacha yozib ko'ring yoki bot chatida so'rang.",
+      cloud_err: "Yuborib bo'lmadi: ", answer_tag: "mutaxassis tekshirmagan", waiting: "⏳ Javob kutilmoqda…", bytes: " bayt.", fav_add: "Saralanganga", fav_del: "Saralangandan olish"},
   };
 
   function load(key, def) { try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? def : v; } catch (e) { return def; } }
@@ -62,6 +70,15 @@
   const L = (o, k) => (lang === "uz" && o[k + "_uz"]) || o[k];
 
   if (tg) { tg.ready(); tg.expand(); }
+  // Ответ прямо в приложении: только когда страница лежит на Telegram Serverless (app<id>.tgcloud.ai),
+  // там работают облачные функции ask/answers (папка serverless/). Иначе кнопка показывает «В разработке».
+  const cloud = inTelegram && tg.Serverless && typeof tg.Serverless.call === "function" && /\.tgcloud\.ai$/.test(location.hostname);
+  function call(name, input) {
+    return new Promise((resolve, reject) => {
+      try { tg.Serverless.call(name, input, (err, res) => err ? reject(err) : resolve(res)); }
+      catch (e) { reject({message: e && e.message || "call failed"}); }
+    });
+  }
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
   const norm = (s) => s.toLowerCase().replace(/ё/g, "е").replace(/[ʻʼ‘’`]/g, "'");
@@ -125,6 +142,7 @@
     document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === root));
     window.scrollTo(0, 0);
     mainButton(null, null);
+    chatHook = null;
     SCREENS[screen](arg);
   }
   const setTitle = (s) => { $("#title").textContent = s; document.title = s; };
@@ -166,7 +184,7 @@
     chat(arg) {
       setTitle(t("chat_title"));
       let st = load(K.chat, null);
-      if (!st || (arg && (arg.topic || arg.text)) || st.sent) st = newChat();
+      if (!st || (arg && (arg.topic || arg.text)) || (st.sent && !st.waiting)) st = newChat();
       if (arg && arg.topic) {
         const x = TOPICS.find((y) => y.id === arg.topic);
         if (x) { st.msgs.push({me: true, text: x.icon + " " + L(x, "title")}); pickTopic(st, x.id, !!arg.text); }
@@ -189,6 +207,10 @@
         else if (c.a === "opt") { st.msgs.push({me: true, text: c.l}); st.answers.push([c.q, c.l]); st.step++; nextStep(st); }
         else if (c.a === "skip") { st.msgs.push({me: true, text: c.l}); st.step++; nextStep(st); }
         else if (c.a === "send") { submit(); return; }
+        else if (c.a === "here") {
+          if (!cloud) { st.msgs.push({text: t("here_dev"), chips: st.msgs[st.msgs.length - 1].chips}); }
+          else { submitCloud(); return; }
+        }
         else if (c.a === "restart") st = newChat();
         paint();
       };
@@ -201,6 +223,20 @@
         send({type: "ask", text, agent: topic ? topic.agent : "auto", topic: st.topic}, {kind: "ask", text});
         paint();
       };
+      const submitCloud = () => {
+        const text = compose(st);
+        if (text.length < 5) { st.msgs.push({text: t("short")}); paint(); return; }
+        const topic = TOPICS.find((x) => x.id === st.topic);
+        st.msgs.forEach((m) => { delete m.chips; });
+        st.msgs.push({text: t("waiting")}); paint();
+        call("ask", {text, agent: topic ? topic.agent : "auto", topic: st.topic, lang}).then((res) => {
+          st.msgs.pop();
+          st.msgs.push({text: t("cloud_sent"), wait: res.id});
+          st.sent = true; st.waiting = (st.waiting || []).concat(res.id);
+          remember({kind: "ask", text}); paint(); poll();
+        }).catch((e) => { st.msgs.pop(); st.msgs.push({text: t("cloud_err") + (e.message || e.type || "?"), chips: [{l: t("here"), a: "here"}, {l: t("restart"), a: "restart"}]}); paint(); });
+      };
+      chatHook = (fresh) => { st = fresh; paint(); };
       view.innerHTML = `<div id="chat" class="chat"></div><div class="bar"><div id="pd"></div><div class="row">
         <textarea id="msg" rows="1" maxlength="1500" placeholder="${esc(t("type_ph"))}">${esc(load(K.draft, ""))}</textarea>
         <button id="go" class="go" aria-label="send">➤</button></div></div>`;
@@ -215,7 +251,7 @@
         ta.value = ""; ta.style.height = ""; localStorage.removeItem(K.draft); check();
         ready(st); paint();
       };
-      check(); paint();
+      check(); paint(); poll();
     },
     calcs() {
       setTitle(t("calcs"));
@@ -282,7 +318,38 @@
     st.ready = true;
     st.msgs = st.msgs.filter((m) => !m.summary); // одна сводка вопроса: старую убираем
     st.msgs.push({summary: true, html: true, text: `${esc(t("ready"))}<div class="quote">${esc(compose(st))}</div>${esc(t("ready2"))}`,
-      chips: [{l: t("send_agent"), a: "send"}, {l: t("restart"), a: "restart"}]});
+      chips: (cloud ? [{l: t("here"), a: "here"}] : [{l: t("send_agent"), a: "send"}, {l: t("here"), a: "here"}]).concat([{l: t("restart"), a: "restart"}])});
+  }
+
+  // Опрос облака, пока есть вопросы без ответа: ответ добавляется в чат пузырём.
+  let chatHook = null, polling = null;
+  function poll() {
+    const st = load(K.chat, null);
+    if (!cloud || !st || !(st.waiting || []).length || polling) return;
+    polling = setTimeout(() => {
+      call("answers", {}).then((res) => {
+        polling = null;
+        const cur = load(K.chat, null);
+        if (!cur) return;
+        let changed = false;
+        for (const it of res.items || []) {
+          if (!(cur.waiting || []).includes(it.id) || (it.status !== "answered" && it.status !== "failed")) continue;
+          cur.waiting = cur.waiting.filter((x) => x !== it.id);
+          cur.msgs = cur.msgs.filter((m) => m.wait !== it.id);
+          cur.msgs.push(it.status === "answered"
+            ? {html: true, text: esc(it.answer).replace(/\n/g, "<br>") + `<div><span class="tag warn">${esc(t("answer_tag"))}</span></div>`}
+            : {text: t("cloud_fail")});
+          changed = true;
+        }
+        if (changed) {
+          if (!cur.waiting.length) cur.msgs[cur.msgs.length - 1].chips = [{l: t("new_q"), a: "restart"}];
+          save(K.chat, cur);
+          tg.HapticFeedback && tg.HapticFeedback.notificationOccurred("success");
+          if (chatHook && stack.length && stack[stack.length - 1][0] === "chat") chatHook(cur);
+        }
+        poll();
+      }).catch(() => { polling = null; setTimeout(poll, 20000); });
+    }, 8000);
   }
 
   function field(f) {

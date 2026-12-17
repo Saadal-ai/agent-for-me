@@ -1,0 +1,14 @@
+{
+  "name": "my-lawyer-cloud",
+  "private": true,
+  "type": "module",
+  "description": "Облачная часть мини-приложения на Telegram Serverless: вопросы и ответы для вкладки «Чат». См. docs/SERVERLESS.md",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node --check tgcloud/lib/relay.js && node --check tgcloud/lib/store.js && node --check tgcloud/endpoints/ask.js && node --check tgcloud/endpoints/answers.js && node --check tgcloud/tasks/relay.js",
+    "test": "node --test tests/relay.test.js"
+  },
+  "devDependencies": {
+    "@tgcloud/cli": "0.3.0"
+  }
+}

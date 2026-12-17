@@ -6,3 +6,5 @@ pause_between_runs_s: 30
 max_attempts: 3
 max_turns: 40
 webapp_url: ""              # мини-приложение (webapp/, docs/WEBAPP.md): https-адрес после публикации; пусто: кнопки нет
+cloud_relay: false          # ответы в мини-приложении через Telegram Serverless (docs/SERVERLESS.md); нужен TGCLOUD_TOKEN в .env
+cloud_poll_s: 20            # как часто ПК забирает вопросы из облака, секунд
