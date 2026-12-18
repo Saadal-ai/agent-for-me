@@ -230,6 +230,24 @@ COMMANDS_LATER = {"/usage", "/report", "/research"}
 FORCED = {"/legal": "legal", "/finance": "finance"}
 
 
+def full_answer(root: Path, arg: str = "") -> str:
+    """/full [id]: полный разбор с цитатами и метками к короткому ответу (outbox/<id>.md рядом с <id>.tg.md).
+    Без id: последний ответ, у которого есть короткая версия."""
+    out = root / "outbox"
+    arg = (arg or "").strip()
+    if arg:
+        if not re.fullmatch(r"[\w.-]{1,80}", arg):
+            return "Не понял номер задачи."
+        p = out / f"{arg}.md"
+        return p.read_text("utf-8") if p.exists() else f"Полного ответа {arg} нет."
+    shorts = sorted(out.glob("*.tg.md"), key=lambda q: q.stat().st_mtime, reverse=True) if out.exists() else []
+    for sp in shorts:
+        p = sp.with_name(sp.name[:-len(".tg.md")] + ".md")
+        if p.exists():
+            return p.read_text("utf-8")
+    return "Пока нет ответа с подробным разбором."
+
+
 def laws_action(text: str, *, paused: bool, running: bool) -> tuple[str, str]:
     """Команда /laws: ("last", "") показать итог последней проверки, ("run", ответ) запустить проверку
     lex.uz в фоне, ("reply", ответ) только ответить. Решение без сети и без модели."""
@@ -279,7 +297,7 @@ def handle_text(text: str, *, state: State, queue: Queue, cfg: Config, chat_id: 
     if forced:
         text = text.split(maxsplit=1)[1] if len(text.split(maxsplit=1)) > 1 else ""
     elif cmd:
-        return ("Не знаю такой команды. Есть: /app /status /queue /pause /resume /review /laws /quality /legal <вопрос> "
+        return ("Не знаю такой команды. Есть: /app /status /queue /pause /resume /review /laws /quality /full /legal <вопрос> "
                 "/finance <вопрос>.")
     if not text:
         return "Пустой вопрос."

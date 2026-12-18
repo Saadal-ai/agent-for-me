@@ -31,6 +31,7 @@ def main(argv=None) -> int:
     tc = sub.add_parser("toc"); tc.add_argument("code"); tc.add_argument("--lang", default="ru")
     tc.add_argument("--grep", default=None, help="регулярное выражение по заголовку или главе")
     c = sub.add_parser("check"); c.add_argument("file"); c.add_argument("--lang", default=None)
+    c.add_argument("--full", default=None, help="полный ответ, если file это версия для Telegram (.tg.md)")
     b = sub.add_parser("brv"); b.add_argument("date"); b.add_argument("multiple", nargs="?", type=float)
     cd = sub.add_parser("cards"); cd.add_argument("task_id")
     rs = sub.add_parser("research-apply"); rs.add_argument("file")
@@ -235,8 +236,18 @@ def main(argv=None) -> int:
                   f"вступает: {ch['in_force']}. Часть кодекса {ch['part_code']}: {ch['summary']}")
         return 0
     if args.cmd == "check":
-        qlang = args.lang or ("uz" if Path(args.file).name.endswith(".uz.md") else "ru")  # язык цитат по имени файла
-        res = check_answer(con, Path(args.file).read_text("utf-8"), quote_language=qlang)
+        qlang = args.lang or ("uz" if Path(args.file).name.endswith((".uz.md", ".uz.tg.md")) else "ru")  # язык цитат по имени файла
+        fpath = Path(args.file)
+        full = Path(args.full) if args.full else (fpath.with_name(fpath.name[:-len(".tg.md")] + ".md")
+                                                  if fpath.name.endswith(".tg.md") else None)
+        if full is not None:
+            from .core.verifier.citations import check_short
+            if not full.exists():
+                print(f"Нет полного ответа {full}: версия для Telegram проверяется только вместе с ним")
+                return 2
+            res = check_short(con, fpath.read_text("utf-8"), full.read_text("utf-8"), quote_language=qlang)
+        else:
+            res = check_answer(con, fpath.read_text("utf-8"), quote_language=qlang)
         print(f"Ссылок: {len(res.citations)}, найдено в базе: {sum(c['found'] for c in res.citations)}")
         for w in dict.fromkeys(res.warnings): print("  ⚠", w)
         for e in res.errors: print("  ✗", e)

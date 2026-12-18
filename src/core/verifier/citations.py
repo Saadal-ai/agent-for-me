@@ -113,3 +113,62 @@ def check_answer(con, answer: str, *, quote_language: str = "ru") -> CheckResult
     if not res.citations:
         res.errors.append("в ответе нет ни одной ссылки на норму")
     return res
+
+
+# --- Короткая версия для Telegram (решение 17.12.2026, сравнение с Opus) ---
+# Владелец читает ответ в мессенджере. Полный разбор с цитатами и метками остаётся в outbox/<id>.md
+# и проходит обе проверки; короткая версия outbox/<id>.tg.md это пересказ полного для человека.
+# Новых фактов в ней быть не может: каждое число и каждая ссылка должны быть в полном ответе.
+TG_MAX = 3500
+TG_SOFT = 2200
+TAG_RE = re.compile(r"\[(?:T[123]|\?)\]")
+_NUM_RE = re.compile(r"\d[\d\u00a0\u202f ]*\d|\d")
+
+
+def numbers(text: str) -> set[str]:
+    """Числа текста без разделителей разрядов («2 200 000» -> «2200000»), без номеров в ссылках [..]."""
+    text = CITE_RE.sub(" ", text)
+    text = re.sub(r"(?m)^\s*\d+[.)]\s", " ", text)  # номера пунктов списка
+    out = set()
+    for m in _NUM_RE.finditer(text):
+        raw = m.group(0)
+        # «до 20 км/ч» и «2 200 000»: разряды по три цифры склеиваем, остальное делим по пробелу
+        chunks = re.split(r"[\u00a0\u202f ]", raw)
+        cur = chunks[0]
+        for c in chunks[1:]:
+            if len(c) == 3 and c.isdigit():
+                cur += c
+            else:
+                out.add(cur); cur = c
+        out.add(cur)
+    return {n for n in out if n}
+
+
+def _cite_keys(con, text: str, quote_language: str) -> set[tuple]:
+    keys = set()
+    for m in CITE_RE.finditer(text):
+        code = CODE_ALIASES[re.sub(r"\s+", "", m.group("code").lower())]
+        art = m.group("art")
+        if m.group("appl"):
+            art = _APPL_ALIASES[m.group("appl").lower()] + art
+        keys.add((code, art.lower(), m.group("part") or m.group("part2")))
+    return keys
+
+
+def check_short(con, short: str, full: str, *, quote_language: str = "ru") -> CheckResult:
+    res = check_answer(con, short, quote_language=quote_language)
+    if TAG_RE.search(short):
+        res.errors.append("в версии для Telegram не должно быть меток [T1]/[?]: неуверенность пишите словами")
+    if len(short) > TG_MAX:
+        res.errors.append(f"версия для Telegram длиннее {TG_MAX} знаков ({len(short)}): сократите")
+    elif len(short) > TG_SOFT:
+        res.warnings.append(f"версия для Telegram {len(short)} знаков: лучше до {TG_SOFT}")
+    full_keys = _cite_keys(con, full, quote_language)
+    full_arts = {(c, a) for c, a, _ in full_keys}
+    for k in sorted(_cite_keys(con, short, quote_language), key=str):
+        if k not in full_keys and (k[2] is not None or (k[0], k[1]) not in full_arts):
+            res.errors.append(f"ссылка {k[0]} {k[1]}" + (f" ч. {k[2]}" if k[2] else "") + " есть только в версии для Telegram, а в полном ответе нет")
+    extra = sorted(numbers(short) - numbers(full), key=lambda s: (len(s), s))
+    if extra:
+        res.errors.append("числа есть только в версии для Telegram, а в полном (проверенном) ответе нет: " + ", ".join(extra[:10]))
+    return res

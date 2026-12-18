@@ -55,6 +55,9 @@ def build_prompt(task_id: str, kind: str = "question", agent: str = "legal") -> 
         f"в work/verify/{task_id}.json строго так: "
         '{"verdict": "pass" или "fail", "issues": [{"claim": "...", "problem": "..."}], "rounds": N}. '
         "Без этого файла владелец увидит, что смысловой проверки не было. "
+        f"Затем шаг 6b навыка: короткая версия для Telegram в outbox/{task_id}.tg.md (её владелец и увидит), "
+        f"проверка .venv/Scripts/python.exe -X utf8 -m src.cli check outbox/{task_id}.tg.md до ПРОЙДЕНО "
+        "и verifier для неё (замечания по короткой версии тоже впиши в issues того же файла вердикта). "
         "Человека для подтверждений нет: если нужно действие вне разрешённого, не делай его, а напиши об этом "
         "в ответе вопросом владельцу. Ничего не удаляй, в интернет не ходи."
     )
@@ -136,8 +139,10 @@ async def run_task(root: Path, claude_bin: str, task_id: str, *, timeout_s: int 
         answer = answer_file.read_text("utf-8")
         if kind != "question":
             return RunResult(True, answer=answer)
-        from ..verifier.gate import gate
+        from ..verifier.gate import gate, pick_short
+        answer, short_info = pick_short(root, task_id, answer, language=language)
         answer, info = gate(root, task_id, answer, language=language)
+        info.update(short_info)
         return RunResult(True, answer=answer, verification=info)
     tail = (err or out or b"").decode("utf-8", "replace")[-300:]
     return RunResult(False, error=f"код {proc.returncode}, ответа нет. {tail}")
