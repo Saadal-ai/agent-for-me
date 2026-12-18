@@ -125,9 +125,14 @@ TAG_RE = re.compile(r"\[(?:T[123]|\?)\]")
 _NUM_RE = re.compile(r"\d[\d\u00a0\u202f ]*\d|\d")
 
 
-def numbers(text: str) -> set[str]:
-    """Числа текста без разделителей разрядов («2 200 000» -> «2200000»), без номеров в ссылках [..]."""
-    text = CITE_RE.sub(" ", text)
+def numbers(text: str, *, keep_cites: bool = False) -> set[str]:
+    """Числа текста без разделителей разрядов («2 200 000» -> «2200000»).
+    Номера в ссылках [..] не считаются, кроме keep_cites (полный ответ: «статья 125 КоАП» в короткой
+    версии допустима, если полный ответ ссылается на ст. 125)."""
+    if keep_cites:
+        text = CITE_RE.sub(lambda m: " " + re.sub(r"[\[\]^.]", " ", m.group(0)) + " ", text)
+    else:
+        text = CITE_RE.sub(" ", text)
     text = re.sub(r"(?m)^\s*\d+[.)]\s", " ", text)  # номера пунктов списка
     out = set()
     for m in _NUM_RE.finditer(text):
@@ -157,6 +162,8 @@ def _cite_keys(con, text: str, quote_language: str) -> set[tuple]:
 
 def check_short(con, short: str, full: str, *, quote_language: str = "ru") -> CheckResult:
     res = check_answer(con, short, quote_language=quote_language)
+    # короткой версии ссылки в [..] не обязательны: статьи можно назвать словами («статья 125 КоАП»)
+    res.errors = [e for e in res.errors if e != "в ответе нет ни одной ссылки на норму"]
     if TAG_RE.search(short):
         res.errors.append("в версии для Telegram не должно быть меток [T1]/[?]: неуверенность пишите словами")
     if len(short) > TG_MAX:
@@ -168,7 +175,7 @@ def check_short(con, short: str, full: str, *, quote_language: str = "ru") -> Ch
     for k in sorted(_cite_keys(con, short, quote_language), key=str):
         if k not in full_keys and (k[2] is not None or (k[0], k[1]) not in full_arts):
             res.errors.append(f"ссылка {k[0]} {k[1]}" + (f" ч. {k[2]}" if k[2] else "") + " есть только в версии для Telegram, а в полном ответе нет")
-    extra = sorted(numbers(short) - numbers(full), key=lambda s: (len(s), s))
+    extra = sorted(numbers(short) - numbers(full, keep_cites=True), key=lambda s: (len(s), s))
     if extra:
         res.errors.append("числа есть только в версии для Telegram, а в полном (проверенном) ответе нет: " + ", ".join(extra[:10]))
     return res

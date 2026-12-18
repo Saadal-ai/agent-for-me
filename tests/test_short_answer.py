@@ -62,3 +62,11 @@ def test_full_command(tmp_path):
     assert full_answer(tmp_path) == FULL
     assert full_answer(tmp_path, "T9") == FULL
     assert "не понял" in full_answer(tmp_path, "../etc").lower()
+
+
+def test_short_may_name_articles_in_prose(con):
+    short = "**Нет, без понятых нельзя** (статья 289 КоАП).\nЖалоба 10 дней.\nНе проверено специалистом.\n"
+    r = check_short(con, short, FULL)
+    assert r.ok, r.errors
+    r = check_short(con, short.replace("289", "290"), FULL)
+    assert any("290" in e for e in r.errors)
