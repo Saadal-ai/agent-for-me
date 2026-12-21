@@ -26,7 +26,7 @@ from .core.verifier.citations import check_answer
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="src.cli")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    s = sub.add_parser("search"); s.add_argument("query"); s.add_argument("--lang"); s.add_argument("-k", type=int, default=8)
+    s = sub.add_parser("search"); s.add_argument("query"); s.add_argument("--lang"); s.add_argument("-k", type=int, default=15)
     a = sub.add_parser("article"); a.add_argument("code"); a.add_argument("article"); a.add_argument("--lang", default="ru")
     tc = sub.add_parser("toc"); tc.add_argument("code"); tc.add_argument("--lang", default="ru")
     tc.add_argument("--grep", default=None, help="регулярное выражение по заголовку или главе")
