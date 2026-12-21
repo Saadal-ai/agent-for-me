@@ -55,6 +55,11 @@ def replace_act(con: sqlite3.Connection, code: str, language: str, frags: list[d
     return len(frags)
 
 
+def loaded_acts(con: sqlite3.Connection) -> set[tuple[str, str]]:
+    """Пары (код, язык), по которым в базе есть хотя бы один фрагмент."""
+    return {(r[0], r[1]) for r in con.execute("SELECT DISTINCT code, language FROM fragments")}
+
+
 def get_part(con, code: str, article: str, part: int | None = None, language: str = "ru"):
     q = "SELECT * FROM fragments WHERE code=? AND article=? AND language=?"
     args: list = [code, article, language]

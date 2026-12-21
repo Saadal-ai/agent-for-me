@@ -190,6 +190,12 @@ def main(argv=None) -> int:
         return 0
 
     con = store.connect()
+    if args.cmd in ("search", "article", "toc", "check") and not store.loaded_acts(con):
+        # Свежий клон или новое облако: файл базы не хранится в git. Пустая база дала бы «ничего не найдено»
+        # и ответ без норм, поэтому падаем громко и говорим, что сделать.
+        print("ОШИБКА: база законов пуста (knowledge/laws/laws.sqlite не в git). "
+              "Загрузите акты: python -X utf8 scripts/load_lexuz.py --missing", file=sys.stderr)
+        return 3
     if args.cmd == "search":
         lang = args.lang or detect_language(args.query)
         for r in search(con, args.query, language=lang, k=args.k):
@@ -231,8 +237,10 @@ def main(argv=None) -> int:
             mark = " [неофиц. перевод]" if r["unofficial_translation"] else ""
             print(f"  ч. {r['part']}{mark}: {r['text']}")
         from .core.pending import pending_for
-        for ch in pending_for(args.code, args.article):
-            print(f"  ВНИМАНИЕ: принято изменение, в тексте базы его ещё нет: {ch['law']} ({ch['source_url']}), "
+        for ch in pending_for(args.code, args.article, language=args.lang):
+            where = ("в официальном узбекском тексте оно уже есть (откройте --lang uz), в этом переводе ещё нет"
+                     if "uz" in ch["incorporated_in"] else "в тексте базы его ещё нет")
+            print(f"  ВНИМАНИЕ: принято изменение, {where}: {ch['law']} ({ch['source_url']}), "
                   f"вступает: {ch['in_force']}. Часть кодекса {ch['part_code']}: {ch['summary']}")
         return 0
     if args.cmd == "check":
