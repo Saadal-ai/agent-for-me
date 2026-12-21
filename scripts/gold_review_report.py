@@ -15,11 +15,22 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from src.core.conductor import DOMAIN_OF_CODE, DOMAIN_TITLES  # noqa: E402
 from src.core.knowledge import store  # noqa: E402
 
 GOLD = ROOT / "agents/legal/gold/gold.jsonl"
 OUT = ROOT / "reports/for_review_legal.md"
-NAMES = {"KoAP": "КоАП", "PDD": "ПДД", "OVD": "Закон «Об органах внутренних дел»"}
+NAMES = {"KoAP": "КоАП", "PDD": "ПДД", "OVD": "Закон «Об органах внутренних дел»", "UK": "УК", "UPK": "УПК",
+         "KAS": "КАС (Кодекс об административном судопроизводстве)", "TK": "Трудовой кодекс", "NK": "Налоговый кодекс",
+         "GRK": "Гражданский кодекс", "SK": "Семейный кодекс", "GPK": "ГПК", "EPK": "ЭПК", "KONST": "Конституция",
+         "ZPP": "Закон «О защите прав потребителей»", "OSAGO": "Закон об ОСАГО", "POSOB": "Положение о пособиях",
+         "POSOB2": "Положение о пособиях (2)", "TORG": "Правила розничной торговли (ПКМ № 75)",
+         "DPS": "Положение о взаимоотношениях ДПС с участниками движения (ПКМ № 975)",
+         "ZDD": "Закон «О дорожном движении»", "STOY": "Положение о штрафстоянках (ПКМ № 149)",
+         "PROK": "Закон «О прокуратуре»", "OBR": "Закон «Об обращениях»",
+         "SELF": "Перечень видов деятельности самозанятых (ПФ-50, прил. 2)"}
+RISK_ORDER = {"high": 0, "medium": 1, "low": 2}
+RISK_RU = {"high": "высокий", "medium": "средний", "low": "низкий"}
 
 
 def cite_label(code: str, art: str, part: int) -> str:
@@ -29,6 +40,8 @@ def cite_label(code: str, art: str, part: int) -> str:
         if art.startswith("прил"):
             return f"ПДД, приложение {art[4:]}, ч. {part}"
         return f"ПДД, п. {art}, ч. {part}"
+    if code == "SELF":
+        return f"{NAMES[code]}, п. {art}"
     return f"{NAMES.get(code, code)}, ст. {art}, ч. {part}"
 
 
@@ -40,11 +53,11 @@ def main() -> int:
     lines = [
         "# Эталонные вопросы юридического агента: на проверку юристу",
         "",
-        f"Сформировано: {date.today():%d.%m.%Y}. Тема: остановка сотрудником и штрафы (Узбекистан).",
+        f"Сформировано: {date.today():%d.%m.%Y}. Право Узбекистана: административное, уголовное, трудовое, налоговое, гражданское и семейное.",
         f"Всего: {len(recs)} (ru {lang['ru']}, uz {lang['uz']}); train {split['train']}, dev {split['dev']}, test {split['test']}.",
         "",
         "Статус всех вопросов: **не проверено специалистом** (`verified: false`). Вопросы составлены по текстам",
-        "норм из базы (lex.uz), кроме двух реальных вопросов владельца. Узбекские формулировки также нужно",
+        "норм из базы (lex.uz), кроме реальных вопросов владельца (owner-…). Узбекские формулировки также нужно",
         "проверить носителем языка. Суммы в БРВ: 412 000 сум с 01.08.2025 (УП-91), 440 000 сум с 01.09.2026 (УП-115).",
         "",
         "Что проверить по каждому вопросу:",
@@ -52,15 +65,33 @@ def main() -> int:
         "2. Верны ли утверждения «ответ обязан сказать».",
         "3. Правильно ли перечислено то, что агент должен честно пометить как неизвестное.",
         "",
+        "Вопросы сгруппированы по отраслям; внутри отрасли сначала высокий риск (задержание, уголовное",
+        "преследование), их стоит проверить первыми. Если времени мало: достаточно разделов «высокий риск».",
+        "",
     ]
+    dom = lambda r: DOMAIN_OF_CODE.get(r["expected_citations"][0].split()[0], "admin") if r["expected_citations"] else "admin"
+    by_dom = Counter(dom(r) for r in recs)
+    risk = Counter(r["risk"] for r in recs)
+    lines += ["| отрасль | вопросов |", "|---|---|"] + [f"| {DOMAIN_TITLES[d]} | {n} |" for d, n in by_dom.most_common()]
+    lines += ["", f"Риск: высокий {risk['high']}, средний {risk['medium']}, низкий {risk['low']}.", ""]
+    order = list(DOMAIN_TITLES)
+    recs.sort(key=lambda r: (order.index(dom(r)), RISK_ORDER.get(r["risk"], 3), r["id"]))
+    cur = None
     for r in recs:
-        lines += [f"## {r['id']} ({r['lang']}, {r['split']}, риск: {r['risk']}, источник: {r['origin']})", "",
+        if (dom(r), r["risk"]) != cur:
+            cur = (dom(r), r["risk"])
+            lines += [f"# {DOMAIN_TITLES[cur[0]][0].upper() + DOMAIN_TITLES[cur[0]][1:]}: риск {RISK_RU.get(cur[1], cur[1])}", ""]
+        lines += [f"## {r['id']} ({r['lang']}, {r['split']}, риск: {RISK_RU.get(r['risk'], r['risk'])}, источник: {r['origin']})", "",
                   f"**Вопрос:** {r['question']}", "", "**Ожидаемые нормы:**", ""]
         for c in r["expected_citations"]:
             code, rest = c.split(" ", 1)
             art, part = rest.split(":")
             rows = store.get_part(con, code, art, int(part), language=r["lang"])
-            text = rows[0]["text"] if rows else "НЕТ В БАЗЕ"
+            if not rows and r["lang"] != "uz":  # акт только на узбекском (перечень самозанятых ПФ-50)
+                rows = store.get_part(con, code, art, int(part), language="uz")
+                text = (rows[0]["text"] + " (официальный текст только на узбекском)") if rows else "НЕТ В БАЗЕ"
+            else:
+                text = rows[0]["text"] if rows else "НЕТ В БАЗЕ"
             if len(text) > 400:
                 text = text[:400] + "…"
             lines.append(f"- {cite_label(code, art, int(part))}: «{text}»")
