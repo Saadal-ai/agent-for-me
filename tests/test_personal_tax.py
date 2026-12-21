@@ -72,6 +72,8 @@ def test_pending_changes_listed():
     from src.core.pending import pending_for
     assert any("пеня" in c["quote_uz"].lower() for c in pending_for("NK", "110") if "quote_uz" in c)
     assert pending_for("NK", "9999") == []
+    assert pending_for("NK", "110", language="uz") == []  # узбекский текст уже с изменением
+    assert pending_for("NK", "110", language="ru")
 
 
 def test_exempt_limits_match_law_text():

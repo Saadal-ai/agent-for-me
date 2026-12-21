@@ -38,7 +38,7 @@ def check(root: Path = ROOT) -> list[tuple[bool, str, str]]:
         need = [(a["code"], lang) for a in acts for lang in a["act_id"]]
         lack = sorted({c for c, l in need if (c, l) not in have})
         add(not lack, f"база законов: {len({c for c, _ in have})} актов" + (f", нет: {', '.join(lack)}" if lack else ""),
-            "загрузить недостающие: " + " ; ".join(rf".venv\Scripts\python.exe -X utf8 scripts\load_lexuz.py --code {c}" for c in lack))
+            r"загрузить недостающие: .venv\Scripts\python.exe -X utf8 scripts\load_lexuz.py --missing")
 
     env = read_dotenv(root / ".env")
     add((root / ".env").exists(), ".env " + ("есть" if (root / ".env").exists() else "нет"), "создать из .env.example (docs/TELEGRAM.md, шаг 3)")

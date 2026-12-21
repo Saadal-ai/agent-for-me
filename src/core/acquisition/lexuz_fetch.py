@@ -9,6 +9,7 @@ import hashlib
 import json
 import ssl
 import time
+import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -32,7 +33,11 @@ class FetchError(RuntimeError):
     pass
 
 
-def fetch(url: str, out_dir: Path, name: str, *, timeout: int = 120) -> tuple[Path, dict]:
+RETRIES = 3          # всего попыток при сетевом сбое (обрыв соединения, таймаут); не при ответе сервера
+RETRY_PAUSE_S = 10   # пауза перед повтором растёт: 10, 20 с
+
+
+def _get(url: str, timeout: int):
     global _last_request
     wait = MIN_DELAY_S - (time.monotonic() - _last_request)
     if wait > 0:
@@ -40,11 +45,22 @@ def fetch(url: str, out_dir: Path, name: str, *, timeout: int = 120) -> tuple[Pa
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
         with urllib.request.urlopen(req, timeout=timeout, context=_ssl_context()) as r:
-            body = r.read()
-            final_url = r.geturl()
-            status = r.status
+            return r.read(), r.geturl(), r.status
     finally:
         _last_request = time.monotonic()
+
+
+def fetch(url: str, out_dir: Path, name: str, *, timeout: int = 120) -> tuple[Path, dict]:
+    for attempt in range(1, RETRIES + 1):
+        try:
+            body, final_url, status = _get(url, timeout)
+            break
+        except urllib.error.HTTPError:
+            raise  # сервер ответил ошибкой: не долбим повторами
+        except (urllib.error.URLError, ConnectionError, TimeoutError) as e:
+            if attempt == RETRIES:
+                raise FetchError(f"{url}: сеть недоступна после {RETRIES} попыток ({e})") from e
+            time.sleep(RETRY_PAUSE_S * attempt)
     if status != 200 or "404" in final_url:
         raise FetchError(f"{url}: статус {status}, итоговый адрес {final_url}")
     if len(body) < 50_000:

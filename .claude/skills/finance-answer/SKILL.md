@@ -4,6 +4,7 @@ description: Расчёт налогов владельца (Узбекиста�
 ---
 # Ответ финансового агента (pilot, личные налоги и налоги бизнеса)
 
+0. **База на месте.** Если `src.cli search` или `article` пишет «база законов пуста», сначала `python -X utf8 scripts/load_lexuz.py --missing`.
 1. **Числа считает код, не ты.** Никакой арифметики в голове. Команды:
    - `python -X utf8 -m src.cli calc ndfl <доход> [--kind dividends_interest]`
    - `python -X utf8 -m src.cli calc property <кадастровая_стоимость> <площадь_м2> [--village] [--business] [--months N] [--coef K]`
