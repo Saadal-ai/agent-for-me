@@ -49,6 +49,9 @@ CITE_RE = re.compile(
     r"(?P<art>\d+(?:\^\d+)?|терм|atama|атама)\.?(?:-modda|-модда|-band|-банд)?"
     r"(?:\s*(?:ч\.|p\.|:)\s*(?P<part>\d+)|\s*,?\s*(?P<part2>\d+)-(?:qism|қисм))?"
     r"(?P<lang>\s*\((?:ru|uz)\))?\]", re.I)
+# Скобка, похожая на ссылку, но не распознанная CITE_RE (например, диапазон «ч. 6–8»), молча не проверялась
+# бы: считаем это ошибкой (урок 22.12.2026).
+CITE_LIKE_RE = re.compile(r"\[[^\[\]\n]{0,40}?\b(?:ст\.|п\.|art\.)\s*\d[^\[\]\n]{0,40}\]", re.I)
 UZ_ONLY_CODES = {"NSBU21", "NSBU5", "NSBU4", "SELF"}
 QUOTE_RE = re.compile(r"«([^»]{15,})»")
 # «Не проверял» про то, что можно найти в базе: агент обязан поискать (раздел 11; урок 17.12.2026).
@@ -86,6 +89,11 @@ def check_answer(con, answer: str, *, quote_language: str = "ru") -> CheckResult
     res = CheckResult()
     for ln, line in enumerate(answer.splitlines(), 1):
         cites = list(CITE_RE.finditer(line))
+        known = {m.span() for m in cites}
+        for m in CITE_LIKE_RE.finditer(line):
+            if m.span() not in known:
+                res.errors.append(f"строка {ln}: ссылка не распознана и не проверена: {m.group(0)}; "
+                                  "одна часть в одних скобках: [ГК ст. 1 ч. 2], [ГК ст. 1 ч. 3]; диапазон: [… ч. 6]–[… ч. 8]")
         parts_text: list[str] = []
         for m in cites:
             code = CODE_ALIASES[re.sub(r"\s+", "", m.group("code").lower())]

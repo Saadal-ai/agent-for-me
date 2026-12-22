@@ -79,3 +79,12 @@ def test_bank_law_embedded_edition():
     assert store.get_part(con, "BANK", "1", 1, language="ru")[0]["text"].startswith("Целью настоящего Закона")
     r = check_answer(con, "[ЗОБ ст. 66 ч. 1], [ББФТҚ 66-модда 1-қисм (uz)]")
     assert r.ok, r.errors
+
+
+def test_range_citation_is_rejected_not_silently_skipped():
+    from src.core.verifier.citations import check_answer
+    con = _con()
+    for bad in ("[КоАП ст. 128 ч. 1–2]", "[КоАП ст. 128 ч. 1, ч. 2]"):
+        res = check_answer(con, f"Норма {bad}.")
+        assert not res.ok and any("не распознана" in e for e in res.errors), bad
+    assert check_answer(con, "Норма [КоАП ст. 128 ч. 1]–[КоАП ст. 128 ч. 2].").ok
