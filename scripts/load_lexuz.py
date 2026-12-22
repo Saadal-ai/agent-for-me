@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -42,6 +43,9 @@ def export_markdown(code: str, lang: str, frags, structure: str = "articles") ->
         (out / f"{art.replace('^', '_')}.md").write_text("\n".join(lines) + "\n", "utf-8")
 
 
+REPEALED_RE = re.compile(r"(?:Акт утратил силу|Ҳужжат кучини йўқотган|Hujjat kuchini yo.qotgan)(?:&nbsp;|\s)*[\d.]*")
+
+
 def load_pages(act: dict, lang: str, urls, *, from_raw: bool = False, raw_dir: Path = RAW):
     """Скачать (или взять из raw_dir) и разобрать все страницы акта на одном языке.
     Возвращает (фрагменты, meta первой страницы, склеенный html)."""
@@ -62,6 +66,11 @@ def load_pages(act: dict, lang: str, urls, *, from_raw: bool = False, raw_dir: P
         else:
             path, meta = fetch(url, raw_dir, name)
         page = path.read_text("utf-8")
+        m = REPEALED_RE.search(page)
+        if m:
+            # 22.12.2026: ПКМ № 845 (прописка) был загружен как действующий, хотя утратил силу 06.05.2026
+            raise ValueError(f"{name}: акт утратил силу ({re.sub(r'<[^>]+>|&nbsp;', ' ', m.group(0)).strip()}); "
+                             "найдите новый акт и замените адрес в sources.yaml")
         part = parse_act(page, code=act["code"], act_id=act_id, language=lang,
                          source_url=url, fetched_at=meta["fetched_at"],
                          edition_date=meta["fetched_at"][:10],

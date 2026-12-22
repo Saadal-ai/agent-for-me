@@ -108,9 +108,24 @@ def test_mkd_and_registration_acts():
     from src.core.retrieval.search import search
     from src.core.verifier.citations import check_answer
     con = store.connect()
-    if not (store.get_part(con, "MKD", "1", language="ru") and store.get_part(con, "PROP", "1", language="ru")):
+    if not (store.get_part(con, "MKD", "1", language="ru") and store.get_part(con, "PROP", "1", language="uz")):
         pytest.skip("MKD, PROP не загружены")
-    r = check_answer(con, "[ЗУМД ст. 1 ч. 1], [КУБТҚ 1-modda 1-qism (uz)], [ПКМ845 п. 1 ч. 1], [ВМҚ845 1-банд 1-қисм (uz)]")
+    r = check_answer(con, "[ЗУМД ст. 1 ч. 1], [КУБТҚ 1-modda 1-qism (uz)], [ВМҚ224 1-банд 1-қисм (uz)]")
     assert r.ok, r.errors
-    hits = search(con, "снять с регистрации бывшего мужа, который не живёт в квартире", k=15)
+    hits = search(con, "sobiq erimni kvartiradan ro'yxatdan chiqarish", language="uz", k=15)
     assert any(h["code"] == "PROP" for h in hits)
+
+
+def test_mkd_rules_uz_only_and_repealed_guard():
+    from src.core.knowledge import store
+    from src.core.verifier.citations import check_answer
+    import importlib.util
+    con = store.connect()
+    if not store.get_part(con, "MKDR", "1", language="uz"):
+        pytest.skip("MKDR не загружен")
+    assert check_answer(con, "[МКДҚ 1-банд 1-қисм (uz)]").ok
+    spec = importlib.util.spec_from_file_location("load_lexuz", Path(__file__).resolve().parents[1] / "scripts/load_lexuz.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert mod.REPEALED_RE.search("<div>Акт утратил силу&nbsp;06.05.2026</div>")
+    assert mod.REPEALED_RE.search("Ҳужжат кучини йўқотган&nbsp;06.05.2026")
