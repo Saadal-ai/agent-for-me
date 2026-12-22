@@ -71,6 +71,9 @@ def load_pages(act: dict, lang: str, urls, *, from_raw: bool = False, raw_dir: P
             # 22.12.2026: ПКМ № 845 (прописка) был загружен как действующий, хотя утратил силу 06.05.2026
             raise ValueError(f"{name}: акт утратил силу ({re.sub(r'<[^>]+>|&nbsp;', ' ', m.group(0)).strip()}); "
                              "найдите новый акт и замените адрес в sources.yaml")
+        if lang == "ru" and "Текст акта приводится на узбекском языке" in page:
+            raise ValueError(f"{name}: русского текста нет (lex.uz: «Текст акта приводится на узбекском языке»); "
+                             "оставьте в sources.yaml только uz")
         part = parse_act(page, code=act["code"], act_id=act_id, language=lang,
                          source_url=url, fetched_at=meta["fetched_at"],
                          edition_date=meta["fetched_at"][:10],
