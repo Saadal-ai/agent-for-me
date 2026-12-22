@@ -101,3 +101,16 @@ def test_housing_land_enforcement_acts_cited():
     r = check_answer(con, "[ЖилК ст. 1 ч. 1], [ЗемК ст. 30 ч. 1], [ЗИСА ст. 52 ч. 1], [УЖК 1-modda 1-qism (uz)], "
                           "[ЕрК 30-modda 1-qism (uz)], [СҲИТҚ 52-modda 1-qism (uz)]")
     assert r.ok, r.errors
+
+
+def test_mkd_and_registration_acts():
+    from src.core.knowledge import store
+    from src.core.retrieval.search import search
+    from src.core.verifier.citations import check_answer
+    con = store.connect()
+    if not (store.get_part(con, "MKD", "1", language="ru") and store.get_part(con, "PROP", "1", language="ru")):
+        pytest.skip("MKD, PROP не загружены")
+    r = check_answer(con, "[ЗУМД ст. 1 ч. 1], [КУБТҚ 1-modda 1-qism (uz)], [ПКМ845 п. 1 ч. 1], [ВМҚ845 1-банд 1-қисм (uz)]")
+    assert r.ok, r.errors
+    hits = search(con, "снять с регистрации бывшего мужа, который не живёт в квартире", k=15)
+    assert any(h["code"] == "PROP" for h in hits)
