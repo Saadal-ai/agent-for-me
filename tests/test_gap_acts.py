@@ -44,3 +44,26 @@ def test_penalty_points_table():
     rows = [p["text"] for p in store.get_part(con, "BALL", "прил2", language="uz")]
     red = [t for t in rows if t.startswith("128^4")]
     assert red and red[0].endswith("| 1")  # проезд на запрещающий сигнал: 1 балл
+
+
+def test_credit_acts_citations():
+    from src.core.knowledge import store
+    from src.core.verifier.citations import check_answer
+    con = store.connect()
+    if not (store.get_part(con, "NPL", "218", language="ru") and store.get_part(con, "KRED", "16^1", language="ru")
+            and store.get_part(con, "MFO", "33", language="ru")):
+        pytest.skip("NPL, KRED, MFO не загружены")
+    r = check_answer(con, "[ЗН ст. 218 ч. 1], [ЗОКИ ст. 16^1 ч. 1], [ЗНКО ст. 33 ч. 9], [ТҚТҚ 218-модда 1-қисм (uz)]")
+    assert r.ok, r.errors
+    assert [c["code"] for c in r.citations] == ["NPL", "KRED", "MFO", "NPL"]
+
+
+def test_narrow_acts_do_not_crowd_civil_code():
+    from src.core.knowledge import store
+    from src.core.retrieval.search import search
+    con = store.connect()
+    if not store.get_part(con, "NPL", "218", language="ru"):
+        pytest.skip("NPL не загружен")
+    codes = [r["code"] for r in search(con, "Через сколько лет нельзя будет взыскать долг через суд?", k=15)]
+    assert "NPL" not in codes[:5]
+    assert "KRED" in [r["code"] for r in search(con, "как поставить запрет на получение кредитов на моё имя", k=3)]
