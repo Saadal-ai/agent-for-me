@@ -17,3 +17,12 @@ for who in S:
     print(who, {k:round(sum(v)/len(v),1) for k,v in S[who].items()}, 'sum_err',sum(S[who]['nerr']))
 b=sum(S['bot']['total'])/len(S['bot']['total']); o=sum(S['opus']['total'])/len(S['opus']['total'])
 print('wins',wins,'lost-points ratio (opus/bot)',round((100-o)/(100-b),2))
+
+import re
+ser={'bot':0,'opus':0}; mi={'bot':0,'opus':0}
+for r in rows:
+    x=m[r['qid']]; y='bot' if x=='opus' else 'opus'
+    for lab,who in (('X',x),('Y',y)):
+        for e in r[lab].get('errors',[]):
+            (mi if re.search(r'мелк|не ошибка|шум',e,re.I) else ser)[who]+=1
+print('errors serious',ser,'minor',mi)
