@@ -114,7 +114,7 @@ def parse_act(page_html: str, *, code: str, act_id: str, language: str, source_u
     if structure == "std_points":
         return parse_std_points(page_html, code=code, act_id=act_id, language=language, source_url=source_url,
                                 fetched_at=fetched_at, edition_date=edition_date, min_points=min_articles,
-                                appendix=appendix)
+                                appendix=appendix, tables=appendix_table)
     if structure == "accounts":
         return parse_accounts(page_html, code=code, act_id=act_id, language=language, source_url=source_url,
                               fetched_at=fetched_at, edition_date=edition_date, min_accounts=min_articles)
@@ -428,16 +428,41 @@ def parse_accounts(page_html: str, *, code: str, act_id: str, language: str, sou
 STD_POINT_RE = re.compile(r"^(\d+(?:\^\d+)?)\.\s")
 
 
+def _html_table_rows(page_html: str, elem_id: str) -> list[str]:
+    """Строки таблицы из блока lex.uz с данным id: ячейки через « | », шапка остаётся первой строкой.
+    Строка с меньшим числом ячеек (rowspan у первого столбца) получает первую ячейку из строки выше."""
+    m = re.search(r'id="' + re.escape(elem_id) + r'".*?(<table.*?</table>)', page_html, re.S)
+    if not m:
+        return []
+    rows, width, prev_first = [], 0, ""
+    for tr in re.findall(r"<tr.*?</tr>", m.group(1), re.S):
+        cells = [clean(c) for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", tr, re.S)]
+        cells = [c for c in cells if c]
+        if not cells:
+            continue
+        width = max(width, len(cells))
+        if len(cells) < width and prev_first:
+            cells = [prev_first] + cells
+        prev_first = cells[0]
+        rows.append(" | ".join(cells))
+    return rows
+
+
 def parse_std_points(page_html: str, *, code: str, act_id: str, language: str, source_url: str,
-                     fetched_at: str, edition_date: str = "", min_points: int = 1, appendix: int = 1) -> list[Fragment]:
+                     fetched_at: str, edition_date: str = "", min_points: int = 1, appendix: int = 1,
+                     tables: bool = False) -> list[Fragment]:
     """Национальный стандарт (НСБУ) в приложении № 1 к приказу: «статья» = пункт стандарта («12.»),
     части = сам пункт и абзацы под ним до следующего пункта; заголовок статьи = глава («2-боб. …»).
     Текст приказа до приложения и следующие приложения (список утративших силу актов) не берутся.
     appendix: какое по счёту приложение брать (постановление КМ с несколькими положениями: каждое свой код).
-    Пометка lex.uz «Неофициальный перевод» над документом ставит флаг перевода всем частям."""
+    Пометка lex.uz «Неофициальный перевод» над документом ставит флаг перевода всем частям.
+    tables: приложения к самому Положению («низомга 2-илова»), идущие сразу за ним, с таблицей
+    становятся псевдостатьями «прил1», «прил2»… (номер = номер приложения к Положению), часть = строка
+    таблицы (ячейки через « | »; пустая первая ячейка строки берёт значение из строки выше: rowspan)."""
     frags: list[Fragment] = []
     chapter, cur, part, appl = "", None, 0, 0
     form = ""
+    table_art, table_title = "", ""
     unofficial_doc = False
     for cls, elem_id, text in iter_blocks(page_html):
         if not text:
@@ -448,7 +473,23 @@ def parse_std_points(page_html: str, *, code: str, act_id: str, language: str, s
         if cls == "APPL_BANNER_LANDSCAPE_TITLE":
             appl += 1
             if appl > appendix and frags:
-                break
+                own = re.search(r"(\d+)\s*-?\s*(?:ИЛОВА|илова|ilova|ILOVA|приложение|ПРИЛОЖЕНИЕ)", text)
+                if not (tables and own and ("низом" in text.lower() or "nizom" in text.lower() or "положени" in text.lower())):
+                    break
+                table_art = "прил" + own.group(1)
+            continue
+        if tables and appl > appendix:
+            if cls == "ACT_TITLE_APPL":
+                table_title = text
+            if cls == "TABLE_STD":
+                rows = _html_table_rows(page_html, elem_id)
+                for i, row in enumerate(rows, 1):
+                    f = Fragment(code=code, act_id=act_id, article=table_art, article_title=f"Приложение. {table_title}",
+                                 part=i, text=row, language=language, source_url=source_url, fetched_at=fetched_at,
+                                 chapter=f"Приложение. {table_title}", elem_id=elem_id, edition_from=edition_date,
+                                 unofficial_translation=unofficial_doc)
+                    f.hash = hashlib.sha256(row.encode("utf-8")).hexdigest()[:16]
+                    frags.append(f)
             continue
         if appl != appendix:
             continue
