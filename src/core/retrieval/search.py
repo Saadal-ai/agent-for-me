@@ -142,6 +142,13 @@ SYNONYMS_RU = {
     "ничего не нарушил": "основания остановки транспортного средства сотрудником ДПС",
     "без причин": "необоснованная остановка основания остановки",
     "парфюм": "парфюмерно-косметические товары",
+    # 22.12.2026: кредиты и долги граждан (ЗРУ-301, ЗРУ-763)
+    "запрет на получение кредит": "запрет на заключение кредитной сделки",
+    "запрет на кредит": "запрет на заключение кредитной сделки",
+    "кредитная истори": "кредитная история кредитный отчет",
+    "банкрот": "признание физического лица банкротом",
+    "не могу платить кредит": "просрочка возврата кредита неустойка",
+    "не могу платить": "неисполнение денежного обязательства просрочка",
 }
 
 # То же для узбекского (ключ и фраза в любой графике; сравнение после normalize).
@@ -204,7 +211,7 @@ SECONDARY_WEIGHT = 0.6
 # ГК и СК огромны и написаны общими словами: без гражданских или семейных слов в вопросе их вес понижается.
 CIVIL_CODES = {"GRK", "SK", "TORG", "TORG2", "TORG3"}
 CIVIL_WEIGHT = 0.3
-CIVIL_RE = re.compile(r"долг|займ|занял|одолжил|расписк|договор|аренд|залог|задаток|наследств|наследни|завещан|развод|"
+CIVIL_RE = re.compile(r"долг|займ|кредит|банк|ломбард|kredit|кредит|bank|занял|одолжил|расписк|договор|аренд|залог|задаток|наследств|наследни|завещан|развод|"
                       r"алимент|брак|супруг|муж|жена|опек|усынов|купл|продаж|покупк|неустойк|убытк|ущерб|возмещ|"
                       r"собственност|имуществ|дарени|подар|гаранти|возврат товар|моральн|бракован|дефект|завещ|qarz|ijara|nikoh|ajrash|meros|vasiyat|"
                       r"потребител|магазин|do.?kon|дўкон|страхов|осаго|iste.?molchi|истеъмолчи|sug.?urta|суғурта|жени|замуж|фамили|доверенност|ishonchnoma|ишончнома|ota-ona|ота-она|"
@@ -220,9 +227,13 @@ STOY_RE = re.compile(r"штраф\w*\s*(?:стоянк|площадк)|штра�
 NARROW_ACTS = {
     "GOSP": re.compile(r"пошлин|госпошлин|davlat\s*boj|давлат\s*бож|boj|бож", re.I),
     "BALL": re.compile(r"балл|ball|балл", re.I),
+    "NPL": re.compile(r"банкрот|неплат[её]жеспособ|не могу платить|не (?:могу|в состоянии) (?:вернуть|погасить)|долг\w* (?:больше|не)|bankrot|to.?lovga qobiliyatsiz|тўловга қобилиятсиз", re.I),
+    "KRED": re.compile(r"кредитн\w* (?:истори|информац|бюро|отч)|kredit tarix|кредит тарих|запрет\w* на (?:получени\w* |оформлени\w* )?кредит|самозапрет|o.?z-o.?ziga taqiq|ўз-ўзига тақиқ", re.I),
+    "MFO": re.compile(r"микро|ломбард|микрозайм|микрокредит|mikro|lombard|ломбард", re.I),
     "ZPRD": re.compile(r"реб[её]н|дет[еяи]|несовершеннолет|подрост|bola|бола|voyaga|вояга|o.?smir|ўсмир", re.I),
 }
 NARROW_WEIGHT = 0.5
+NARROW_WEIGHT_OF = {"NPL": 0.3}  # закон о неплатёжеспособности: 1 700 частей о долгах, вытеснял ГК о давности
 NARROW_BOOST = 2.0  # вопрос прямо про пошлину или баллы: свой акт выше процессуальных кодексов
 COURT_RE = re.compile(r"суд|иск|конституц|апелляц|кассац|sud|da.?vo|даъво|konstitutsiya|конституция", re.I)
 
@@ -333,11 +344,11 @@ def search(con, query: str, *, language: str = "ru", code: str | None = None, k:
     civil_damp = not CIVIL_RE.search(query)
     stoy_damp = not STOY_RE.search(query)
     narrow_damp = {c for c, rx in NARROW_ACTS.items() if not rx.search(query)}
-    narrow_boost = {c for c in ("GOSP", "BALL") if c not in narrow_damp}
+    narrow_boost = {c for c in ("GOSP", "BALL", "NPL", "KRED", "MFO") if c not in narrow_damp}
     factor = lambda r: (SECONDARY_WEIGHT if damp and r["code"] in SECONDARY_CODES else 1.0) * \
         (CIVIL_WEIGHT if civil_damp and r["code"] in CIVIL_CODES else 1.0) * \
         (STOY_WEIGHT if stoy_damp and r["code"] in STOY_CODES else 1.0) * \
-        (NARROW_WEIGHT if r["code"] in narrow_damp else NARROW_BOOST if r["code"] in narrow_boost else 1.0)
+        (NARROW_WEIGHT_OF.get(r["code"], NARROW_WEIGHT) if r["code"] in narrow_damp else NARROW_BOOST if r["code"] in narrow_boost else 1.0)
     rows.sort(key=lambda r: (-coverage(r) * factor(r), r["score"]))
     # Разнообразие: не больше per_article фрагментов одной статьи, иначе одна длинная статья
     # (перечень пунктов) занимает всю выдачу и соседние нужные статьи не попадают в k.
