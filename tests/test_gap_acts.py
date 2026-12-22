@@ -67,3 +67,15 @@ def test_narrow_acts_do_not_crowd_civil_code():
     codes = [r["code"] for r in search(con, "Через сколько лет нельзя будет взыскать долг через суд?", k=15)]
     assert "NPL" not in codes[:5]
     assert "KRED" in [r["code"] for r in search(con, "как поставить запрет на получение кредитов на моё имя", k=3)]
+
+
+def test_bank_law_embedded_edition():
+    from src.core.knowledge import store
+    from src.core.verifier.citations import check_answer
+    con = store.connect()
+    if not store.get_part(con, "BANK", "66", language="ru"):
+        pytest.skip("BANK не загружен")
+    # статья 1 новой редакции, а не «Статья 1. Внести в Закон…» закона-обёртки ЗРУ-580
+    assert store.get_part(con, "BANK", "1", 1, language="ru")[0]["text"].startswith("Целью настоящего Закона")
+    r = check_answer(con, "[ЗОБ ст. 66 ч. 1], [ББФТҚ 66-модда 1-қисм (uz)]")
+    assert r.ok, r.errors

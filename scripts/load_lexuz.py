@@ -71,7 +71,8 @@ def load_pages(act: dict, lang: str, urls, *, from_raw: bool = False, raw_dir: P
         if act.get("embedded_edition"):
             # Закон «о внесении изменений», утверждающий новую редакцию: сначала идут статьи самого
             # закона-обёртки (поручения, вступление в силу), потом новая редакция с её статьи 1.
-            start = next(i for i, f in enumerate(part) if f.article == "1")
+            # У обёртки бывают свои «Статья 1–3» (ЗРУ-580 к Закону «О банках»): берём последнее начало статьи 1.
+            start = [i for i, f in enumerate(part) if f.article == "1" and f.part == 1][-1]
             part = part[start:]
         frags += part
         pages.append(page)
