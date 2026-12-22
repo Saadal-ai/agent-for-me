@@ -120,7 +120,7 @@ def check_answer(con, answer: str, *, quote_language: str = "ru") -> CheckResult
 # и проходит обе проверки; короткая версия outbox/<id>.tg.md это пересказ полного для человека.
 # Новых фактов в ней быть не может: каждое число и каждая ссылка должны быть в полном ответе.
 TG_MAX = 3500
-TG_SOFT = 2200
+TG_SOFT = 2000
 TAG_RE = re.compile(r"\[(?:T[123]|\?)\]")
 _NUM_RE = re.compile(r"\d[\d\u00a0\u202f ]*\d|\d")
 
