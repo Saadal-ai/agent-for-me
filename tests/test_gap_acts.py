@@ -88,3 +88,16 @@ def test_range_citation_is_rejected_not_silently_skipped():
         res = check_answer(con, f"Норма {bad}.")
         assert not res.ok and any("не распознана" in e for e in res.errors), bad
     assert check_answer(con, "Норма [КоАП ст. 128 ч. 1]–[КоАП ст. 128 ч. 2].").ok
+
+
+def test_housing_land_enforcement_acts_cited():
+    from src.core.knowledge import store
+    from src.core.verifier.citations import check_answer
+    con = store.connect()
+    if not (store.get_part(con, "ZHK", "1", language="ru") and store.get_part(con, "ZEMK", "30", language="ru")
+            and store.get_part(con, "ISP", "52", language="ru")):
+        pytest.skip("ZHK, ZEMK, ISP не загружены")
+    assert store.get_part(con, "ISP", "52", 1, language="ru")[0]["text"].startswith("Взыскание по исполнительным документам")
+    r = check_answer(con, "[ЖилК ст. 1 ч. 1], [ЗемК ст. 30 ч. 1], [ЗИСА ст. 52 ч. 1], [УЖК 1-modda 1-qism (uz)], "
+                          "[ЕрК 30-modda 1-qism (uz)], [СҲИТҚ 52-modda 1-qism (uz)]")
+    assert r.ok, r.errors

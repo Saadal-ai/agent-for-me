@@ -231,6 +231,9 @@ NARROW_ACTS = {
     "KRED": re.compile(r"кредитн\w* (?:истори|информац|бюро|отч)|kredit tarix|кредит тарих|запрет\w* на (?:получени\w* |оформлени\w* )?кредит|самозапрет|o.?z-o.?ziga taqiq|ўз-ўзига тақиқ", re.I),
     "BANK": re.compile(r"банк|bank|вклад|депозит|omonat|омонат", re.I),
     "MFO": re.compile(r"микро|ломбард|микрозайм|микрокредит|mikro|lombard|ломбард", re.I),
+    "ZHK": re.compile(r"жил|перепланир|переустрой|несущ|подъезд|xonadon|хонадон|uy-joy|уй-жой|ko.?p qavatli|кўп қаватли", re.I),
+    "ZEMK": re.compile(r"земел|участ|дач|огород|межа|забор|yer\b|ер\b|er uchast|tomorqa|томорқа|dala hovli|дала ҳовли", re.I),
+    "ISP": re.compile(r"исполнит|пристав|бюро принуд|взыскан|арест\w* (?:имущ|счет|счёт|карт)|ijro|ижро|undir|ундир|mib|миб", re.I),
     "ZPRD": re.compile(r"реб[её]н|дет[еяи]|несовершеннолет|подрост|bola|бола|voyaga|вояга|o.?smir|ўсмир", re.I),
 }
 NARROW_WEIGHT = 0.5

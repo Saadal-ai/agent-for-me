@@ -292,3 +292,24 @@ acts:
     urls:
       ru: https://lex.uz/docs/4581971   # 22.12.2026: заголовок проверен
       uz: https://lex.uz/docs/4581969
+  - code: ZHK
+    title: Жилищный кодекс Республики Узбекистан от 24.12.1998
+    min_articles: 130
+    act_id: {ru: "106134", uz: "106136"}
+    urls:
+      ru: https://lex.uz/docs/106134   # 22.12.2026: заголовок проверен
+      uz: https://lex.uz/docs/106136
+  - code: ZEMK
+    title: Земельный кодекс Республики Узбекистан от 30.04.1998
+    min_articles: 80
+    act_id: {ru: "149947", uz: "152653"}
+    urls:
+      ru: https://lex.uz/docs/149947   # 22.12.2026: заголовок проверен; русский текст неофициальный перевод
+      uz: https://lex.uz/docs/152653
+  - code: ISP
+    title: Закон Республики Узбекистан «Об исполнении судебных актов и актов иных органов» от 29.08.2001 № 258-II
+    min_articles: 80
+    act_id: {ru: "13896", uz: "26477"}
+    urls:
+      ru: https://lex.uz/docs/13896   # 22.12.2026: заголовок проверен
+      uz: https://lex.uz/docs/26477
