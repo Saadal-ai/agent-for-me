@@ -94,7 +94,7 @@ def test_work_accident_citations(con):
 
 def test_playbook_citations_exist(con):
     text = "".join((ROOT / "agents/legal/playbooks" / f).read_text(encoding="utf-8") for f in ("labor_dismissal.md", "business.md"))
-    cites = re.findall(r"\[(?:ПКМ505|ПКМ177|ЗСОР|КоАП ст\. 49\^2)[^\]]*\]", text)
+    cites = re.findall(r"\[(?:ПКМ505|ПКМ177|ПКМ66|ПКМ704|ЗСОР|КоАП ст\. 49\^2)[^\]]*\]", text)
     assert len(cites) > 15
     r = check_answer(con, ", ".join(cites))
     assert r.ok, r.errors
@@ -131,3 +131,25 @@ def test_employer_insurance_search(con, q, lang):
 
 def test_osago_is_not_employer_insurance(con):
     assert not {"SOTR", "SOTRP"} & {h["code"] for h in search(con, "езжу без страховки, какой штраф за ОСАГО", k=8)}
+
+
+def test_business_registration_citations(con):
+    r = check_answer(con, "[ПКМ66 п. 6^1 ч. 2], [ВМҚ66 20-банд 1-қисм (uz)], [ПКМ704 п. 38 ч. 1 (uz)]")
+    assert r.ok, r.errors
+    assert not check_answer(con, "[ПКМ66 п. 999 ч. 1]").ok
+
+
+@pytest.mark.parametrize("q,lang,code", [
+    ("как открыть ИП, нужна ли печать", "ru", "REGB"),
+    ("отказали в регистрации ООО, что делать", "ru", "REGB"),
+    ("хочу закрыть фирму, сколько это займёт", "ru", "LIKV"),  # акт только на узбекском
+    ("YaTT ochish uchun ro'yxatdan qanday o'taman?", "uz", "REGB"),
+    ("Firmamni yopmoqchiman, qancha vaqt ketadi?", "uz", "LIKV"),
+])
+def test_business_registration_search(con, q, lang, code):
+    assert code in [h["code"] for h in search(con, q, language=lang, k=8)]
+
+
+@pytest.mark.parametrize("q", ["магазин закрылся и не вернул деньги за товар", "как зарегистрировать машину", "открыли уголовное дело"])
+def test_not_business_registration(con, q):
+    assert not {"REGB", "LIKV"} & {h["code"] for h in search(con, q, k=8)}
