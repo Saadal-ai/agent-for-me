@@ -24,5 +24,7 @@ for r in rows:
     x=m[r['qid']]; y='bot' if x=='opus' else 'opus'
     for lab,who in (('X',x),('Y',y)):
         for e in r[lab].get('errors',[]):
+            # 23.12.2026: судьи иногда пишут в errors «Ошибок нет. Проверено: ...»; это не ошибка
+            if re.match(r'\s*(ошибок нет|существенн\w* ошиб\w* нет|нет ошибок|непровер)',e,re.I): continue
             (mi if re.search(r'мелк|мелоч|не ошибка|шум',e,re.I) else ser)[who]+=1
 print('errors serious',ser,'minor',mi)
