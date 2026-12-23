@@ -272,6 +272,9 @@ STOY_RE = re.compile(r"штраф\w*\s*(?:стоянк|площадк)|штра�
 WORK_ACCIDENT_RE = re.compile(r"несчастн\w* случа|производственн\w* травм|травм\w*[^.?!]{0,40}(?:(?:на|во время) работ|производств|стройк|цех|завод)|(?:на|во время) (?:работ|производств|стройк|смен)\w*[^.?!]{0,60}(?:травм|упал|слома(?:л|ла|ли)? (?:себе )?(?:рук|ног|пал|реб|позв|спин|ключиц|шею)|порез|обжег|обжёг|покалеч|ударил\w* током)|(?:упал|слома(?:л|ла|ли)? (?:себе )?(?:рук|ног|пал|реб|позв|спин|ключиц|шею)|порез|обжег|обжёг|покалеч)\w*[^.?!]{0,30}(?:на|во время) (?:работ|производств|стройк|смен)|акт\w* н-?1|трудов\w* увечь|профзаболеван|профессиональн\w* заболеван|baxtsiz hodisa|бахтсиз ҳодиса|(?:ishda|qurilishda|sexda|zavodda|ишда|қурилишда|цехда)[^.?!]{0,60}(?:yiqil|sindir|jarohat|shikast|йиқил|синдир|жароҳат|шикаст)|mehnatda mayib|меҳнатда майиб|kasb kasalli|касб касалли", re.I)
 # страхование ответственности работодателя: ЗРУ-210 и Правила ПКМ № 177; не ОСАГО
 WORK_INSURANCE_RE = re.compile(r"(?:страхов\w*|застрахов\w*|полис)[^.?!]{0,60}(?:работник|сотрудник|работодател|персонал|рабочих)|(?:работник|сотрудник|работодател|персонал|рабочих)[^.?!]{0,60}(?:страхов|застрахов|полис)|аннуитет|(?:ish beruvchi|xodim|ishchi)[^.?!]{0,60}(?:sug.?urta)|sug.?urta[^.?!]{0,60}(?:ish beruvchi|xodim|ishchi)|(?:иш берувчи|ходим|ишчи)[^.?!]{0,60}суғурта|суғурта[^.?!]{0,60}(?:иш берувчи|ходим|ишчи)", re.I)
+# лицензии: Единое положение ПКМ № 80 с паспортами; такси, автобусы и международные грузы отдельно, ПКМ № 636
+LICENSE_RE = re.compile(r"лиценз|litsenzi", re.I)
+CARRIER_RE = re.compile(r"(?:лиценз|разрешен|самозанят|litsenzi)[^.?!]{0,60}(?:такси|таксист|перевоз|автобус|маршрутк|грузоперевоз|taksi|tashish|ташиш)|(?:такси|таксист|перевоз|автобус|маршрутк|taksi|tashish|ташиш)[^.?!]{0,60}(?:лиценз|разрешен|самозанят|litsenzi)|лицензионн\w* карточк|litsenziya varaqa|лицензия варақа", re.I)
 # регистрация и закрытие бизнеса: ПКМ № 66 и ПКМ № 704 (второй только на узбекском)
 _BIZ = r"(?:фирм|компани|\bооо\b|\bип\b|предпринимател|предприяти|бизнес|юрлиц|юридическ\w* лиц)"
 _BIZ_UZ = r"(?:firma|kompaniya|mchj|\byatt\b|tadbirkor|biznes|korxona|фирма|компания|мчж|\bятт\b|тадбиркор|бизнес|корхона)"
@@ -319,6 +322,8 @@ NARROW_ACTS = {
     "REGB": BIZ_REG_RE,
     "LIKV": BIZ_CLOSE_RE,
     "ENST": re.compile(r"\bенст\b|единая национальная система труда|(?:зарегистр|регистр)\w* (?:\w+ )?трудов\w* договор|электронн\w* трудов|трудов\w* книжк|yagona milliy mehnat|ягона миллий меҳнат|mehnat daftarcha|меҳнат дафтарча", re.I),
+    "LICP": LICENSE_RE,
+    "LICT": CARRIER_RE,
     "RAZR": re.compile(r"тасдиқнома|рухсатнома|tasdiqnoma|ruxsatnoma|разрешительн\w* документ", re.I),
     "PKRED": re.compile(r"потребительск\w* кредит|рассрочк|кредит на (?:покупку|товар)|iste'mol krediti|истеъмол кредити|muddatli to'lov", re.I),
     "PERV": re.compile(r"такси|таксист|автобус|маршрутк|проезд|перевозчик|taksi|avtobus", re.I),
@@ -336,7 +341,7 @@ NARROW_ACTS = {
 }
 NARROW_WEIGHT = 0.5
 NARROW_WEIGHT_OF = {"NPL": 0.3}  # закон о неплатёжеспособности: 1 700 частей о долгах, вытеснял ГК о давности
-NARROW_POOL_CODES = ("OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "SOTR", "SOTRP", "REGB", "LIKV", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH")
+NARROW_POOL_CODES = ("OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "SOTR", "SOTRP", "REGB", "LIKV", "LICP", "LICT", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH")
 NARROW_POOL = 10
 NARROW_BOOST = 2.0  # вопрос прямо про пошлину или баллы: свой акт выше процессуальных кодексов
 COURT_RE = re.compile(r"суд|иск|конституц|апелляц|кассац|sud|da.?vo|даъво|konstitutsiya|конституция", re.I)
@@ -369,9 +374,23 @@ UZ_ONLY_TRIGGERS = {"SELF": re.compile(r"самозанят", re.I),
                     "RAZR": re.compile(r"иностран\w* (?:работник|рабоч|сотрудник|специалист|граждан|повар)|работник\w*[- ]иностран|нанять иностран", re.I),
                     # ПКМ № 505 от 22.09.2026: русского текста на lex.uz нет
                     "NSCH": WORK_ACCIDENT_RE, "NSCH2": WORK_ACCIDENT_RE,
+                    "LICP": LICENSE_RE, "LICT": CARRIER_RE,
                     "LIKV": BIZ_CLOSE_RE}  # ПКМ № 704: русского текста нет
-UZ_ONLY_BASE = {"NSCH": "baxtsiz hodisa tekshirish dalolatnoma ish beruvchi", "NSCH2": "sog'lig'iga yetkazilgan ziyon o'rnini qoplash",
+UZ_ONLY_BASE = {"LICT": "yo'lovchilarni tashish faoliyati litsenziya varaqalari", "NSCH": "baxtsiz hodisa tekshirish dalolatnoma ish beruvchi", "NSCH2": "sog'lig'iga yetkazilgan ziyon o'rnini qoplash",
                 "LIKV": "ixtiyoriy tugatish to'g'risida qaror ro'yxatdan o'tkazuvchi organ"}
+# Слова русского вопроса → название паспорта лицензии (ПКМ № 80). Без вида деятельности паспорт не ищем.
+LICENSE_UZ = {
+    "аптек": "dori vositalari va tibbiy buyumlarni chakana realizatsiya qilish", "лекарств": "farmatsevtika faoliyati dori vositalari",
+    "фармацевт": "farmatsevtika faoliyati", "клиник": "tibbiy faoliyat", "медицин": "tibbiy faoliyat", "стоматолог": "tibbiy faoliyat",
+    "врач": "tibbiy faoliyat", "школ": "nodavlat ta'lim xizmatlari", "детск": "nodavlat ta'lim xizmatlari maktabgacha",
+    "садик": "nodavlat ta'lim xizmatlari maktabgacha", "университет": "nodavlat ta'lim xizmatlari oliy", "образоват": "nodavlat ta'lim xizmatlari",
+    "туризм": "turizm faoliyati", "турист": "turizm faoliyati", "турфирм": "turizm faoliyati", "турагент": "turizm faoliyati",
+    "алкогол": "alkogol mahsulotlarining ulgurji savdosi", "ветеринар": "veterinariya faoliyati", "концерт": "konsert-tomosha faoliyati",
+    "удобрен": "mineral o'g'itlar", "пестицид": "o'simliklarni himoya qilish kimyoviy vositalar", "страхов": "sug'urta faoliyati",
+    "архитект": "arxitektura-shaharsozlik hujjatlarini ishlab chiqish", "цветн": "rangli metall parcha", "металлолом": "qora metall parcha",
+    "черн": "qora metall parcha", "телекоммуник": "telekommunikatsiyalar tarmoqlarini", "провайдер": "telekommunikatsiyalar tarmoqlarini",
+    "трудоустройств": "xususiy bandlik agentliklari", "альпинизм": "sanoat alpinizmi", "оружи": "fuqaroviy va xizmat quroli",
+}
 RU_UZ_TERMS = {
     "иностран": "chet el fuqarosi mehnat faoliyati tasdiqnoma",
     "оформл": "rasmiylashtirilmagan ishga qabul qilish", "акт": "N-1 shaklidagi dalolatnoma",
@@ -391,6 +410,11 @@ def _uz_only_hits(con, query: str, k: int) -> list:
     out = []
     for code_, rx in UZ_ONLY_TRIGGERS.items():
         if not rx.search(low):
+            continue
+        if code_ == "LICP":
+            kinds = [v for key, v in LICENSE_UZ.items() if key in low]
+            if kinds:
+                out += search(con, f"{kinds[0]} litsenziya nomi", language="uz", code=code_, k=k)
             continue
         uzq = " ".join(v for key, v in RU_UZ_TERMS.items() if key in low)
         uzq = f"{UZ_ONLY_BASE.get(code_, '')} {uzq}".strip()
@@ -470,7 +494,8 @@ def search(con, query: str, *, language: str = "ru", code: str | None = None, k:
     civil_damp = not CIVIL_RE.search(query)
     stoy_damp = not STOY_RE.search(query)
     narrow_damp = {c for c, rx in NARROW_ACTS.items() if not rx.search(asked)}
-    narrow_boost = {c for c in ("OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "SOTR", "SOTRP", "REGB", "LIKV", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "GOSP", "BALL", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "NPL", "KRED", "MFO", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH") if c not in narrow_damp}
+    # LICP без усиления: положение повторяет закон ЗРУ-701 и вытесняло его статьи (23.12.2026)
+    narrow_boost = {c for c in ("OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "SOTR", "SOTRP", "REGB", "LIKV", "LICT", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "GOSP", "BALL", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "NPL", "KRED", "MFO", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH") if c not in narrow_damp}
     factor = lambda r: (SECONDARY_WEIGHT if damp and r["code"] in SECONDARY_CODES else 1.0) * \
         (CIVIL_WEIGHT if civil_damp and r["code"] in CIVIL_CODES else 1.0) * \
         (STOY_WEIGHT if stoy_damp and r["code"] in STOY_CODES else 1.0) * \
