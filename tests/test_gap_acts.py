@@ -192,3 +192,13 @@ def test_profl_pdn():
     assert r.ok, r.errors
     assert "PROFL" in [h["code"] for h in search(con, "как снять сына с профилактического учёта в милиции", k=15)]
 
+
+def test_obrz_komu():
+    from src.core.knowledge import store
+    from src.core.verifier.citations import check_answer
+    con = store.connect()
+    if not (store.get_part(con, "OBRZ", "1", language="ru") and store.get_part(con, "KOMU2", "1", language="ru")):
+        pytest.skip("OBRZ, KOMU не загружены")
+    r = check_answer(con, "[ЗОбр ст. 1 ч. 1], [ПКУ1 п. 1 ч. 1], [ПКУ2 п. 1 ч. 1], [ТТҚ 1-modda 1-qism (uz)]")
+    assert r.ok, r.errors
+
