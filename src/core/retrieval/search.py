@@ -239,11 +239,13 @@ NARROW_ACTS = {
     "MKDR": re.compile(r"перепланир|переустро|несущ|подвал|крыш|чердак|балкон|rejalashtir|режалаштир|qayta qurish|қайта қуриш|erto.?la|ертўла|tom\b|том\b", re.I),
     "PODV": re.compile(r"подвал|ertula|erto.?la|ертўла", re.I),
     "SHNK": re.compile(r"над кухн|над жил|мокр\w* зон|санузел|ванн\w* над|туалет над|высот\w* потолк|инсоляц|шумоизоляц|hojatxona|ҳожатхона|hammom|ҳаммом|oshxona ust|ошхона уст", re.I),
+    "OHR": re.compile(r"охран|охранник|секьюрити|qo.?riqla|қўриқла|qo.?riqchi|қўриқчи", re.I),
+    "POZH": re.compile(r"пожар|огнетуш|возгоран|yong.?in|ёнғин", re.I),
     "ZPRD": re.compile(r"реб[её]н|дет[еяи]|несовершеннолет|подрост|bola|бола|voyaga|вояга|o.?smir|ўсмир", re.I),
 }
 NARROW_WEIGHT = 0.5
 NARROW_WEIGHT_OF = {"NPL": 0.3}  # закон о неплатёжеспособности: 1 700 частей о долгах, вытеснял ГК о давности
-NARROW_POOL_CODES = ("PROP", "MKD", "MKDR", "PODV", "SHNK")
+NARROW_POOL_CODES = ("PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH")
 NARROW_POOL = 10
 NARROW_BOOST = 2.0  # вопрос прямо про пошлину или баллы: свой акт выше процессуальных кодексов
 COURT_RE = re.compile(r"суд|иск|конституц|апелляц|кассац|sud|da.?vo|даъво|konstitutsiya|конституция", re.I)
@@ -365,7 +367,7 @@ def search(con, query: str, *, language: str = "ru", code: str | None = None, k:
     civil_damp = not CIVIL_RE.search(query)
     stoy_damp = not STOY_RE.search(query)
     narrow_damp = {c for c, rx in NARROW_ACTS.items() if not rx.search(query)}
-    narrow_boost = {c for c in ("GOSP", "BALL", "NPL", "KRED", "MFO", "PROP", "MKD", "MKDR", "PODV", "SHNK") if c not in narrow_damp}
+    narrow_boost = {c for c in ("GOSP", "BALL", "NPL", "KRED", "MFO", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH") if c not in narrow_damp}
     factor = lambda r: (SECONDARY_WEIGHT if damp and r["code"] in SECONDARY_CODES else 1.0) * \
         (CIVIL_WEIGHT if civil_damp and r["code"] in CIVIL_CODES else 1.0) * \
         (STOY_WEIGHT if stoy_damp and r["code"] in STOY_CODES else 1.0) * \
