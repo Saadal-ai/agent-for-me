@@ -142,6 +142,8 @@ def test_business_registration_citations(con):
 @pytest.mark.parametrize("q,lang,code", [
     ("как открыть ИП, нужна ли печать", "ru", "REGB"),
     ("отказали в регистрации ООО, что делать", "ru", "REGB"),
+    ("минимальный уставный фонд для ООО", "ru", "REGB"),
+    ("сменил адрес фирмы, за сколько дней сообщить", "ru", "REGB"),
     ("хочу закрыть фирму, сколько это займёт", "ru", "LIKV"),  # акт только на узбекском
     ("YaTT ochish uchun ro'yxatdan qanday o'taman?", "uz", "REGB"),
     ("Firmamni yopmoqchiman, qancha vaqt ketadi?", "uz", "LIKV"),
@@ -153,3 +155,32 @@ def test_business_registration_search(con, q, lang, code):
 @pytest.mark.parametrize("q", ["магазин закрылся и не вернул деньги за товар", "как зарегистрировать машину", "открыли уголовное дело"])
 def test_not_business_registration(con, q):
     assert not {"REGB", "LIKV"} & {h["code"] for h in search(con, q, k=8)}
+
+
+def test_registration_appendices(con):
+    """Приложения к ПКМ № 66: только нужные таблицы, без бланков заявлений (23.12.2026)."""
+    for lang, term, fund in (("ru", "30 минут", "400 млн"), ("uz", "30 минут", "400 млн")):
+        arts = {r[0] for r in con.execute(
+            "SELECT DISTINCT article FROM fragments WHERE code='REGB' AND language=? AND article LIKE 'прил%'", (lang,))}
+        assert arts == {"прил2", "прил3", "прил7", "прил11"}
+        assert term in store.get_part(con, "REGB", "прил3", 2, language=lang)[0]["text"]
+        assert fund in store.get_part(con, "REGB", "прил11", 2, language=lang)[0]["text"]
+    assert check_answer(con, "Срок до 30 минут [ПКМ66 прил. 3 ч. 2].").ok
+
+
+def test_appendix_only_skips_forms():
+    def blk(cls, n, text):
+        return f'<div class="{cls} lx_elem"><div name="{n}" id="{n}">{text}</div></div>'
+    row = "<table><tr><td>{}</td><td>x</td></tr></table>"
+    banner = "APPL_BANNER_LANDSCAPE_TITLE"
+    html = (blk(banner, 1, "ПРИЛОЖЕНИЕ № 1 к постановлению") + blk("ACT_TEXT", 2, "1. Пункт")
+            + blk(banner, 3, "ПРИЛОЖЕНИЕ № 3 к Положению") + blk("ACT_FORM", 4, "СРОКИ")
+            + blk("ACT_TITLE_APPL", 5, "установленные для регистрации") + blk("BY_DEFAULT", 6, row.format("срок"))
+            + blk("FOOTNOTE", 7, "* сноска")
+            + blk(banner, 8, "ПРИЛОЖЕНИЕ № 6а к Положению") + blk("BY_DEFAULT", 9, row.format("бланк"))
+            + blk(banner, 10, "ПРИЛОЖЕНИЕ № 3 к постановлению") + blk("BY_DEFAULT", 11, row.format("чужое")))
+    frags = parse_act(html, code="X", act_id="1", language="ru", source_url="", fetched_at="",
+                      structure="std_points", appendix_table="rows", appendix_only=[3])
+    assert [(f.article, f.part, f.text) for f in frags] == [
+        ("1", 1, "1. Пункт"), ("прил3", 1, "срок | x"), ("прил3", 2, "* сноска")]
+    assert frags[1].article_title == "Приложение. Сроки установленные для регистрации"
