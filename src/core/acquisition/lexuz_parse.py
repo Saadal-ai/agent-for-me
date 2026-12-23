@@ -481,6 +481,31 @@ def _html_table_rows(page_html: str, elem_id: str) -> list[str]:
     return rows
 
 
+def _pull_nested(block: str) -> tuple[str, list[str]]:
+    """Таблицы внутри ячеек (нормативы в п. 9 паспорта лицензии, ПКМ № 80): вынуть из блока.
+    Возвращает блок без них и их записи; перед каждой стоит заголовок, который был над таблицей.
+    Без этого строки вложенной таблицы шли под видом новых пунктов паспорта и сбивали нумерацию."""
+    out, nested, depth, start, pos = [], [], 0, 0, 0
+    for m in re.finditer(r"<table\b|</table>", block):
+        if m.group(0) != "</table>":
+            depth += 1
+            if depth == 2:
+                out.append(block[pos:m.start()])
+                start = m.start()
+            continue
+        depth -= 1
+        if depth == 1:
+            paras = [re.sub(r"\s+", " ", clean(p)).strip() for p in re.split(r"</p>|<br\s*/?>|</div>", "".join(out)[-6000:])]
+            head = next((p for p in reversed(paras) if p), "")
+            table = block[start:m.end()]
+            rows = [[re.sub(r"\s+", " ", clean(re.sub(r"</p>|<br\s*/?>", r" \g<0>", c))).strip()
+                     for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", tr, re.S)]
+                    for tr in re.findall(r"<tr.*?</tr>", table, re.S)]
+            nested += [" | ".join([head] + [c for c in r if c]) for r in rows if any(r)]
+            pos = m.end()
+    return "".join(out) + block[pos:], nested
+
+
 def _table_items(page_html: str, elem_id: str) -> list[str]:
     """Таблица блока с объединёнными ячейками (rowspan в любом столбце): строки одного номера становятся
     одной записью «1. | лицензия | подвид; подвид | орган; орган». Строка-раздел («I. Занятие без лицензии»)
@@ -489,7 +514,7 @@ def _table_items(page_html: str, elem_id: str) -> list[str]:
     if not m:
         return []
     end = page_html.find('lx_elem"', m.end())  # начало следующего блока: чужую таблицу не берём
-    block = page_html[m.end():end if end > 0 else None]
+    block, nested = _pull_nested(page_html[m.end():end if end > 0 else None])
     items: list[tuple[str, list[list[str]]]] = []  # (раздел, столбцы со значениями без повторов)
     section = ""
     for table in re.findall(r"<table.*?</table>", block, re.S):
@@ -505,7 +530,7 @@ def _table_items(page_html: str, elem_id: str) -> list[str]:
                 span = {k: int(v) for k, v in re.findall(r'(rowspan|colspan)="?(\d+)', attrs)}
                 text = re.sub(r"\s+", " ", clean(re.sub(r"</p>|<br\s*/?>", r" \g<0>", html_cell))).strip()
                 row[col] = text
-                if ROMAN_RE.match(text) and len(fresh) > 1:  # раздел в шапке таблицы, под ним «Наименование лицензии»
+                if ROMAN_RE.match(text) and len(fresh) > 1 and not re.match(r"\d", row.get(0, "")):  # раздел в шапке таблицы, под ним «Наименование лицензии»
                     section = re.sub(r"\s+", " ", clean(html_cell.split("</p>")[0])).strip()
                 if span.get("rowspan", 1) > 1:
                     carry[col] = (span["rowspan"], text)
@@ -525,7 +550,7 @@ def _table_items(page_html: str, elem_id: str) -> list[str]:
                     cols.append([])
                 if row[c] and row[c] not in cols[c]:
                     cols[c].append(row[c])
-    return [" | ".join(([sec] if sec else []) + [" ".join(c) for c in cols if c]) for sec, cols in items]
+    return [" | ".join(([sec] if sec else []) + [" ".join(c) for c in cols if c]) for sec, cols in items] + nested
 
 
 def parse_std_points(page_html: str, *, code: str, act_id: str, language: str, source_url: str,

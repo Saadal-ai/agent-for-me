@@ -184,3 +184,47 @@ def test_appendix_only_skips_forms():
     assert [(f.article, f.part, f.text) for f in frags] == [
         ("1", 1, "1. Пункт"), ("прил3", 1, "срок | x"), ("прил3", 2, "* сноска")]
     assert frags[1].article_title == "Приложение. Сроки установленные для регистрации"
+
+
+def test_nested_table_keeps_passport_numbering():
+    inner = "<table><tr><td>до 14 мест</td><td>1 БРВ</td></tr></table>"
+    html = ("<div name='7' id=\"7\"><table><tr><td>1.</td><td>Название:</td><td>лицензия</td></tr>"
+            f"<tr><td>2.</td><td>Пошлина:</td><td>За машину: {inner}</td></tr>"
+            "<tr><td>3.</td><td>Срок:</td><td>2 дня</td></tr></table></div>")
+    items = _table_items(html, "7")
+    assert [i.split(" | ")[0] for i in items[:3]] == ["1.", "2.", "3."]
+    assert "до 14 мест" not in items[1]
+    assert "до 14 мест | 1 БРВ" in items[3]
+
+
+def _need_licenses(con):
+    if not store.get_part(con, "LICP", "прил29", 1, language="uz"):
+        pytest.skip("правила лицензирования не загружены")
+
+
+def test_license_passports(con):
+    _need_licenses(con)
+    arts = [r[0] for r in con.execute(
+        "SELECT DISTINCT article FROM fragments WHERE code='LICP' AND language='uz' AND article LIKE 'прил%'")]
+    assert len(arts) >= 39
+    for art in arts:
+        if art == "прил1":  # схема процедуры, не паспорт
+            continue
+        for n in range(1, 13):
+            assert store.get_part(con, "LICP", art, n, language="uz")[0]["text"].startswith(f"{n}."), (art, n)
+    assert check_answer(con, "Молчание органа [ПКМ80 п. 20 ч. 1].").ok
+    assert check_answer(con, "Аптека, 7 рабочих дней [ПКМ80 прил. 29 ч. 8 (uz)].").ok
+    assert check_answer(con, "Карточка нужна [ПКМ636 п. 9 ч. 2 (uz)].").ok
+    assert not check_answer(con, "Нет такого [ПКМ80 прил. 99 ч. 1 (uz)].").ok
+
+
+@pytest.mark.parametrize("q,code,article", [
+    ("Какая нужна лицензия, чтобы открыть аптеку?", "LICP", "прил29"),
+    ("сколько стоит лицензия на медицинскую клинику", "LICP", "прил27"),
+    ("лицензия на частный детский сад", "LICP", "прил2"),
+    ("лицензия для турфирмы сколько стоит", "LICP", "прил5"),
+    ("нужна ли таксисту лицензия", "LICT", "прил7"),
+])
+def test_license_search(con, q, code, article):
+    _need_licenses(con)
+    assert (code, article) in [(h["code"], h["article"]) for h in search(con, q, language="ru", k=8)]
