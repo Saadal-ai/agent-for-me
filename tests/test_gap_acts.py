@@ -154,3 +154,16 @@ def test_security_fire_acts_and_refinancing_fact():
         pytest.skip("OHR, POZH не загружены")
     r = check_answer(con, "[ЗОД ст. 1 ч. 1], [ҚФТҚ 1-modda 1-qism (uz)], [ЗПБ ст. 1 ч. 1], [ЁХТҚ 1-modda 1-qism (uz)]")
     assert r.ok, r.errors
+
+
+def test_opek_guardianship_law():
+    from src.core.verifier.citations import check_answer
+    from src.core.knowledge import store
+    from src.core.retrieval.search import search
+    con = store.connect()
+    if not store.get_part(con, "OPEK", "20", language="ru"):
+        pytest.skip("OPEK не загружен")
+    r = check_answer(con, "[ЗОиП ст. 20 ч. 1], [ВҲТҚ 19-modda 1-qism (uz)], [ЗОиП ст. 21 ч. 5]")
+    assert r.ok, r.errors
+    assert "OPEK" in [h["code"] for h in search(con, "родители уехали на заработки опекун для ребенка", k=15)]
+
