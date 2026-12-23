@@ -92,6 +92,15 @@ def load_pages(act: dict, lang: str, urls, *, from_raw: bool = False, raw_dir: P
         metas.append(meta)
     if len({f.article for f in frags}) < act.get("min_articles", 1):
         raise SystemExit(f"{act['code']}_{lang}: статей меньше min_articles")
+    # 23.12.2026: на странице ПКМ № 592 пункты 76 и 127 повторены дословно (ошибка вёрстки lex.uz):
+    # точные повторы (та же статья, часть и текст) отбрасываем, разные тексты под одним номером по-прежнему ошибка.
+    seen_exact, uniq = set(), []
+    for f in frags:
+        key = (f.article, f.part, f.text)
+        if key not in seen_exact:
+            seen_exact.add(key)
+            uniq.append(f)
+    frags = uniq
     dup = len({(f.article, f.part) for f in frags}) != len(frags)
     if dup:
         raise SystemExit(f"{act['code']}_{lang}: статьи частей кодекса пересекаются")
@@ -190,6 +199,8 @@ def main() -> int:
             frags = [_Frag(dict(r)) for r in con.execute(
                 "SELECT * FROM fragments WHERE code=? AND language=? ORDER BY id", (act["code"], lang))]
             load_future(con, act, lang, frags, dates, from_raw=a.from_raw)
+    from src.core.knowledge.xref import build as build_xrefs
+    print(f"связи между актами: {build_xrefs(con)}")  # 23.12.2026: блок «Ссылаются на эту норму» в article
     return 0
 
 

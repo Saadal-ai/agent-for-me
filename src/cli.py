@@ -291,6 +291,13 @@ def main(argv=None) -> int:
                       f"ссылка как на действующую норму, но с « ред. {last}» перед «]», например [КоАП ст. 211 ч. 1 ред. {last}]:")
             if not (last and _passed(last)):
                 print(f"    ч. {r['part']}: {r['text']}" if r["kind"] != "repealed" else "    статья исключается")
+        from .core.knowledge.xref import inbound
+        refs = inbound(con, args.code, args.article)
+        if refs:
+            # 23.12.2026: связи между актами. Постановление или положение, которое ссылается на статью,
+            # может её уточнять (порядок, сроки, исключения): открой его перед выводом.
+            print("  ССЫЛАЮТСЯ НА ЭТУ НОРМУ (другие акты, проверь перед выводом): "
+                  + ", ".join(f"{c} {a} ч. {p}" for c, a, p in refs))
         from .core.pending import pending_for
         for ch in pending_for(args.code, args.article, language=args.lang):
             where = ("в официальном узбекском тексте оно уже есть (откройте --lang uz), в этом переводе ещё нет"

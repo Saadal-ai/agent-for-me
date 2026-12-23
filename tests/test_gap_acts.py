@@ -240,3 +240,15 @@ def test_backlog_b_acts():
     r = check_answer(con, "[ЗПК ст. 1 ч. 1], [ППП п. 98 ч. 1], [УП5156 п. 1 ч. 1]")
     assert r.ok, r.errors
     assert "PERV" in [h["code"] for h in search(con, "таксист высадил меня на полпути и не вернул деньги", k=15)]
+
+
+def test_backlog_found_acts():
+    from src.core.knowledge import store
+    from src.core.retrieval.search import search
+    from src.core.verifier.citations import check_answer
+    con = store.connect()
+    if not store.get_part(con, "PENSP", "76", language="ru") or not store.get_part(con, "SHKOLA", "42", language="ru"):
+        pytest.skip("PENSP/SHKOLA не загружены")
+    r = check_answer(con, "[ПНП п. 76 ч. 1], [ПОСО п. 42 ч. 1]")
+    assert r.ok, r.errors
+    assert "PENSP" in [h["code"] for h in search(con, "нет трудовой книжки, как подтвердить стаж для пенсии", k=15)]
