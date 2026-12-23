@@ -149,6 +149,28 @@ SYNONYMS_RU = {
     "банкрот": "признание физического лица банкротом",
     "не могу платить кредит": "просрочка возврата кредита неустойка",
     "не могу платить": "неисполнение денежного обязательства просрочка",
+    # 23.12.2026: бизнес бытовыми словами (подбор по gold-0232…0243, split dev)
+    "партнер": "участник общества",
+    "совладел": "участник общества",
+    "выгнать": "требовать в судебном порядке исключения участника",
+    "уйти из бизнес": "выход участника из общества действительная стоимость доли",
+    "выйти из бизнес": "выход участника из общества действительная стоимость доли",
+    "из бизнеса": "выход участника из общества действительная стоимость доли",
+    "долги фирм": "ответственность участников по обязательствам общества",
+    "за ее долги": "отвечает по своим обязательствам участники не несут ответственности",
+    "открыли фирм": "участники общества",
+    "фирма прогор": "ответственность участников по обязательствам общества",
+    "кружок": "дополнительная образовательная деятельность",
+    "курсы": "дополнительная образовательная деятельность",
+    "учебный центр": "негосударственные образовательные услуги",
+    "кафе": "предприятия общественного питания",
+    "молчат": "в течение срока рассмотрения не выдает уведомление об отказе",
+    "не отвечают": "в течение срока рассмотрения не выдает уведомление об отказе",
+    "базу клиент": "коммерческая тайна разглашение",
+    "база клиент": "коммерческая тайна разглашение",
+    "унес": "разглашение использование без согласия",
+    "покупатель-фирм": "покупатель заказчик",
+    "какую пеню": "уплачивает пеню за каждый день просрочки",
 }
 
 # То же для узбекского (ключ и фраза в любой графике; сравнение после normalize).
@@ -197,6 +219,19 @@ SYNONYMS_UZ = {
     "ишончнома": "ishonchnomaning muddati",
     "ota-onasini boq": "ota-onasiga ta'minot berish majburiyati",
     "ота-онасини боқ": "ota-onasiga ta'minot berish majburiyati",
+    # 23.12.2026: бизнес (gold-0241…0243, split dev)
+    "firmadagi ulush": "ustav fondidagi ulush jamiyat ishtirokchisi",
+    "фирмадаги улуш": "ustav fondidagi ulush jamiyat ishtirokchisi",
+    "hamkorim": "jamiyat ishtirokchisi",
+    "ҳамкорим": "jamiyat ishtirokchisi",
+    "begonaga": "uchinchi shaxslarga imtiyozli huquq",
+    "бегонага": "uchinchi shaxslarga imtiyozli huquq",
+    "oshxona": "umumiy ovqatlanish korxonalari",
+    "ошхона": "umumiy ovqatlanish korxonalari",
+    "kafe": "umumiy ovqatlanish korxonalari",
+    "кафе": "umumiy ovqatlanish korxonalari",
+    "restoran": "umumiy ovqatlanish korxonalari",
+    "ресторан": "umumiy ovqatlanish korxonalari",
 }
 
 
@@ -250,13 +285,13 @@ NARROW_ACTS = {
     "PENSP": re.compile(r"пенси|стаж|pensiya|пенсия|ish staj|иш стаж", re.I),
     "STOYT": re.compile(r"штрафстоянк|штрафн\w* (?:стоянк|площадк)|эвакуат|jarima maydon|жарима майдон|evakuator|эвакуатор", re.I),
     "SHKOLA": re.compile(r"школ|первый класс|1 класс|в 1-й класс|maktab|мактаб|birinchi sinf|1-sinf", re.I),
-    "OOO": re.compile(r"\bооо\b|обществ\w* с ограниченн|учредител|участник\w* обществ|уставн\w* (?:капитал|фонд)|дол\w* в (?:обществ|фирм|компани|бизнес)|\bmchj\b|\bмчж\b|ta'sischi|таъсисчи|ustav (?:fondi|kapitali)", re.I),
-    "LIC": re.compile(r"лиценз|уведомительн|разрешительн\w* (?:документ|процедур)|нужно ли разрешение|без разрешения (?:работать|торговать)|litsenzi|лицензия", re.I),
+    "OOO": re.compile(r"\bооо\b|обществ\w* с ограниченн|учредител|участник\w* обществ|уставн\w* (?:капитал|фонд)|дол\w* в (?:обществ|фирм|компани|бизнес)|партн[её]р|совладел|соучредител|(?:мо[яю]|наш[ау]|открыть|открыли|долг\w*) (?:сво[юя] )?фирм|из бизнеса|firma\w* ulush|фирма\w* улуш|\bmchj\b|\bмчж\b|ta'sischi|таъсисчи|ustav (?:fondi|kapitali)", re.I),
+    "LIC": re.compile(r"лиценз|уведомительн|разрешительн\w* (?:документ|процедур)|нужно ли разрешение|без разрешения (?:работать|торговать)|(?:хочу|хотим|чтобы|планирую) открыть|открыть (?:кафе|ресторан|магазин|салон|клиник|аптек|кружок|курсы|центр)|ochmoqchi|очмоқчи|litsenzi|лицензия", re.I),
     "REKL": re.compile(r"реклам|reklama|блогер|bloger", re.I),
     "KONK": re.compile(r"конкурен|монопол|картел|сговор|raqobat|рақобат|monopol", re.I),
-    "TAYNA": re.compile(r"коммерческ\w* тайн|конфиденциальн|неразглашен|\bnda\b|секрет\w* (?:фирм|производств|компани)|tijorat sir|тижорат сир", re.I),
+    "TAYNA": re.compile(r"коммерческ\w* тайн|конфиденциальн|неразглашен|\bnda\b|секрет\w* (?:фирм|производств|компани)|баз\w* клиент|tijorat sir|тижорат сир", re.I),
     "ECP": re.compile(r"\bэцп\b|(?:электронн|цифров)\w* (?:цифров\w* )?подпис|\beri\b|elektron (?:raqamli )?imzo|электрон (?:рақамли )?имзо", re.I),
-    "DOGB": re.compile(r"хозяйствующ|хозяйственн\w* договор|договор\w* между (?:фирм|компани|организаци|юрлиц)|поставщик|контрагент|xo'jalik shartnoma|хўжалик шартнома", re.I),
+    "DOGB": re.compile(r"хозяйствующ|хозяйственн\w* договор|договор\w* между (?:фирм|компани|организаци|юрлиц)|поставщик|контрагент|покупатель-фирм|фирм\w* не (?:плат|постав)|xo'jalik shartnoma|хўжалик шартнома", re.I),
     "ENST": re.compile(r"\bенст\b|единая национальная система труда|(?:зарегистр|регистр)\w* (?:\w+ )?трудов\w* договор|электронн\w* трудов|трудов\w* книжк|yagona milliy mehnat|ягона миллий меҳнат|mehnat daftarcha|меҳнат дафтарча", re.I),
     "RAZR": re.compile(r"тасдиқнома|рухсатнома|tasdiqnoma|ruxsatnoma|разрешительн\w* документ", re.I),
     "PKRED": re.compile(r"потребительск\w* кредит|рассрочк|кредит на (?:покупку|товар)|iste'mol krediti|истеъмол кредити|muddatli to'lov", re.I),
@@ -303,8 +338,11 @@ def expand_query(q: str, language: str) -> str:
 
 # Акты только на узбекском (перечень самозанятых ПФ-50): на русский вопрос с ключевым словом ищем ещё и в них
 # по узбекскому переводу слов вопроса и ставим лучшее совпадение в начало выдачи (17.12.2026, подбор по train и dev).
-UZ_ONLY_TRIGGERS = {"SELF": re.compile(r"самозанят", re.I)}
+UZ_ONLY_TRIGGERS = {"SELF": re.compile(r"самозанят", re.I),
+                    # разрешение на работу иностранцу: ПКМ № 86, прил. 20 (23.12.2026)
+                    "RAZR": re.compile(r"иностран\w* (?:работник|рабоч|сотрудник|специалист|граждан|повар)|работник\w*[- ]иностран|нанять иностран", re.I)}
 RU_UZ_TERMS = {
+    "иностран": "chet el fuqarosi mehnat faoliyati tasdiqnoma",
     "самозанят": "o'zini o'zi band qilgan", "маркетплейс": "elektron savdo maydonchasi",
     "интернет": "elektron savdo", "онлайн": "elektron", "продава": "sotish", "продаж": "sotish", "торгов": "savdo",
     "товар": "tovar", "услуг": "xizmat", "ремонт": "ta'mirlash", "такси": "yo'lovchilarni tashish", "водител": "avtotransport",
@@ -332,6 +370,7 @@ def search(con, query: str, *, language: str = "ru", code: str | None = None, k:
     """BM25 даёт кандидатов, затем переранжирование по покрытию слов запроса:
     слова самого вопроса весят 1, каждая синоним-фраза целиком 0.5."""
     lang_db = "uz" if language.startswith("uz") else language
+    asked = query  # узкие акты узнаём по полному вопросу: стоп-слова рвут «моя фирма»
     phrases = synonym_phrases(query, language)  # до удаления стоп-слов: ключи вроде «не исполн»
     if language == "ru":
         query = " ".join(w for w in query.split() if w.lower().strip(",.?!") not in STOP_RU)
@@ -366,7 +405,7 @@ def search(con, query: str, *, language: str = "ru", code: str | None = None, k:
         # в пул: в общем BM25 их вытесняют длинные кодексы, и буст до них не доходит.
         have = {r["id"] for r in rows}
         for c in NARROW_POOL_CODES:
-            if NARROW_ACTS[c].search(query):
+            if NARROW_ACTS[c].search(asked):
                 extra = con.execute(sql + " AND f.code=? ORDER BY score LIMIT ?", args + [c, NARROW_POOL]).fetchall()
                 rows = list(rows) + [r for r in extra if r["id"] not in have]
                 have |= {r["id"] for r in extra}
@@ -396,7 +435,7 @@ def search(con, query: str, *, language: str = "ru", code: str | None = None, k:
     damp = not COURT_RE.search(query)
     civil_damp = not CIVIL_RE.search(query)
     stoy_damp = not STOY_RE.search(query)
-    narrow_damp = {c for c, rx in NARROW_ACTS.items() if not rx.search(query)}
+    narrow_damp = {c for c, rx in NARROW_ACTS.items() if not rx.search(asked)}
     narrow_boost = {c for c in ("OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "GOSP", "BALL", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "NPL", "KRED", "MFO", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH") if c not in narrow_damp}
     factor = lambda r: (SECONDARY_WEIGHT if damp and r["code"] in SECONDARY_CODES else 1.0) * \
         (CIVIL_WEIGHT if civil_damp and r["code"] in CIVIL_CODES else 1.0) * \

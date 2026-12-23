@@ -64,3 +64,18 @@ def test_license_lists(con):
 ])
 def test_search(con, q, code):
     assert code in [h["code"] for h in search(con, q, k=8)]
+
+
+@pytest.mark.parametrize("q,lang,code", [
+    ("Хочу забрать свои деньги из бизнеса и уйти, партнёр против", "ru", "OOO"),
+    ("Если моя фирма прогорит, у меня заберут квартиру за её долги?", "ru", "OOO"),  # «моя» стоп-слово
+    ("менеджер унёс базу клиентов к конкурентам", "ru", "TAYNA"),
+    ("нанять иностранного работника, какое разрешение нужно", "ru", "RAZR"),  # акт только на узбекском
+    ("Oshxona ochmoqchiman, tunda ham ishlasin desam ruxsat kerakmi?", "uz", "LIC"),
+])
+def test_search_everyday_words(con, q, lang, code):
+    assert code in [h["code"] for h in search(con, q, language=lang, k=8)]
+
+
+def test_inheritance_share_is_not_company_share(con):
+    assert "OOO" not in [h["code"] for h in search(con, "Otamdan qolgan uyda ulushim bor, meros qanday bo'linadi?", language="uz", k=8)]
