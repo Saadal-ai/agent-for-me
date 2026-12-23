@@ -29,6 +29,9 @@ ARTICLE_RES = [
     re.compile(r"^(\d+(?:\^\d+)?)\s*-\s*modda\.\s*(.*)$"),  # uz латиница
     re.compile(r"^Article\s+(\d+(?:\^\d+)?)\s*\.\s*(.*)$"),  # en
 ]
+# 23.12.2026: в ЗРУ-1137 (ООО) у ст. 5 на lex.uz нет точки: «Статья 5 Фирменное наименование…». Только для блоков
+# класса «заголовок»: в обычном тексте «Статья 5 Закона…» это ссылка, а не начало статьи.
+HEADING_NO_DOT_RE = re.compile(r"^Статья\s+(\d+(?:\^\d+)?)\s+([А-ЯЁ].*)$")
 HEADING_LIKE_RE = re.compile(r"^(?:Статья|Article)\s+\d|^\d+(?:\^\d+)?\s*-?\s*(?:модда|modda)", re.I)
 CHAPTER_RE = re.compile(r"^(Глава|Раздел|Боб|Bob|Бўлим|Bo‘lim|Bo'lim|Chapter|Section)\b", re.I)
 
@@ -103,11 +106,13 @@ def match_article(text: str):
 def parse_act(page_html: str, *, code: str, act_id: str, language: str, source_url: str,
               fetched_at: str, edition_date: str = "", min_articles: int = 1,
               structure: str = "articles", appendix: int = 1,
-              appendix_table: bool = False) -> list[Fragment]:
+              appendix_table: bool | str = False) -> list[Fragment]:
     """appendix_table (только для structure="articles"): после подписи закона статьи кончаются,
     а приложение-таблица («Перечень медицинских противопоказаний» к Закону «О дорожном движении»)
     становится псевдостатьёй «прил1» с частями по разделам таблицы. Без флага подпись, реквизиты
-    и приложение приписывались последней статье."""
+    и приложение приписывались последней статье.
+    appendix_table="rows": несколько приложений с номерами («ПРИЛОЖЕНИЕ № 2 к Закону…», ЗРУ-701):
+    «прил1»…«прилN», часть = одна запись таблицы (`_table_items`)."""
     if structure == "points":
         return parse_points(page_html, code=code, act_id=act_id, language=language, source_url=source_url,
                             fetched_at=fetched_at, edition_date=edition_date, min_points=min_articles)
@@ -132,6 +137,29 @@ def parse_act(page_html: str, *, code: str, act_id: str, language: str, source_u
         if appendix_table and cls == "SIGNATURE" and cur_art is not None:
             cur_art = None  # подпись: дальше реквизиты закона, а не текст статьи
             continue
+        if appendix_table == "rows" and cls in BANNER_CLASSES:
+            num = _APPL_NUM_RE.search(text)
+            if not num:
+                raise LexuzParseError(f"Не понял номер приложения: {text[:80]!r}")
+            cur_art, part = (f"прил{num.group(1) or num.group(2)}", "Приложение"), 0
+            continue
+        if appendix_table == "rows" and cur_art is not None and cur_art[0].startswith("прил"):
+            if cls == "ACT_TITLE_APPL":
+                cur_art = (cur_art[0], f"Приложение. {text}")
+            elif cls in TEXT_CLASSES | {"TABLE_STD"}:
+                for row in _table_items(page_html, elem_id):
+                    part += 1
+                    f = Fragment(code=code, act_id=act_id, article=cur_art[0], article_title=cur_art[1], part=part,
+                                 text=row, language=language, source_url=source_url, fetched_at=fetched_at,
+                                 chapter=cur_art[1], elem_id=elem_id, edition_from=edition_date,
+                                 unofficial_translation=False)
+                    f.hash = hashlib.sha256(row.encode("utf-8")).hexdigest()[:16]
+                    frags.append(f)
+            elif "еофициальный перевод" in text:
+                for f in frags:
+                    if f.article == cur_art[0]:
+                        f.unofficial_translation = True
+            continue
         if appendix_table and cls == "ACT_TITLE_APPL":
             # ru: «ПЕРЕЧЕНЬ» отдельным блоком перед названием («медицинских противопоказаний…»)
             title = f"Перечень {text}" if text[:1].islower() else text
@@ -150,6 +178,8 @@ def parse_act(page_html: str, *, code: str, act_id: str, language: str, source_u
                 frags.append(f)
             continue
         art = match_article(text) if cls in HEADER_CLASSES | TEXT_CLASSES else None
+        if not art and cls in HEADER_CLASSES and (m := HEADING_NO_DOT_RE.match(text)):
+            art = m.group(1), m.group(2).strip()
         if art:
             cur_art, part = art, 0
             continue
@@ -448,9 +478,56 @@ def _html_table_rows(page_html: str, elem_id: str) -> list[str]:
     return rows
 
 
+def _table_items(page_html: str, elem_id: str) -> list[str]:
+    """Таблица блока с объединёнными ячейками (rowspan в любом столбце): строки одного номера становятся
+    одной записью «1. | лицензия | подвид; подвид | орган; орган». Строка-раздел («I. Занятие без лицензии»)
+    дописывается в начало следующих записей: без неё штраф 200 БРВ непонятно за что."""
+    m = re.search(r'id="' + re.escape(elem_id) + r'"[^>]*>', page_html)
+    if not m:
+        return []
+    end = page_html.find('lx_elem"', m.end())  # начало следующего блока: чужую таблицу не берём
+    block = page_html[m.end():end if end > 0 else None]
+    items: list[tuple[str, list[list[str]]]] = []  # (раздел, столбцы со значениями без повторов)
+    section = ""
+    for table in re.findall(r"<table.*?</table>", block, re.S):
+        carry: dict[int, tuple[int, str]] = {}  # столбец → (сколько строк ещё, текст)
+        for tr in re.findall(r"<tr.*?</tr>", table, re.S):
+            row: dict[int, str] = {}
+            same_item = 0 in carry
+            fresh = re.findall(r"<t[dh]([^>]*)>(.*?)</t[dh]>", tr, re.S)
+            col = 0
+            for attrs, html_cell in fresh:
+                while col in carry:
+                    col += 1
+                span = {k: int(v) for k, v in re.findall(r'(rowspan|colspan)="?(\d+)', attrs)}
+                text = re.sub(r"\s+", " ", clean(re.sub(r"</p>|<br\s*/?>", r" \g<0>", html_cell))).strip()
+                row[col] = text
+                if ROMAN_RE.match(text) and len(fresh) > 1:  # раздел в шапке таблицы, под ним «Наименование лицензии»
+                    section = re.sub(r"\s+", " ", clean(html_cell.split("</p>")[0])).strip()
+                if span.get("rowspan", 1) > 1:
+                    carry[col] = (span["rowspan"], text)
+                col += span.get("colspan", 1)
+            carry = {c: (n - 1, t) for c, (n, t) in carry.items() if n > 1}
+            values = [v for v in row.values() if v]
+            if not values:
+                continue
+            if len(values) == 1 and not same_item and ROMAN_RE.match(values[0]):
+                section = values[0]
+                continue
+            if not same_item or not items:
+                items.append((section, []))
+            cols = items[-1][1]
+            for c in sorted(row):
+                while len(cols) <= c:
+                    cols.append([])
+                if row[c] and row[c] not in cols[c]:
+                    cols[c].append(row[c])
+    return [" | ".join(([sec] if sec else []) + [" ".join(c) for c in cols if c]) for sec, cols in items]
+
+
 def parse_std_points(page_html: str, *, code: str, act_id: str, language: str, source_url: str,
                      fetched_at: str, edition_date: str = "", min_points: int = 1, appendix: int = 1,
-                     tables: bool = False) -> list[Fragment]:
+                     tables: bool | str = False) -> list[Fragment]:
     """Национальный стандарт (НСБУ) в приложении № 1 к приказу: «статья» = пункт стандарта («12.»),
     части = сам пункт и абзацы под ним до следующего пункта; заголовок статьи = глава («2-боб. …»).
     Текст приказа до приложения и следующие приложения (список утративших силу актов) не берутся.
@@ -459,11 +536,13 @@ def parse_std_points(page_html: str, *, code: str, act_id: str, language: str, s
     Пометка lex.uz «Неофициальный перевод» над документом ставит флаг перевода всем частям.
     tables: приложения к самому Положению («низомга 2-илова»), идущие сразу за ним, с таблицей
     становятся псевдостатьями «прил1», «прил2»… (номер = номер приложения к Положению), часть = строка
-    таблицы (ячейки через « | »; пустая первая ячейка строки берёт значение из строки выше: rowspan)."""
+    таблицы (ячейки через « | »; пустая первая ячейка строки берёт значение из строки выше: rowspan).
+    tables="rows": то же, но часть = запись таблицы с любыми rowspan (`_table_items`; паспорта ПКМ № 86)."""
     frags: list[Fragment] = []
     chapter, cur, part, appl = "", None, 0, 0
     form = ""
     table_art, table_title = "", ""
+    n_rows: dict[str, int] = {}
     unofficial_doc = False
     for cls, elem_id, text in iter_blocks(page_html):
         if not text:
@@ -473,11 +552,27 @@ def parse_std_points(page_html: str, *, code: str, act_id: str, language: str, s
             continue
         if cls == "APPL_BANNER_LANDSCAPE_TITLE":
             appl += 1
+            if tables == "rows" and appl > appendix and frags and re.search(r"паспортига|pasportiga|паспорту", text):
+                table_art = ""  # приложение к паспорту документа (схемы, формы): пропускаем, приложения Положения идут дальше
+                continue
             if appl > appendix and frags:
                 own = re.search(r"(\d+)\s*-?\s*(?:ИЛОВА|илова|ilova|ILOVA|приложение|ПРИЛОЖЕНИЕ)", text)
                 if not (tables and own and ("низом" in text.lower() or "nizom" in text.lower() or "положени" in text.lower())):
                     break
                 table_art = "прил" + own.group(1)
+            continue
+        if tables == "rows" and appl > appendix:
+            if cls == "ACT_TITLE_APPL":
+                table_title = text
+            if cls in TEXT_CLASSES | {"TABLE_STD"} and table_art:
+                for row in _table_items(page_html, elem_id):
+                    n_rows[table_art] = n_rows.get(table_art, 0) + 1
+                    f = Fragment(code=code, act_id=act_id, article=table_art, article_title=f"Приложение. {table_title}",
+                                 part=n_rows[table_art], text=row, language=language, source_url=source_url,
+                                 fetched_at=fetched_at, chapter=f"Приложение. {table_title}", elem_id=elem_id,
+                                 edition_from=edition_date, unofficial_translation=unofficial_doc)
+                    f.hash = hashlib.sha256(row.encode("utf-8")).hexdigest()[:16]
+                    frags.append(f)
             continue
         if tables and appl > appendix:
             if cls == "ACT_TITLE_APPL":

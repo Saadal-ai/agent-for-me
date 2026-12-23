@@ -53,7 +53,7 @@ def test_uz_heading_with_space_before_hyphen():
 
 def test_unrecognized_article_heading_fails_loudly():
     html = (_blk("CLAUSE_DEFAULT", 1, "Статья 10. Первая") + _blk("ACT_TEXT", 2, "Текст")
-            + _blk("CLAUSE_DEFAULT", 3, "Статья 11 Вторая без точки") + _blk("ACT_TEXT", 4, "Текст"))
+            + _blk("CLAUSE_DEFAULT", 3, "Статья 11) Вторая") + _blk("ACT_TEXT", 4, "Текст"))
     with pytest.raises(LexuzParseError):
         _parse(html)
 
