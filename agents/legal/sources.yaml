@@ -345,6 +345,46 @@ acts:
     urls:
       ru: https://lex.uz/docs/78721   # 23.12.2026: заголовок проверен
       uz: https://lex.uz/docs/78717
+  - code: PENS
+    title: Закон Республики Узбекистан «О государственном пенсионном обеспечении граждан» от 03.09.1993 № 938-XII
+    min_articles: 40
+    act_id: {ru: "112312", uz: "112314"}
+    urls:
+      ru: https://lex.uz/docs/112312   # 23.12.2026: заголовок проверен
+      uz: https://lex.uz/docs/112314
+  - code: NOTAR
+    title: Закон Республики Узбекистан «О нотариате» от 26.12.1996 № 343-I
+    min_articles: 40
+    act_id: {ru: "57043", uz: "54458"}
+    urls:
+      ru: https://lex.uz/docs/57043   # 23.12.2026: заголовок проверен
+      uz: https://lex.uz/docs/54458
+  - code: ALKO
+    title: Положение о порядке определения состояния алкогольного опьянения водителей транспортных средств (рег. МЮ № 3099 от 14.12.2018)
+    structure: std_points
+    appendix: 1
+    min_articles: 10
+    act_id: {uz: "4105858"}
+    urls:
+      uz: https://lex.uz/docs/4105858   # 23.12.2026: текст только на узбекском (ru docs/4109073 без текста)
+  - code: AVTO
+    title: Положение о порядке регистрации автомототранспортных средств (приложение № 1 к постановлению КМ № 683 от 31.08.2017)
+    structure: std_points
+    appendix: 1
+    min_articles: 20
+    act_id: {ru: "3334128", uz: "3334124"}
+    urls:
+      ru: https://lex.uz/docs/3334128   # 23.12.2026: заголовок проверен
+      uz: https://lex.uz/docs/3334124
+  - code: VSLU
+    title: Положение о порядке прохождения военной службы гражданами Республики Узбекистан (ПП-4447 от 12.09.2019)
+    structure: std_points
+    appendix: 1
+    min_articles: 50
+    act_id: {ru: "4513458", uz: "4513434"}
+    urls:
+      ru: https://lex.uz/docs/4513458   # 23.12.2026: заголовок проверен
+      uz: https://lex.uz/docs/4513434
   - code: NPL
     title: Закон Республики Узбекистан «О неплатежеспособности» от 12.04.2022 № ЗРУ-763
     min_articles: 150

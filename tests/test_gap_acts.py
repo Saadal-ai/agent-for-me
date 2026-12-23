@@ -214,3 +214,17 @@ def test_voin():
     r = check_answer(con, "[ЗВО ст. 21 ч. 10], [ЗВО ст. 21 ч. 11], [ҲМТҚ 21-modda 1-qism (uz)]")
     assert r.ok, r.errors
     assert "VOIN" in [h["code"] for h in search(con, "сына-студента очника забирают в армию, положена ли отсрочка", k=15)]
+
+
+def test_backlog_a_acts():
+    from src.core.knowledge import store
+    from src.core.retrieval.search import search
+    from src.core.verifier.citations import check_answer
+    con = store.connect()
+    if not store.get_part(con, "PENS", "1", language="ru") or not store.get_part(con, "AVTO", "61", language="ru"):
+        pytest.skip("акты порции А не загружены")
+    r = check_answer(con, "[ЗГПО ст. 37 ч. 4], [ЗОН ст. 47 ч. 1], [ПРТС п. 61 ч. 1], [ППВС п. 31 ч. 4]")
+    assert r.ok, r.errors
+    codes = [h["code"] for h in search(con, "пенсионер не начисляют пенсию за годы работы стаж", k=15)]
+    assert "PENS" in codes
+    assert "AVTO" in [h["code"] for h in search(con, "продал машину, как снять её с учёта", k=15)]
