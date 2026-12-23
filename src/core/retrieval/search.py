@@ -261,6 +261,8 @@ STOY_RE = re.compile(r"штраф\w*\s*(?:стоянк|площадк)|штра�
 # «водитель», «ребёнок») вытесняли основную норму, поэтому без своих слов в вопросе вес ниже.
 # несчастный случай на работе: ПКМ № 505, прил. 1 (расследование) и 2 (возмещение вреда)
 WORK_ACCIDENT_RE = re.compile(r"несчастн\w* случа|производственн\w* травм|травм\w*[^.?!]{0,40}(?:(?:на|во время) работ|производств|стройк|цех|завод)|(?:на|во время) (?:работ|производств|стройк|смен)\w*[^.?!]{0,60}(?:травм|упал|слома(?:л|ла|ли)? (?:себе )?(?:рук|ног|пал|реб|позв|спин|ключиц|шею)|порез|обжег|обжёг|покалеч|ударил\w* током)|(?:упал|слома(?:л|ла|ли)? (?:себе )?(?:рук|ног|пал|реб|позв|спин|ключиц|шею)|порез|обжег|обжёг|покалеч)\w*[^.?!]{0,30}(?:на|во время) (?:работ|производств|стройк|смен)|акт\w* н-?1|трудов\w* увечь|профзаболеван|профессиональн\w* заболеван|baxtsiz hodisa|бахтсиз ҳодиса|(?:ishda|qurilishda|sexda|zavodda|ишда|қурилишда|цехда)[^.?!]{0,60}(?:yiqil|sindir|jarohat|shikast|йиқил|синдир|жароҳат|шикаст)|mehnatda mayib|меҳнатда майиб|kasb kasalli|касб касалли", re.I)
+# страхование ответственности работодателя: ЗРУ-210 и Правила ПКМ № 177; не ОСАГО
+WORK_INSURANCE_RE = re.compile(r"(?:страхов\w*|застрахов\w*|полис)[^.?!]{0,60}(?:работник|сотрудник|работодател|персонал|рабочих)|(?:работник|сотрудник|работодател|персонал|рабочих)[^.?!]{0,60}(?:страхов|застрахов|полис)|аннуитет|(?:ish beruvchi|xodim|ishchi)[^.?!]{0,60}(?:sug.?urta)|sug.?urta[^.?!]{0,60}(?:ish beruvchi|xodim|ishchi)|(?:иш берувчи|ходим|ишчи)[^.?!]{0,60}суғурта|суғурта[^.?!]{0,60}(?:иш берувчи|ходим|ишчи)", re.I)
 NARROW_ACTS = {
     "GOSP": re.compile(r"пошлин|госпошлин|davlat\s*boj|давлат\s*бож|boj|бож", re.I),
     "BALL": re.compile(r"балл|ball|балл", re.I),
@@ -296,6 +298,8 @@ NARROW_ACTS = {
     "DOGB": re.compile(r"хозяйствующ|хозяйственн\w* договор|договор\w* между (?:фирм|компани|организаци|юрлиц)|поставщик|контрагент|покупатель-фирм|фирм\w* не (?:плат|постав)|xo'jalik shartnoma|хўжалик шартнома", re.I),
     "NSCH": WORK_ACCIDENT_RE,
     "NSCH2": WORK_ACCIDENT_RE,
+    "SOTR": WORK_INSURANCE_RE,
+    "SOTRP": WORK_INSURANCE_RE,
     "ENST": re.compile(r"\bенст\b|единая национальная система труда|(?:зарегистр|регистр)\w* (?:\w+ )?трудов\w* договор|электронн\w* трудов|трудов\w* книжк|yagona milliy mehnat|ягона миллий меҳнат|mehnat daftarcha|меҳнат дафтарча", re.I),
     "RAZR": re.compile(r"тасдиқнома|рухсатнома|tasdiqnoma|ruxsatnoma|разрешительн\w* документ", re.I),
     "PKRED": re.compile(r"потребительск\w* кредит|рассрочк|кредит на (?:покупку|товар)|iste'mol krediti|истеъмол кредити|muddatli to'lov", re.I),
@@ -314,7 +318,7 @@ NARROW_ACTS = {
 }
 NARROW_WEIGHT = 0.5
 NARROW_WEIGHT_OF = {"NPL": 0.3}  # закон о неплатёжеспособности: 1 700 частей о долгах, вытеснял ГК о давности
-NARROW_POOL_CODES = ("OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH")
+NARROW_POOL_CODES = ("OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "SOTR", "SOTRP", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH")
 NARROW_POOL = 10
 NARROW_BOOST = 2.0  # вопрос прямо про пошлину или баллы: свой акт выше процессуальных кодексов
 COURT_RE = re.compile(r"суд|иск|конституц|апелляц|кассац|sud|da.?vo|даъво|konstitutsiya|конституция", re.I)
@@ -446,7 +450,7 @@ def search(con, query: str, *, language: str = "ru", code: str | None = None, k:
     civil_damp = not CIVIL_RE.search(query)
     stoy_damp = not STOY_RE.search(query)
     narrow_damp = {c for c, rx in NARROW_ACTS.items() if not rx.search(asked)}
-    narrow_boost = {c for c in ("OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "GOSP", "BALL", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "NPL", "KRED", "MFO", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH") if c not in narrow_damp}
+    narrow_boost = {c for c in ("OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "SOTR", "SOTRP", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "GOSP", "BALL", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "NPL", "KRED", "MFO", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH") if c not in narrow_damp}
     factor = lambda r: (SECONDARY_WEIGHT if damp and r["code"] in SECONDARY_CODES else 1.0) * \
         (CIVIL_WEIGHT if civil_damp and r["code"] in CIVIL_CODES else 1.0) * \
         (STOY_WEIGHT if stoy_damp and r["code"] in STOY_CODES else 1.0) * \
