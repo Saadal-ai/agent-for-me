@@ -24,5 +24,5 @@ for r in rows:
     x=m[r['qid']]; y='bot' if x=='opus' else 'opus'
     for lab,who in (('X',x),('Y',y)):
         for e in r[lab].get('errors',[]):
-            (mi if re.search(r'мелк|не ошибка|шум',e,re.I) else ser)[who]+=1
+            (mi if re.search(r'мелк|мелоч|не ошибка|шум',e,re.I) else ser)[who]+=1
 print('errors serious',ser,'minor',mi)
