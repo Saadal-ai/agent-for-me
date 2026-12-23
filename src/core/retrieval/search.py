@@ -250,6 +250,15 @@ NARROW_ACTS = {
     "PENSP": re.compile(r"пенси|стаж|pensiya|пенсия|ish staj|иш стаж", re.I),
     "STOYT": re.compile(r"штрафстоянк|штрафн\w* (?:стоянк|площадк)|эвакуат|jarima maydon|жарима майдон|evakuator|эвакуатор", re.I),
     "SHKOLA": re.compile(r"школ|первый класс|1 класс|в 1-й класс|maktab|мактаб|birinchi sinf|1-sinf", re.I),
+    "OOO": re.compile(r"\bооо\b|обществ\w* с ограниченн|учредител|участник\w* обществ|уставн\w* (?:капитал|фонд)|дол\w* в (?:обществ|фирм|компани|бизнес)|\bmchj\b|\bмчж\b|ta'sischi|таъсисчи|ustav (?:fondi|kapitali)", re.I),
+    "LIC": re.compile(r"лиценз|уведомительн|разрешительн\w* (?:документ|процедур)|нужно ли разрешение|без разрешения (?:работать|торговать)|litsenzi|лицензия", re.I),
+    "REKL": re.compile(r"реклам|reklama|блогер|bloger", re.I),
+    "KONK": re.compile(r"конкурен|монопол|картел|сговор|raqobat|рақобат|monopol", re.I),
+    "TAYNA": re.compile(r"коммерческ\w* тайн|конфиденциальн|неразглашен|\bnda\b|секрет\w* (?:фирм|производств|компани)|tijorat sir|тижорат сир", re.I),
+    "ECP": re.compile(r"\bэцп\b|(?:электронн|цифров)\w* (?:цифров\w* )?подпис|\beri\b|elektron (?:raqamli )?imzo|электрон (?:рақамли )?имзо", re.I),
+    "DOGB": re.compile(r"хозяйствующ|хозяйственн\w* договор|договор\w* между (?:фирм|компани|организаци|юрлиц)|поставщик|контрагент|xo'jalik shartnoma|хўжалик шартнома", re.I),
+    "ENST": re.compile(r"\bенст\b|единая национальная система труда|(?:зарегистр|регистр)\w* (?:\w+ )?трудов\w* договор|электронн\w* трудов|трудов\w* книжк|yagona milliy mehnat|ягона миллий меҳнат|mehnat daftarcha|меҳнат дафтарча", re.I),
+    "RAZR": re.compile(r"тасдиқнома|рухсатнома|tasdiqnoma|ruxsatnoma|разрешительн\w* документ", re.I),
     "PKRED": re.compile(r"потребительск\w* кредит|рассрочк|кредит на (?:покупку|товар)|iste'mol krediti|истеъмол кредити|muddatli to'lov", re.I),
     "PERV": re.compile(r"такси|таксист|автобус|маршрутк|проезд|перевозчик|taksi|avtobus", re.I),
     "VYEZD": re.compile(r"загранпаспорт|выезд\w* за (?:границ|рубеж)|за границу|chet elga|чет элга|xorijga|хорижга|biometrik pasport", re.I),
@@ -266,7 +275,7 @@ NARROW_ACTS = {
 }
 NARROW_WEIGHT = 0.5
 NARROW_WEIGHT_OF = {"NPL": 0.3}  # закон о неплатёжеспособности: 1 700 частей о долгах, вытеснял ГК о давности
-NARROW_POOL_CODES = ("PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH")
+NARROW_POOL_CODES = ("OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH")
 NARROW_POOL = 10
 NARROW_BOOST = 2.0  # вопрос прямо про пошлину или баллы: свой акт выше процессуальных кодексов
 COURT_RE = re.compile(r"суд|иск|конституц|апелляц|кассац|sud|da.?vo|даъво|konstitutsiya|конституция", re.I)
@@ -388,7 +397,7 @@ def search(con, query: str, *, language: str = "ru", code: str | None = None, k:
     civil_damp = not CIVIL_RE.search(query)
     stoy_damp = not STOY_RE.search(query)
     narrow_damp = {c for c, rx in NARROW_ACTS.items() if not rx.search(query)}
-    narrow_boost = {c for c in ("PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "GOSP", "BALL", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "NPL", "KRED", "MFO", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH") if c not in narrow_damp}
+    narrow_boost = {c for c in ("OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "GOSP", "BALL", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "NPL", "KRED", "MFO", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH") if c not in narrow_damp}
     factor = lambda r: (SECONDARY_WEIGHT if damp and r["code"] in SECONDARY_CODES else 1.0) * \
         (CIVIL_WEIGHT if civil_damp and r["code"] in CIVIL_CODES else 1.0) * \
         (STOY_WEIGHT if stoy_damp and r["code"] in STOY_CODES else 1.0) * \

@@ -1,0 +1,66 @@
+"""Законы для бизнеса (23.12.2026): разбор таблиц приложений, ссылки, поиск."""
+import pytest
+
+from src.core.acquisition.lexuz_parse import _table_items, parse_act
+from src.core.knowledge import store
+from src.core.retrieval.search import search
+from src.core.verifier.citations import check_answer
+
+TABLE = """<div id="7"><table>
+<tr><td>№</td><td><p>I. Работа без лицензии</p><p>Наименование</p></td><td>Штраф</td></tr>
+<tr><td rowspan="2">1.</td><td rowspan="2">Образование</td><td>школа</td></tr>
+<tr><td>вуз</td></tr>
+<tr><td colspan="3">II. Работа без разрешения</td></tr>
+<tr><td>1.</td><td>Перевозка</td><td>50</td></tr>
+</table></div><div class="BY_DEFAULT lx_elem"><table><tr><td>чужая</td></tr></table>"""
+
+
+def test_table_items_rowspan_and_sections():
+    items = _table_items(TABLE, "7")
+    assert items[1] == "I. Работа без лицензии | 1. | Образование | школа вуз"
+    assert items[2] == "II. Работа без разрешения | 1. | Перевозка | 50"
+    assert len(items) == 3  # таблица следующего блока не попала
+    assert _table_items(TABLE, "8") == []
+
+
+def test_article_heading_without_dot():
+    def blk(cls, n, text):
+        return f'<div class="{cls} lx_elem"><div name="{n}" id="{n}">{text}</div></div>'
+    html = (blk("CLAUSE_DEFAULT", 1, "Статья 5 Фирменное наименование") + blk("ACT_TEXT", 2, "Текст")
+            + blk("ACT_TEXT", 3, "Статья 6 Закона «О рекламе» применяется."))
+    frags = parse_act(html, code="X", act_id="1", language="ru", source_url="", fetched_at="")
+    assert [(f.article, f.part) for f in frags] == [("5", 1), ("5", 2)]  # ссылка в тексте не новая статья
+
+
+@pytest.fixture(scope="module")
+def con():
+    c = store.connect()
+    if not {("OOO", "ru"), ("LIC", "ru"), ("RAZR", "uz"), ("ENST", "ru")} <= store.loaded_acts(c):
+        pytest.skip("законы для бизнеса не загружены")
+    return c
+
+
+def test_citations(con):
+    r = check_answer(con, "[ЗООО ст. 42 ч. 5], [ЗЛРУ прил. 1 ч. 2], [ЗОР ст. 16 ч. 2], [ЗОК ст. 21 ч. 1], "
+                          "[ЗКТ ст. 4 ч. 1], [ЗЭЦП ст. 4 ч. 1], [ЗДПБ ст. 25 ч. 1], [ПКМ971 п. 25 ч. 1], "
+                          "[ПКМ86 прил. 20 ч. 8 (uz)], [ЗОО ст. 16 ч. 1]")
+    assert r.ok, r.errors
+    assert not check_answer(con, "[ЗООО ст. 999 ч. 1]").ok
+
+
+def test_license_lists(con):
+    fines = [store.get_part(con, "LIC", "прил4", n, language="ru")[0]["text"] for n in (2, 3)]
+    assert all(t.startswith("I. ") for t in fines)  # видно, за что штраф
+    assert "15 иш куни" in store.get_part(con, "RAZR", "прил20", 8, language="uz")[0]["text"]
+
+
+@pytest.mark.parametrize("q,code", [
+    ("партнёр не отдаёт мою долю, хочу выйти из ООО", "OOO"),
+    ("какой штраф фирме за работу без лицензии", "LIC"),
+    ("блогер рекламирует казино", "REKL"),
+    ("сотрудник слил коммерческую тайну конкуренту", "TAYNA"),
+    ("действителен ли договор, подписанный ЭЦП", "ECP"),
+    ("поставщик просрочил поставку, какая пеня", "DOGB"),
+])
+def test_search(con, q, code):
+    assert code in [h["code"] for h in search(con, q, k=8)]
