@@ -59,6 +59,7 @@ CITE_RE = re.compile(
     r"(?:ст\.|art\.|п\.|сч\.|сч[её]т|hisobv\.|ҳисобв\.)?\s*(?:(?P<appl>прил|ilova|илова|пост|qaror|қарор)\.?\s*)?"
     r"(?P<art>\d+(?:\^\d+)?|терм|atama|атама)\.?(?:-modda|-модда|-band|-банд)?"
     r"(?:\s*(?:ч\.|p\.|:)\s*(?P<part>\d+)|\s*,?\s*(?P<part2>\d+)-(?:qism|қисм))?"
+    r"(?:\s*(?:ред\.|tahr\.|таҳр\.)\s*(?P<fut>\d\d\.\d\d\.\d{4}))?"
     r"(?P<lang>\s*\((?:ru|uz)\))?\]", re.I)
 # Скобка, похожая на ссылку, но не распознанная CITE_RE (например, диапазон «ч. 6–8»), молча не проверялась
 # бы: считаем это ошибкой (урок 22.12.2026).
@@ -117,11 +118,21 @@ def check_answer(con, answer: str, *, quote_language: str = "ru") -> CheckResult
             lang = (m.group("lang") or "").strip(" ()") or quote_language
             if code in UZ_ONLY_CODES:
                 lang = "uz"  # акт есть только на узбекском (НСБУ 21): цитаты из него узбекские в любом ответе
-            rows = get_part(con, code, art, int(part) if part else None, language=lang)
-            entry = {"line": ln, "code": code, "article": art, "part": part, "language": lang, "found": bool(rows)}
+            fut = m.group("fut")
+            if fut:
+                # Принятая, но ещё не вступившая редакция (23.12.2026): сверяем с её текстом
+                from ..knowledge.store import get_future
+                rows = [dict(r, unofficial_translation=0, status="действует") for r in
+                        get_future(con, code, art, language=lang, part=int(part) if part else None, effective_from=fut)
+                        if r["kind"] != "repealed"]
+            else:
+                rows = get_part(con, code, art, int(part) if part else None, language=lang)
+            entry = {"line": ln, "code": code, "article": art, "part": part, "language": lang, "found": bool(rows),
+                     "future": fut or ""}
             res.citations.append(entry)
             if not rows:
-                res.errors.append(f"строка {ln}: нет в базе {code} {_unit(code)} {art}" + (f" ч. {part}" if part else "") + f" ({lang})")
+                res.errors.append(f"строка {ln}: нет в базе {code} {_unit(code)} {art}" + (f" ч. {part}" if part else "")
+                                  + (f" в будущей редакции с {fut} (src.cli future {code})" if fut else "") + f" ({lang})")
                 continue
             for r in rows:
                 parts_text.append(normalize_quote(r["text"]))

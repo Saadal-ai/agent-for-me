@@ -23,11 +23,18 @@ from .core.tools import brv
 from .core.verifier.citations import check_answer
 
 
+def _passed(date: str) -> bool:
+    import datetime as _dt
+    return _dt.date(int(date[6:]), int(date[3:5]), int(date[:2])) <= _dt.date.today()
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="src.cli")
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("search"); s.add_argument("query"); s.add_argument("--lang"); s.add_argument("-k", type=int, default=15)
     a = sub.add_parser("article"); a.add_argument("code"); a.add_argument("article"); a.add_argument("--lang", default="ru")
+    fu = sub.add_parser("future", help="статьи принятых, но ещё не вступивших редакций акта")
+    fu.add_argument("code"); fu.add_argument("--lang", default="ru"); fu.add_argument("--grep", default="")
     tc = sub.add_parser("toc"); tc.add_argument("code"); tc.add_argument("--lang", default="ru")
     tc.add_argument("--grep", default=None, help="регулярное выражение по заголовку или главе")
     c = sub.add_parser("check"); c.add_argument("file"); c.add_argument("--lang", default=None)
@@ -200,6 +207,9 @@ def main(argv=None) -> int:
         lang = args.lang or detect_language(args.query)
         for r in search(con, args.query, language=lang, k=args.k):
             mark = " (неофиц. перевод)" if r["unofficial_translation"] else ""
+            fut = sorted({x["effective_from"] for x in store.get_future(con, r["code"], r["article"], language=lang)})
+            if fut:
+                mark += f" (принята новая редакция с {', '.join(fut)}: см. article)"
             unit = "п." if r["code"] == "PDD" else "ст."
             print(f"[{r['code']} {unit} {r['article']} ч. {r['part']}]{mark} {r['article_title']}\n    {r['text'][:300]}\n")
         return 0
@@ -227,15 +237,51 @@ def main(argv=None) -> int:
         if not seen:
             print("Нет такого кодекса в базе."); return 1
         return 0
+    if args.cmd == "future":
+        rows = store.get_future(con, args.code, language=args.lang)
+        dates = (con.execute("SELECT future_changes FROM acts WHERE code=? AND language=? ORDER BY fetched_at DESC",
+                             (args.code, args.lang)).fetchone() or [""])[0] or ""
+        if not rows:
+            print(f"Текста будущих редакций {args.code} в базе нет" + (f" (даты: {dates})" if dates else "") + ".")
+            return 0 if not dates else 1
+        seen = set()
+        for r in rows:
+            key = (r["effective_from"], r["article"])
+            if key in seen or (args.grep and args.grep.lower() not in (r["article_title"] + r["text"]).lower()):
+                continue
+            seen.add(key)
+            kind = {"changed": "изменена", "new": "новая", "repealed": "исключается"}[r["kind"]]
+            print(f"с {r['effective_from']}: ст. {r['article']} ({kind}) {r['article_title'] or ''}")
+        print("Текст: src.cli article <КОД> <статья>; ссылка на будущую редакцию: [КоАП ст. N ч. M ред. ДД.ММ.ГГГГ]")
+        return 0
     if args.cmd == "article":
         rows = store.get_part(con, args.code, args.article, language=args.lang)
-        if not rows:
+        future = store.get_future(con, args.code, args.article, language=args.lang)
+        if not rows and not future:
             print("Нет в базе."); return 1
+        if not rows:
+            print(f"{args.code} ст. {args.article}: в действующей редакции такой статьи нет.")
         unit = "п." if args.code == "PDD" else "ст."
-        print(f"{args.code} {unit} {args.article}. {rows[0]['article_title']}  ({rows[0]['source_url']}, загружено {rows[0]['fetched_at']})")
+        if rows:
+            print(f"{args.code} {unit} {args.article}. {rows[0]['article_title']}  ({rows[0]['source_url']}, загружено {rows[0]['fetched_at']})")
         for r in rows:
             mark = " [неофиц. перевод]" if r["unofficial_translation"] else ""
             print(f"  ч. {r['part']}{mark}: {r['text']}")
+        last = None
+        for r in future:
+            if r["effective_from"] != last:
+                last = r["effective_from"]
+                import datetime as _dt
+                if _dt.date(int(last[6:]), int(last[3:5]), int(last[:2])) <= _dt.date.today():
+                    print(f"  РЕДАКЦИЯ С {last} УЖЕ ВСТУПИЛА В СИЛУ: текст выше устарел, действует этот "
+                          f"(база отстала, перезагрузите акт: scripts/load_lexuz.py --code {args.code}):")
+                    print("\n".join(f"    ч. {x['part']}: {x['text']}" for x in future
+                                    if x["effective_from"] == last and x["kind"] != "repealed") or "    статья исключена")
+                    continue
+                print(f"  БУДУЩАЯ РЕДАКЦИЯ с {last} (принята, ещё не действует; {r['source_url']}); "
+                      f"ссылка как на действующую норму, но с « ред. {last}» перед «]», например [КоАП ст. 211 ч. 1 ред. {last}]:")
+            if not (last and _passed(last)):
+                print(f"    ч. {r['part']}: {r['text']}" if r["kind"] != "repealed" else "    статья исключается")
         from .core.pending import pending_for
         for ch in pending_for(args.code, args.article, language=args.lang):
             where = ("в официальном узбекском тексте оно уже есть (откройте --lang uz), в этом переводе ещё нет"

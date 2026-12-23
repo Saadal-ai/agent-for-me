@@ -25,6 +25,7 @@ from src.core.knowledge import store  # noqa: E402
 
 RAW = ROOT / "data/raw/lexuz"
 MANUAL = ROOT / "data/raw/manual"
+RAW_FUTURE = ROOT / "data/raw/lexuz_future"
 
 
 def export_markdown(code: str, lang: str, frags, structure: str = "articles") -> None:
@@ -100,6 +101,45 @@ def load_pages(act: dict, lang: str, urls, *, from_raw: bool = False, raw_dir: P
     return frags, meta, page
 
 
+def _ondate(url: str, date: str) -> str:
+    return url.split("?")[0] + f"?ONDATE={date}"
+
+
+def load_future(con, act: dict, lang: str, frags, dates: list[str], *, from_raw: bool = False) -> None:
+    """Принятые, но ещё не вступившие редакции (lex.uz: ссылки «изменения, вступающие в силу с …»).
+    В базу идут только статьи, которые в будущей редакции отличаются от действующей (23.12.2026)."""
+    urls = act["urls"][lang]
+    urls = urls if isinstance(urls, list) else [urls]
+    current = [f.to_dict() for f in frags]
+    for date in dates:
+        raw_dir = RAW_FUTURE / (date[6:10] + date[3:5] + date[:2])
+        if from_raw and not (raw_dir / f"{act['code']}_{lang}.html").exists():
+            continue
+        try:
+            if not from_raw:
+                # Кодекс из нескольких страниц (ГК): будущая редакция бывает только у одной из них,
+                # для остальных lex.uz на ONDATE отвечает 404, и берётся действующая страница.
+                for k, u in enumerate(urls):
+                    name = f"{act['code']}_{lang}" + (f"_{k + 1}" if k else "")
+                    cur_page = RAW / f"{name}.html"
+                    if len(urls) > 1 and cur_page.exists() and f"ONDATE={date}" not in cur_page.read_text("utf-8"):
+                        raw_dir.mkdir(parents=True, exist_ok=True)
+                        (raw_dir / f"{name}.html").write_bytes(cur_page.read_bytes())
+                        (raw_dir / f"{name}.meta.json").write_bytes((RAW / f"{name}.meta.json").read_bytes())
+                    else:
+                        fetch(_ondate(u, date), raw_dir, name)
+            ffrags, fmeta, _ = load_pages(act, lang, [_ondate(u, date) for u in urls], from_raw=True,
+                                          raw_dir=raw_dir)
+        except (ValueError, SystemExit, Exception) as e:  # будущая редакция не должна ломать загрузку
+            print(f"  {act['code']}_{lang} ред. {date}: не загружена ({str(e)[:160]})")
+            continue
+        rows = store.future_diff(current, [f.to_dict() for f in ffrags])
+        store.replace_future(con, act["code"], lang, date, rows, _ondate(urls[0], date), fmeta["fetched_at"])
+        kinds = {k: len({r["article"] for r in rows if r["kind"] == k}) for k in ("changed", "new", "repealed")}
+        print(f"  {act['code']}_{lang} ред. с {date}: изменено статей {kinds['changed']}, новых {kinds['new']}, "
+              f"исключено {kinds['repealed']}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--code")
@@ -130,7 +170,36 @@ def main() -> int:
                   f"{n} частей; будущие редакции: {fut}")
         else:
             print(f"{name}: {arts} статей, {n} частей; будущие редакции: {fut}")
+        if meta["future_changes"]:
+            load_future(con, act, lang, frags, meta["future_changes"].split(","), from_raw=a.from_raw)
+    # Будущие редакции актов, загруженных раньше (до 23.12.2026 их текст не сохранялся)
+    done = {(x["code"], l) for x, l in todo}
+    have_future = store.future_loaded(con)
+    for act in cfg["acts"]:
+        if a.code and act["code"] != a.code:
+            continue
+        for lang in act["urls"]:
+            if (act["code"], lang) in done:
+                continue
+            row = con.execute("SELECT future_changes FROM acts WHERE code=? AND language=? ORDER BY fetched_at DESC",
+                              (act["code"], lang)).fetchone()
+            dates = [d for d in ((row[0] if row else "") or "").split(",")
+                     if d and (act["code"], lang, d) not in have_future]
+            if not dates:
+                continue
+            frags = [_Frag(dict(r)) for r in con.execute(
+                "SELECT * FROM fragments WHERE code=? AND language=? ORDER BY id", (act["code"], lang))]
+            load_future(con, act, lang, frags, dates, from_raw=a.from_raw)
     return 0
+
+
+class _Frag:
+    """Строка базы с тем же интерфейсом, что у Fragment (to_dict), для сравнения с будущей редакцией."""
+    def __init__(self, d: dict):
+        self.d = d
+
+    def to_dict(self) -> dict:
+        return self.d
 
 
 if __name__ == "__main__":
