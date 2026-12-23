@@ -106,7 +106,7 @@ def match_article(text: str):
 def parse_act(page_html: str, *, code: str, act_id: str, language: str, source_url: str,
               fetched_at: str, edition_date: str = "", min_articles: int = 1,
               structure: str = "articles", appendix: int = 1,
-              appendix_table: bool | str = False) -> list[Fragment]:
+              appendix_table: bool | str = False, appendix_only: list | None = None) -> list[Fragment]:
     """appendix_table (только для structure="articles"): после подписи закона статьи кончаются,
     а приложение-таблица («Перечень медицинских противопоказаний» к Закону «О дорожном движении»)
     становится псевдостатьёй «прил1» с частями по разделам таблицы. Без флага подпись, реквизиты
@@ -119,7 +119,7 @@ def parse_act(page_html: str, *, code: str, act_id: str, language: str, source_u
     if structure == "std_points":
         return parse_std_points(page_html, code=code, act_id=act_id, language=language, source_url=source_url,
                                 fetched_at=fetched_at, edition_date=edition_date, min_points=min_articles,
-                                appendix=appendix, tables=appendix_table)
+                                appendix=appendix, tables=appendix_table, only=appendix_only)
     if structure == "accounts":
         return parse_accounts(page_html, code=code, act_id=act_id, language=language, source_url=source_url,
                               fetched_at=fetched_at, edition_date=edition_date, min_accounts=min_articles)
@@ -278,6 +278,7 @@ POINT_RE = re.compile(r"^(\d+(?:\^\d+)?)\.(?!\d)\s*(.*)$", re.S)
 BANNER_CLASSES = {"APPL_BANNER_LANDSCAPE_TITLE", "APPL_BANNER"}
 _RESOLUTION_RE = re.compile(r"постановлени|қарорига|qaroriga", re.I)
 _APPL_NUM_RE = re.compile(r"№\s*(\d+)|(\d+)\s*-\s*(?:ИЛОВА|илова|ilova)", re.I)
+_OWN_APPL_RE = re.compile(r"№\s*(\d+[а-я]?)|(\d+[а-я]?)\s*-\s*ИЛОВА", re.I)  # «№ 6а к Положению», «6а-ИЛОВА»
 POINT_TEXT_CLASSES = TEXT_CLASSES | {"FOOTNOTE"}
 POINT_SKIP_CLASSES = NOTE_CLASSES - {"FOOTNOTE"} | HEADER_CLASSES
 
@@ -529,7 +530,7 @@ def _table_items(page_html: str, elem_id: str) -> list[str]:
 
 def parse_std_points(page_html: str, *, code: str, act_id: str, language: str, source_url: str,
                      fetched_at: str, edition_date: str = "", min_points: int = 1, appendix: int = 1,
-                     tables: bool | str = False) -> list[Fragment]:
+                     tables: bool | str = False, only: list | None = None) -> list[Fragment]:
     """Национальный стандарт (НСБУ) в приложении № 1 к приказу: «статья» = пункт стандарта («12.»),
     части = сам пункт и абзацы под ним до следующего пункта; заголовок статьи = глава («2-боб. …»).
     Текст приказа до приложения и следующие приложения (список утративших силу актов) не берутся.
@@ -539,7 +540,9 @@ def parse_std_points(page_html: str, *, code: str, act_id: str, language: str, s
     tables: приложения к самому Положению («низомга 2-илова»), идущие сразу за ним, с таблицей
     становятся псевдостатьями «прил1», «прил2»… (номер = номер приложения к Положению), часть = строка
     таблицы (ячейки через « | »; пустая первая ячейка строки берёт значение из строки выше: rowspan).
-    tables="rows": то же, но часть = запись таблицы с любыми rowspan (`_table_items`; паспорта ПКМ № 86)."""
+    tables="rows": то же, но часть = запись таблицы с любыми rowspan (`_table_items`; паспорта ПКМ № 86).
+    only: номера приложений к Положению, которые брать с tables="rows"; остальные (бланки заявлений, образцы
+    свидетельств) пропускаются, сноски под таблицей становятся частями (ПКМ № 66: сборы, сроки, уставный фонд)."""
     frags: list[Fragment] = []
     chapter, cur, part, appl = "", None, 0, 0
     form = ""
@@ -554,6 +557,13 @@ def parse_std_points(page_html: str, *, code: str, act_id: str, language: str, s
             continue
         if cls == "APPL_BANNER_LANDSCAPE_TITLE":
             appl += 1
+            if only and appl > appendix and frags:
+                num = _OWN_APPL_RE.search(text)
+                if not num or _RESOLUTION_RE.search(text):
+                    break  # следующее приложение к самому постановлению
+                num = num.group(1) or num.group(2)
+                table_art, table_title = (f"прил{num}" if num in {str(x) for x in only} else ""), ""
+                continue
             if tables == "rows" and appl > appendix and frags and re.search(r"паспортига|pasportiga|паспорту", text):
                 table_art = ""  # приложение к паспорту документа (схемы, формы): пропускаем, приложения Положения идут дальше
                 continue
@@ -564,10 +574,23 @@ def parse_std_points(page_html: str, *, code: str, act_id: str, language: str, s
                 table_art = "прил" + own.group(1)
             continue
         if tables == "rows" and appl > appendix:
+            if only and cls == "ACT_FORM" and len(text) < 30 and not table_title:
+                table_title = text.capitalize()  # «СРОКИ» отдельным блоком перед «установленные для…»
+                continue
+            if only and cls == "ACT_FORM" and len(text) < 30 and table_art and not n_rows.get(table_art):
+                table_title += " " + text.lower()  # uz: «…учун белгиланган» и ниже «МУДДАТЛАР»
+                continue
             if cls == "ACT_TITLE_APPL":
-                table_title = text
-            if cls in TEXT_CLASSES | {"TABLE_STD"} and table_art:
-                for row in _table_items(page_html, elem_id):
+                table_title = f"{table_title} {text}" if only and table_title and text[:1].islower() else text
+            if only and table_art and "еофициальный перевод" in text:
+                for f in frags:
+                    if f.article == table_art:
+                        f.unofficial_translation = True
+            if only and table_art and frags[-1].article == table_art and (
+                    cls == "CHANGES_ORIGINS" or "еофициальный перевод" in text):
+                frags[-1].notes.append(text)
+            if table_art and (cls in TEXT_CLASSES | {"TABLE_STD"} or (only and cls == "FOOTNOTE")):
+                for row in [text] if cls == "FOOTNOTE" else _table_items(page_html, elem_id):
                     n_rows[table_art] = n_rows.get(table_art, 0) + 1
                     f = Fragment(code=code, act_id=act_id, article=table_art, article_title=f"Приложение. {table_title}",
                                  part=n_rows[table_art], text=row, language=language, source_url=source_url,
