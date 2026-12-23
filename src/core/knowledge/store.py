@@ -23,6 +23,14 @@ CREATE TABLE IF NOT EXISTS acts (
   code TEXT, language TEXT, act_id TEXT, title TEXT, source_url TEXT, fetched_at TEXT,
   raw_sha256 TEXT, future_changes TEXT, PRIMARY KEY(code, language, fetched_at)
 );
+-- Принятые, но ещё не вступившие редакции (23.12.2026): только статьи, которые в них отличаются от
+-- действующего текста. kind: changed | new | repealed (part 0) | none (изменений нет, только отметка).
+CREATE TABLE IF NOT EXISTS future_fragments (
+  code TEXT NOT NULL, language TEXT NOT NULL, effective_from TEXT NOT NULL,
+  article TEXT NOT NULL, part INTEGER NOT NULL, kind TEXT NOT NULL,
+  article_title TEXT, text TEXT, source_url TEXT, fetched_at TEXT,
+  PRIMARY KEY(code, language, effective_from, article, part)
+);
 """
 
 
@@ -48,6 +56,7 @@ def replace_act(con: sqlite3.Connection, code: str, language: str, frags: list[d
                           [f.get(c, "") for c in cols])
         con.execute("INSERT INTO fragments_fts(rowid, norm, title_norm) VALUES(?,?,?)",
                     (cur.lastrowid, normalize(f["text"], language), normalize(f.get("article_title", ""), language)))
+    con.execute("DELETE FROM future_fragments WHERE code=? AND language=?", (code, language))
     con.execute("INSERT OR REPLACE INTO acts VALUES(?,?,?,?,?,?,?,?)",
                 (code, language, act_meta.get("act_id"), act_meta.get("title"), act_meta.get("source_url"),
                  act_meta.get("fetched_at"), act_meta.get("sha256"), act_meta.get("future_changes")))
@@ -67,3 +76,63 @@ def get_part(con, code: str, article: str, part: int | None = None, language: st
         q += " AND part=?"
         args.append(part)
     return con.execute(q + " ORDER BY part", args).fetchall()
+
+
+def _date_key(d: str) -> str:
+    return d[6:10] + d[3:5] + d[:2]
+
+
+def future_diff(current: list[dict], future: list[dict]) -> list[dict]:
+    """Статьи будущей редакции, которые отличаются от действующих (по статье целиком: вставка части сдвигает
+    номера следующих, поэтому сравнивать по частям нельзя)."""
+    def by_art(frags):
+        out: dict[str, list[dict]] = {}
+        for f in frags:
+            out.setdefault(f["article"], []).append(f)
+        return out
+    cur, fut = by_art(current), by_art(future)
+    rows = []
+    for art, parts in fut.items():
+        if art not in cur:
+            kind = "new"
+        elif [p["text"] for p in parts] != [p["text"] for p in cur[art]]:
+            kind = "changed"
+        else:
+            continue
+        rows += [dict(article=art, part=p["part"], kind=kind, article_title=p.get("article_title", ""),
+                      text=p["text"]) for p in parts]
+    for art, parts in cur.items():
+        if art not in fut:
+            rows.append(dict(article=art, part=0, kind="repealed", article_title=parts[0].get("article_title", ""),
+                             text="статья исключена"))
+    return rows
+
+
+def replace_future(con: sqlite3.Connection, code: str, language: str, effective_from: str, rows: list[dict],
+                   source_url: str, fetched_at: str) -> None:
+    con.execute("DELETE FROM future_fragments WHERE code=? AND language=? AND effective_from=?",
+                (code, language, effective_from))
+    rows = rows or [dict(article="", part=0, kind="none", article_title="", text="")]
+    con.executemany("INSERT INTO future_fragments VALUES(?,?,?,?,?,?,?,?,?,?)",
+                    [(code, language, effective_from, r["article"], r["part"], r["kind"], r["article_title"],
+                      r["text"], source_url, fetched_at) for r in rows])
+    con.commit()
+
+
+def future_loaded(con: sqlite3.Connection) -> set[tuple[str, str, str]]:
+    return {(r[0], r[1], r[2]) for r in con.execute(
+        "SELECT DISTINCT code, language, effective_from FROM future_fragments")}
+
+
+def get_future(con: sqlite3.Connection, code: str, article: str | None = None, language: str = "ru",
+               part: int | None = None, effective_from: str | None = None) -> list[sqlite3.Row]:
+    """Будущие редакции статьи (или всего акта), по возрастанию даты вступления."""
+    q, args = "SELECT * FROM future_fragments WHERE code=? AND language=? AND kind!='none'", [code, language]
+    if article is not None:
+        q += " AND article=?"; args.append(article)
+    if part is not None:
+        q += " AND part=?"; args.append(part)
+    if effective_from:
+        q += " AND effective_from=?"; args.append(effective_from)
+    rows = list(con.execute(q, args))
+    return sorted(rows, key=lambda r: (_date_key(r["effective_from"]), r["article"], r["part"]))
