@@ -53,17 +53,19 @@ CODE_ALIASES = {
     "зоб": "BANK", "zob": "BANK", "ббфтқ": "BANK", "bbftq": "BANK", "bank": "BANK",
     "знко": "MFO", "znko": "MFO", "нктқ": "MFO", "nktq": "MFO", "mfo": "MFO",
     "згпр": "ZPRD", "zgpr": "ZPRD", "бҳктқ": "ZPRD", "bhktq": "ZPRD", "zprd": "ZPRD",
+    # 23.12.2026: ПКМ № 318 от 15.05.2025 (только узбекский): полоса для автобусов с 23:00 до 06:00 (п. 2)
+    "пкм318": "KM318", "pkm318": "KM318", "вмқ318": "KM318", "vmq318": "KM318", "km318": "KM318",
 }
 _APPL_ALIASES = {"прил": "прил", "ilova": "прил", "илова": "прил", "пост": "пост", "qaror": "пост", "қарор": "пост"}
 def _unit(code: str) -> str:
-    return "п." if code in ("PDD", "NSBU5", "NSBU4", "POSOB", "POSOB2", "TORG", "TORG2", "TORG3", "SELF", "BALL", "PROP", "MKDR", "PODV", "SHNK", "KOMU1", "KOMU2") else ("сч." if code == "NSBU21" else "ст.")
+    return "п." if code in ("PDD", "NSBU5", "NSBU4", "POSOB", "POSOB2", "TORG", "TORG2", "TORG3", "SELF", "BALL", "PROP", "MKDR", "PODV", "SHNK", "KOMU1", "KOMU2", "KM318") else ("сч." if code == "NSBU21" else "ст.")
 
 
 TERMS_ALIASES = {"терм", "atama", "атама"}
 
 
 CITE_RE = re.compile(
-    r"\[(?P<code>ЗОбр|ZObr|ТТҚ|TTQ|(?:ПКУ|PKU|КХҚ|KXQ)\s?[12](?!\d)|ЗОПП|ZOPP|ҲПТҚ|HPTQ|ЗПД|ZPD|ШМТҚ|ShMTQ|ГрадК|GradK|ШаҳК|ShahK|ЗЗР|ZZR|ГРТҚ|GRTQ|ЗПБП|ZPBP|ПБҲТҚ|PBHTQ|ЗОиП|ZOiP|ВҲТҚ|VHTQ|ЗОД|ZOD|ҚФТҚ|QFTQ|ЗПБ|ZPB|ЁХТҚ|YXTQ|ШНҚ|SHNQ|ШНК|SHNK|МКДҚ|MKDQ|МКДП|MKDP|ЗУМД|ZUMD|КУБТҚ|KUBTQ|ЖилК|JilK|УЖК|UJK|ЗемК|ZemK|ЕрК|YerK|ЗИСА|ZISA|СҲИТҚ|SHITQ|(?:ПФ|PF|УП|UP)-?\s?50(?!\d)|(?:ПРТ|PRT|ЧСҚ|CHSQ)\s?[23]?(?!\d)|ЗЗПП|ZZPP|ZPP|ИҲҲҚ|IHHQ|ОСАГО|OSAGO|КоАП|KoAP|MJtK|МЖтК|УПК|УК|ЖПК|JPK|ЖК|JK|КАС|KAS|МСИЮТК|MSIYuTK|ЗОО|OBR|ЗОП|ZOP|PROK|ПТҚ|PTQ|ПДД|PDD|YHQ|ЙҲҚ|ОВД|OVD|IIO|ИИО|НК|NK|Конст|Konst|ГПК|GPK|ФПК|FPK|ГК|GRK|ФК|FK|СК|SK|ОК|OK|ЭПК|EPK|ИПК|IPK|ТК|TK|МК|MK|ЗБУ|BUX|БҲТҚ|BHTQ|(?:НСБУ|NSBU|БҲМС|BHMS)\s?(?:21|5|4)(?!\d)|(?:ПКМ|PKM|ВМҚ|VMQ)\s?(?:314(?:-2)?|975|149|296|224|648)(?!\d)|POSOB2?|ЗДД|ZDD|ЙҲТҚ|YHTQ|ЗГПР|ZGPR|БҲКТҚ|BHKTQ|ЗГП|ZGP|ДБТҚ|DBTQ|ЗОБ|ZOB|ББФТҚ|BBFTQ|ЗНКО|ZNKO|НКТҚ|NKTQ|ЗОКИ|ZOKI|КААТҚ|KAATQ|ЗН|ZN|ТҚТҚ|TQTQ)\s*"
+    r"\[(?P<code>ЗОбр|ZObr|ТТҚ|TTQ|(?:ПКУ|PKU|КХҚ|KXQ)\s?[12](?!\d)|ЗОПП|ZOPP|ҲПТҚ|HPTQ|ЗПД|ZPD|ШМТҚ|ShMTQ|ГрадК|GradK|ШаҳК|ShahK|ЗЗР|ZZR|ГРТҚ|GRTQ|ЗПБП|ZPBP|ПБҲТҚ|PBHTQ|ЗОиП|ZOiP|ВҲТҚ|VHTQ|ЗОД|ZOD|ҚФТҚ|QFTQ|ЗПБ|ZPB|ЁХТҚ|YXTQ|ШНҚ|SHNQ|ШНК|SHNK|МКДҚ|MKDQ|МКДП|MKDP|ЗУМД|ZUMD|КУБТҚ|KUBTQ|ЖилК|JilK|УЖК|UJK|ЗемК|ZemK|ЕрК|YerK|ЗИСА|ZISA|СҲИТҚ|SHITQ|(?:ПФ|PF|УП|UP)-?\s?50(?!\d)|(?:ПРТ|PRT|ЧСҚ|CHSQ)\s?[23]?(?!\d)|ЗЗПП|ZZPP|ZPP|ИҲҲҚ|IHHQ|ОСАГО|OSAGO|КоАП|KoAP|MJtK|МЖтК|УПК|УК|ЖПК|JPK|ЖК|JK|КАС|KAS|МСИЮТК|MSIYuTK|ЗОО|OBR|ЗОП|ZOP|PROK|ПТҚ|PTQ|ПДД|PDD|YHQ|ЙҲҚ|ОВД|OVD|IIO|ИИО|НК|NK|Конст|Konst|ГПК|GPK|ФПК|FPK|ГК|GRK|ФК|FK|СК|SK|ОК|OK|ЭПК|EPK|ИПК|IPK|ТК|TK|МК|MK|ЗБУ|BUX|БҲТҚ|BHTQ|(?:НСБУ|NSBU|БҲМС|BHMS)\s?(?:21|5|4)(?!\d)|(?:ПКМ|PKM|ВМҚ|VMQ)\s?(?:314(?:-2)?|975|149|296|224|648|318)(?!\d)|POSOB2?|ЗДД|ZDD|ЙҲТҚ|YHTQ|ЗГПР|ZGPR|БҲКТҚ|BHKTQ|ЗГП|ZGP|ДБТҚ|DBTQ|ЗОБ|ZOB|ББФТҚ|BBFTQ|ЗНКО|ZNKO|НКТҚ|NKTQ|ЗОКИ|ZOKI|КААТҚ|KAATQ|ЗН|ZN|ТҚТҚ|TQTQ)\s*"
     r"(?:ст\.|art\.|п\.|сч\.|сч[её]т|hisobv\.|ҳисобв\.)?\s*(?:(?P<appl>прил|ilova|илова|пост|qaror|қарор)\.?\s*)?"
     r"(?P<art>\d+(?:\^\d+)?|терм|atama|атама)\.?(?:-modda|-модда|-band|-банд)?"
     r"(?:\s*(?:ч\.|p\.|:)\s*(?P<part>\d+)|\s*,?\s*(?P<part2>\d+)-(?:qism|қисм))?"
@@ -72,7 +74,7 @@ CITE_RE = re.compile(
 # Скобка, похожая на ссылку, но не распознанная CITE_RE (например, диапазон «ч. 6–8»), молча не проверялась
 # бы: считаем это ошибкой (урок 22.12.2026).
 CITE_LIKE_RE = re.compile(r"\[[^\[\]\n]{0,40}?\b(?:ст\.|п\.|art\.)\s*\d[^\[\]\n]{0,40}\]", re.I)
-UZ_ONLY_CODES = {"NSBU21", "NSBU5", "NSBU4", "SELF", "PROP", "BALL", "MKDR", "PODV", "SHNK"}
+UZ_ONLY_CODES = {"NSBU21", "NSBU5", "NSBU4", "SELF", "PROP", "BALL", "MKDR", "PODV", "SHNK", "KM318"}
 QUOTE_RE = re.compile(r"«([^»]{15,})»")
 # «Не проверял» про то, что можно найти в базе: агент обязан поискать (раздел 11; урок 17.12.2026).
 # Допустимо только «акта/нормы в базе нет» после поиска.
