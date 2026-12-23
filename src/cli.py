@@ -197,6 +197,15 @@ def main(argv=None) -> int:
         return 0
 
     con = store.connect()
+    if getattr(args, "code", None) and args.cmd in ("article", "toc", "future"):
+        # Код акта можно дать и как в ссылке ответа (ЗОП, ЖилК, ГК): агенты путали `article ZOP 7` и PROK (23.12.2026)
+        import re as _re2
+        from .core.verifier.citations import CODE_ALIASES
+        codes = {r[0] for r in con.execute("SELECT DISTINCT code FROM acts")}
+        if args.code not in codes:
+            alias = CODE_ALIASES.get(_re2.sub(r"\s+", "", args.code.lower()))
+            if alias:
+                args.code = alias
     if args.cmd in ("search", "article", "toc", "check") and not store.loaded_acts(con):
         # Свежий клон или новое облако: файл базы не хранится в git. Пустая база дала бы «ничего не найдено»
         # и ответ без норм, поэтому падаем громко и говорим, что сделать.
