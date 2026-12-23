@@ -142,3 +142,15 @@ def test_basement_and_building_norms():
     assert check_answer(con, "[ШНҚ 47-банд 2-қисм (uz)], [ВМҚ648 1-банд 1-қисм (uz)]").ok
     hits = search(con, "qo'shni oshxona ustiga hammom qilmoqchi", language="uz", k=15)
     assert any(h["code"] == "SHNK" for h in hits)
+
+
+def test_security_fire_acts_and_refinancing_fact():
+    from src.core.knowledge import store
+    from src.core.tools import practical
+    from src.core.verifier.citations import check_answer
+    assert any(f["key"] == "cbu_refinancing_rate" and f["verified"] for f in practical.find("ставка рефинансирования"))
+    con = store.connect()
+    if not (store.get_part(con, "OHR", "1", language="ru") and store.get_part(con, "POZH", "1", language="ru")):
+        pytest.skip("OHR, POZH не загружены")
+    r = check_answer(con, "[ЗОД ст. 1 ч. 1], [ҚФТҚ 1-modda 1-qism (uz)], [ЗПБ ст. 1 ч. 1], [ЁХТҚ 1-modda 1-qism (uz)]")
+    assert r.ok, r.errors

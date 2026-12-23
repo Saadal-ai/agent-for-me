@@ -35,3 +35,12 @@ facts:
     source: "официальный документ не найден; нужна сверка на my.gov.uz"
     verified: false
     checked: 2026-12-17
+  - key: cbu_refinancing_rate
+    topic: ставка рефинансирования (основная ставка) ЦБ
+    keywords: [ставка рефинансирования, основная ставка, ЦБ, Центральный банк, компенсация за задержку, задержка зарплаты, проценты, qayta moliyalash, asosiy stavka, Markaziy bank]
+    text_ru: "Ставка рефинансирования ЦБ равна основной ставке: 14% годовых с 24.03.2025 (на 22.12.2026 не менялась)"
+    text_uz: "Markaziy bankning qayta moliyalash stavkasi asosiy stavkaga teng: 24.03.2025 dan yillik 14%"
+    source: "knowledge/reference/cbu_refinancing.csv (сверено 17.12.2026 на https://cbu.uz/ru/monetary-policy/refinancing-rate/)"
+    scope: "для компенсации за задержку зарплаты (ТК ст. 333 ч. 1–2: 10% от ставки за каждый день задержки) переводить ставку в дневную сумму без нормы о порядке расчёта нельзя: формулу назвать, расчёт с [?]"
+    verified: true
+    checked: 2026-12-23
