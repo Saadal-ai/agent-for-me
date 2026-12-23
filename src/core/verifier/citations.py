@@ -12,6 +12,7 @@ import re
 from dataclasses import dataclass, field
 
 from ..knowledge.normalize import normalize_quote
+from ..knowledge.ru_lag import describe, ru_lag
 from ..knowledge.store import get_part
 
 CODE_ALIASES = {
@@ -174,6 +175,11 @@ def check_answer(con, answer: str, *, quote_language: str = "ru") -> CheckResult
                 res.errors.append(f"строка {ln}: нет в базе {code} {_unit(code)} {art}" + (f" ч. {part}" if part else "")
                                   + (f" в будущей редакции с {fut} (src.cli future {code})" if fut else "") + f" ({lang})")
                 continue
+            if lang == "ru" and not fut:
+                lag = ru_lag(con, code, art).get(art)
+                if lag:
+                    res.warnings.append(f"{code} {_unit(code)} {art}: {describe(lag)}; сверь с --lang uz, "
+                                        "при расхождении ссылайся на узбекский текст (uz)")
             for r in rows:
                 parts_text.append(normalize_quote(r["text"]))
                 if r["unofficial_translation"] and "неофиц" not in line.lower():

@@ -232,8 +232,11 @@ def main(argv=None) -> int:
         return 3
     if args.cmd == "search":
         lang = args.lang or detect_language(args.query)
+        from .core.knowledge.ru_lag import ru_lag
         for r in search(con, args.query, language=lang, k=args.k):
             mark = " (неофиц. перевод)" if r["unofficial_translation"] else ""
+            if r["language"] == "ru" and ru_lag(con, r["code"], r["article"]):
+                mark += " (русский текст, возможно, отстал: см. article)"
             fut = sorted({x["effective_from"] for x in store.get_future(con, r["code"], r["article"], language=lang)})
             if fut:
                 mark += f" (принята новая редакция с {', '.join(fut)}: см. article)"
@@ -284,7 +287,12 @@ def main(argv=None) -> int:
     if args.cmd == "article":
         rows = store.get_part(con, args.code, args.article, language=args.lang)
         future = store.get_future(con, args.code, args.article, language=args.lang)
+        from .core.knowledge.ru_lag import describe, ru_lag
+        lag = ru_lag(con, args.code, args.article).get(args.article) if args.lang == "ru" else None
         if not rows and not future:
+            if lag:
+                print(f"На русском нет, но есть в официальном узбекском тексте: src.cli article {args.code} {args.article} --lang uz, "
+                      "ссылка с пометкой (uz)."); return 1
             print("Нет в базе."); return 1
         if not rows:
             print(f"{args.code} ст. {args.article}: в действующей редакции такой статьи нет.")
@@ -309,6 +317,9 @@ def main(argv=None) -> int:
                       f"ссылка как на действующую норму, но с « ред. {last}» перед «]», например [КоАП ст. 211 ч. 1 ред. {last}]:")
             if not (last and _passed(last)):
                 print(f"    ч. {r['part']}: {r['text']}" if r["kind"] != "repealed" else "    статья исключается")
+        if lag:
+            print(f"  ВНИМАНИЕ: {describe(lag)}. Сверь: src.cli article {args.code} {args.article} --lang uz; "
+                  "при расхождении действует узбекский текст, ссылка с пометкой (uz).")
         from .core.knowledge.xref import inbound
         refs = inbound(con, args.code, args.article)
         if refs:

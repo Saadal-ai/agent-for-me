@@ -24,7 +24,7 @@ WS_RE = re.compile(r"[ \t\xa0]+")
 
 # Заголовки статей на трёх языках lex.uz.
 ARTICLE_RES = [
-    re.compile(r"^Статья\s+(\d+(?:\^\d+)?)\s*\.\s*(.*)$"),  # ru
+    re.compile(r"^Стать(?:я)?\s+(\d+(?:\^\d+)?)\s*\.\s*(.*)$"),  # ru; «Стать 419^25.»: опечатка lex.uz в ГПК
     re.compile(r"^(\d+(?:\^\d+)?)\s*-\s*модда\.\s*(.*)$"),  # uz кириллица («184<sup>3</sup> -модда» с пробелом)
     re.compile(r"^(\d+(?:\^\d+)?)\s*-\s*modda\.\s*(.*)$"),  # uz латиница
     re.compile(r"^Article\s+(\d+(?:\^\d+)?)\s*\.\s*(.*)$"),  # en
@@ -455,7 +455,9 @@ def parse_accounts(page_html: str, *, code: str, act_id: str, language: str, sou
     return frags
 
 
-STD_POINT_RE = re.compile(r"^(\d+(?:\^\d+)?)\.\s")
+# 23.12.2026: перед номером бывают невидимые метки направления (п. 53 ПКМ № 66), а после точки не бывает
+# пробела («58^3.Чакана…», ПКМ № 75): без этого пункт приклеивался к предыдущему.
+STD_POINT_RE = re.compile(r"^[\u200b-\u200f\ufeff\s]*(\d+(?:\^\d+)?)\.(?=\s|[А-ЯЁЎҚҒҲA-Z«])")
 
 
 def _html_table_rows(page_html: str, elem_id: str) -> list[str]:
