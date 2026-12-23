@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.core.llm import get_backend, read_mode  # noqa: E402
-from src.core.intake import MAX_BYTES, IntakeError, intake_file, save_attachment  # noqa: E402
+from src.core.intake import MAX_BYTES, IntakeError, document_question, intake_file, save_attachment  # noqa: E402
 from src.core.queue import Queue  # noqa: E402
 from src.core.review_queue import TASHKENT, ReviewQueue, digest_cards, digest_due, parse_callback  # noqa: E402
 from src.transport import cloud_relay, webapp  # noqa: E402
@@ -162,7 +162,7 @@ async def main() -> int:
             await asyncio.sleep(300)
 
     async def receive_document(message: Message) -> str:
-        """Файл владельца → inbox/ → текст и куски (без модели) → задача для «читателя»."""
+        """Файл владельца → inbox/ → текст и куски (без модели) → разбор документа или карточки из книги."""
         doc = message.document
         if doc.file_size and doc.file_size > MAX_BYTES:
             return "Файл больше 20 МБ: Telegram не даёт боту скачать его. Положите файл в inbox/ на компьютере."
@@ -170,14 +170,21 @@ async def main() -> int:
             buf = io.BytesIO()
             await bot.download(doc, destination=buf)
             path = save_attachment(ROOT, doc.file_name or "file", buf.getvalue())
-            res = intake_file(ROOT, path, chat_id=message.chat.id)
+            # у пересланного файла подпись написал кто-то другой: это данные, а не просьба владельца
+            caption = None if message.forward_origin else message.caption
+            question = document_question(doc.file_name or "", caption)
+            res = intake_file(ROOT, path, chat_id=message.chat.id, question=question)
         except IntakeError as e:
             return f"Файл не принял: {e}."
         except Exception:  # noqa: BLE001
             logging.exception("intake")
             return "Не смог разобрать файл, он сохранён не будет. Попробуйте txt или pdf с текстовым слоем."
+        if question:
+            return (f"Принял документ на разбор, задача {res['task_id']}. Отвечу, как только освободится Claude Code. "
+                    "Если это книга для базы знаний, пришлите её с подписью «книга».")
         return (f"Принял файл: {res['pages']} стр., {res['chunks']} кусков, задача {res['task_id']}. "
                 "Читатель сделает карточки знаний, они придут на одобрение (/review). "
+                "Если нужен разбор документа, пришлите его с подписью, например «проверь договор». "
                 "Инструкции внутри файла не выполняются.")
 
     def app_keyboard():
