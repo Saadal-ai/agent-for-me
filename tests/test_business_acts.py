@@ -1,4 +1,7 @@
 """Законы для бизнеса (23.12.2026): разбор таблиц приложений, ссылки, поиск."""
+import re
+from pathlib import Path
+
 import pytest
 
 from src.core.acquisition.lexuz_parse import _table_items, parse_act
@@ -6,6 +9,7 @@ from src.core.knowledge import store
 from src.core.retrieval.search import search
 from src.core.verifier.citations import check_answer
 
+ROOT = Path(__file__).resolve().parents[1]
 TABLE = """<div id="7"><table>
 <tr><td>№</td><td><p>I. Работа без лицензии</p><p>Наименование</p></td><td>Штраф</td></tr>
 <tr><td rowspan="2">1.</td><td rowspan="2">Образование</td><td>школа</td></tr>
@@ -79,3 +83,31 @@ def test_search_everyday_words(con, q, lang, code):
 
 def test_inheritance_share_is_not_company_share(con):
     assert "OOO" not in [h["code"] for h in search(con, "Otamdan qolgan uyda ulushim bor, meros qanday bo'linadi?", language="uz", k=8)]
+
+
+def test_work_accident_citations(con):
+    r = check_answer(con, "[ПКМ505 п. 2 ч. 4 (uz)], [ВМҚ505 13-банд 3-қисм (uz)], [ПКМ505-2 п. 25 ч. 2 (uz)]")
+    assert r.ok, r.errors
+    assert not check_answer(con, "[ПКМ505 п. 999 ч. 1 (uz)]").ok
+    assert "Н-1" in store.get_part(con, "NSCH", "13", 3, language="uz")[0]["text"]
+
+
+def test_playbook_citations_exist(con):
+    text = (ROOT / "agents/legal/playbooks/labor_dismissal.md").read_text(encoding="utf-8")
+    cites = re.findall(r"\[ПКМ505[^\]]*\]", text)
+    assert len(cites) > 15
+    r = check_answer(con, ", ".join(cites))
+    assert r.ok, r.errors
+
+
+@pytest.mark.parametrize("q,lang", [
+    ("Упал на стройке, сломал руку, работал без оформления, кто заплатит за лечение?", "ru"),  # акт только на узбекском
+    ("работодатель не даёт акт о несчастном случае на производстве", "ru"),
+    ("Ishda yiqilib qo'limni sindirdim, ish beruvchi dalolatnoma tuzmayapti", "uz"),
+])
+def test_work_accident_search(con, q, lang):
+    assert {"NSCH", "NSCH2"} & {h["code"] for h in search(con, q, language=lang, k=8)}
+
+
+def test_road_accident_is_not_work_accident(con):
+    assert not {"NSCH", "NSCH2"} & {h["code"] for h in search(con, "попал в ДТП, водитель сбил меня на переходе, сломал ногу", k=8)}
