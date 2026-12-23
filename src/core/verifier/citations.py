@@ -36,6 +36,9 @@ CODE_ALIASES = {
     "мкдқ": "MKDR", "mkdq": "MKDR", "мкдп": "MKDR", "mkdp": "MKDR", "mkdr": "MKDR",
     "пкм648": "PODV", "pkm648": "PODV", "вмқ648": "PODV", "vmq648": "PODV", "podv": "PODV",
     "шнқ": "SHNK", "shnq": "SHNK", "шнк": "SHNK", "shnk": "SHNK",
+    "зпк": "PKRED", "zpk": "PKRED", "иктқ": "PKRED", "iktq": "PKRED", "pkred": "PKRED",
+    "ппп": "PERV", "ppp": "PERV", "perv": "PERV",
+    "уп5156": "VYEZD", "up5156": "VYEZD", "пф5156": "VYEZD", "pf5156": "VYEZD", "vyezd": "VYEZD",
     "згпо": "PENS", "zgpo": "PENS", "дптқ": "PENS", "dptq": "PENS", "pens": "PENS",
     "зон": "NOTAR", "zon": "NOTAR", "нтқ": "NOTAR", "ntq": "NOTAR", "notar": "NOTAR",
     "пао": "ALKO", "pao": "ALKO", "alko": "ALKO",
@@ -64,14 +67,14 @@ CODE_ALIASES = {
 }
 _APPL_ALIASES = {"прил": "прил", "ilova": "прил", "илова": "прил", "пост": "пост", "qaror": "пост", "қарор": "пост"}
 def _unit(code: str) -> str:
-    return "п." if code in ("PDD", "NSBU5", "NSBU4", "POSOB", "POSOB2", "TORG", "TORG2", "TORG3", "SELF", "BALL", "PROP", "MKDR", "PODV", "SHNK", "KOMU1", "KOMU2", "KM318", "ALKO", "AVTO", "VSLU") else ("сч." if code == "NSBU21" else "ст.")
+    return "п." if code in ("PDD", "NSBU5", "NSBU4", "POSOB", "POSOB2", "TORG", "TORG2", "TORG3", "SELF", "BALL", "PROP", "MKDR", "PODV", "SHNK", "KOMU1", "KOMU2", "KM318", "ALKO", "AVTO", "VSLU", "PERV", "VYEZD") else ("сч." if code == "NSBU21" else "ст.")
 
 
 TERMS_ALIASES = {"терм", "atama", "атама"}
 
 
 CITE_RE = re.compile(
-    r"\[(?P<code>ЗГПО|ZGPO|ДПТҚ|DPTQ|ЗОН|ZON|НТҚ|NTQ|ПАО|PAO|ПРТС|PRTS|ППВС|PPVS|ЗВО|ZVO|ҲМТҚ|HMTQ|ЗОбр|ZObr|ТТҚ|TTQ|(?:ПКУ|PKU|КХҚ|KXQ)\s?[12](?!\d)|ЗОПП|ZOPP|ҲПТҚ|HPTQ|ЗПД|ZPD|ШМТҚ|ShMTQ|ГрадК|GradK|ШаҳК|ShahK|ЗЗР|ZZR|ГРТҚ|GRTQ|ЗПБП|ZPBP|ПБҲТҚ|PBHTQ|ЗОиП|ZOiP|ВҲТҚ|VHTQ|ЗОД|ZOD|ҚФТҚ|QFTQ|ЗПБ|ZPB|ЁХТҚ|YXTQ|ШНҚ|SHNQ|ШНК|SHNK|МКДҚ|MKDQ|МКДП|MKDP|ЗУМД|ZUMD|КУБТҚ|KUBTQ|ЖилК|JilK|УЖК|UJK|ЗемК|ZemK|ЕрК|YerK|ЗИСА|ZISA|СҲИТҚ|SHITQ|(?:ПФ|PF|УП|UP)-?\s?50(?!\d)|(?:ПРТ|PRT|ЧСҚ|CHSQ)\s?[23]?(?!\d)|ЗЗПП|ZZPP|ZPP|ИҲҲҚ|IHHQ|ОСАГО|OSAGO|КоАП|KoAP|MJtK|МЖтК|УПК|УК|ЖПК|JPK|ЖК|JK|КАС|KAS|МСИЮТК|MSIYuTK|ЗОО|OBR|ЗОП|ZOP|PROK|ПТҚ|PTQ|ПДД|PDD|YHQ|ЙҲҚ|ОВД|OVD|IIO|ИИО|НК|NK|Конст|Konst|ГПК|GPK|ФПК|FPK|ГК|GRK|ФК|FK|СК|SK|ОК|OK|ЭПК|EPK|ИПК|IPK|ТК|TK|МК|MK|ЗБУ|BUX|БҲТҚ|BHTQ|(?:НСБУ|NSBU|БҲМС|BHMS)\s?(?:21|5|4)(?!\d)|(?:ПКМ|PKM|ВМҚ|VMQ)\s?(?:314(?:-2)?|975|149|296|224|648|318)(?!\d)|POSOB2?|ЗДД|ZDD|ЙҲТҚ|YHTQ|ЗГПР|ZGPR|БҲКТҚ|BHKTQ|ЗГП|ZGP|ДБТҚ|DBTQ|ЗОБ|ZOB|ББФТҚ|BBFTQ|ЗНКО|ZNKO|НКТҚ|NKTQ|ЗОКИ|ZOKI|КААТҚ|KAATQ|ЗН|ZN|ТҚТҚ|TQTQ)\s*"
+    r"\[(?P<code>ЗПК|ZPK|ИКТҚ|IKTQ|ППП|PPP|(?:УП|UP|ПФ|PF)-?\s?5156(?!\d)|ЗГПО|ZGPO|ДПТҚ|DPTQ|ЗОН|ZON|НТҚ|NTQ|ПАО|PAO|ПРТС|PRTS|ППВС|PPVS|ЗВО|ZVO|ҲМТҚ|HMTQ|ЗОбр|ZObr|ТТҚ|TTQ|(?:ПКУ|PKU|КХҚ|KXQ)\s?[12](?!\d)|ЗОПП|ZOPP|ҲПТҚ|HPTQ|ЗПД|ZPD|ШМТҚ|ShMTQ|ГрадК|GradK|ШаҳК|ShahK|ЗЗР|ZZR|ГРТҚ|GRTQ|ЗПБП|ZPBP|ПБҲТҚ|PBHTQ|ЗОиП|ZOiP|ВҲТҚ|VHTQ|ЗОД|ZOD|ҚФТҚ|QFTQ|ЗПБ|ZPB|ЁХТҚ|YXTQ|ШНҚ|SHNQ|ШНК|SHNK|МКДҚ|MKDQ|МКДП|MKDP|ЗУМД|ZUMD|КУБТҚ|KUBTQ|ЖилК|JilK|УЖК|UJK|ЗемК|ZemK|ЕрК|YerK|ЗИСА|ZISA|СҲИТҚ|SHITQ|(?:ПФ|PF|УП|UP)-?\s?50(?!\d)|(?:ПРТ|PRT|ЧСҚ|CHSQ)\s?[23]?(?!\d)|ЗЗПП|ZZPP|ZPP|ИҲҲҚ|IHHQ|ОСАГО|OSAGO|КоАП|KoAP|MJtK|МЖтК|УПК|УК|ЖПК|JPK|ЖК|JK|КАС|KAS|МСИЮТК|MSIYuTK|ЗОО|OBR|ЗОП|ZOP|PROK|ПТҚ|PTQ|ПДД|PDD|YHQ|ЙҲҚ|ОВД|OVD|IIO|ИИО|НК|NK|Конст|Konst|ГПК|GPK|ФПК|FPK|ГК|GRK|ФК|FK|СК|SK|ОК|OK|ЭПК|EPK|ИПК|IPK|ТК|TK|МК|MK|ЗБУ|BUX|БҲТҚ|BHTQ|(?:НСБУ|NSBU|БҲМС|BHMS)\s?(?:21|5|4)(?!\d)|(?:ПКМ|PKM|ВМҚ|VMQ)\s?(?:314(?:-2)?|975|149|296|224|648|318)(?!\d)|POSOB2?|ЗДД|ZDD|ЙҲТҚ|YHTQ|ЗГПР|ZGPR|БҲКТҚ|BHKTQ|ЗГП|ZGP|ДБТҚ|DBTQ|ЗОБ|ZOB|ББФТҚ|BBFTQ|ЗНКО|ZNKO|НКТҚ|NKTQ|ЗОКИ|ZOKI|КААТҚ|KAATQ|ЗН|ZN|ТҚТҚ|TQTQ)\s*"
     r"(?:ст\.|art\.|п\.|сч\.|сч[её]т|hisobv\.|ҳисобв\.)?\s*(?:(?P<appl>прил|ilova|илова|пост|qaror|қарор)\.?\s*)?"
     r"(?P<art>\d+(?:\^\d+)?|терм|atama|атама)\.?(?:-modda|-модда|-band|-банд)?"
     r"(?:\s*(?:ч\.|p\.|:)\s*(?P<part>\d+)|\s*,?\s*(?P<part2>\d+)-(?:qism|қисм))?"

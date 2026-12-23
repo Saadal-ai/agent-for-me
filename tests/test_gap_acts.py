@@ -228,3 +228,15 @@ def test_backlog_a_acts():
     codes = [h["code"] for h in search(con, "пенсионер не начисляют пенсию за годы работы стаж", k=15)]
     assert "PENS" in codes
     assert "AVTO" in [h["code"] for h in search(con, "продал машину, как снять её с учёта", k=15)]
+
+
+def test_backlog_b_acts():
+    from src.core.knowledge import store
+    from src.core.retrieval.search import search
+    from src.core.verifier.citations import check_answer
+    con = store.connect()
+    if not store.get_part(con, "PERV", "98", language="ru") or not store.get_part(con, "PKRED", "1", language="ru"):
+        pytest.skip("акты порции Б не загружены")
+    r = check_answer(con, "[ЗПК ст. 1 ч. 1], [ППП п. 98 ч. 1], [УП5156 п. 1 ч. 1]")
+    assert r.ok, r.errors
+    assert "PERV" in [h["code"] for h in search(con, "таксист высадил меня на полпути и не вернул деньги", k=15)]
