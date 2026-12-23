@@ -41,6 +41,7 @@ def main(argv=None) -> int:
     c.add_argument("--full", default=None, help="полный ответ, если file это версия для Telegram (.tg.md)")
     b = sub.add_parser("brv"); b.add_argument("date"); b.add_argument("multiple", nargs="?", type=float)
     cd = sub.add_parser("cards"); cd.add_argument("task_id")
+    dp = sub.add_parser("doc-points"); dp.add_argument("task_id")
     rs = sub.add_parser("research-apply"); rs.add_argument("file")
     rf = sub.add_parser("ref"); rf.add_argument("query", nargs="?", default="")
     cl = sub.add_parser("calc"); cs = cl.add_subparsers(dest="what", required=True)
@@ -180,6 +181,23 @@ def main(argv=None) -> int:
               f"подозрений на внедрённые инструкции {res['injections']}. Карточки ждут одобрения (/review).")
         for r in res["rejected"][:20]:
             print("  отклонено:", r)
+        return 0
+
+    if args.cmd == "doc-points":
+        import re as _re
+        from .core.doc_points import process as doc_process
+        if not _re.fullmatch(r"[0-9A-Za-z-]{1,40}", args.task_id):
+            print("недопустимый id задачи"); return 1
+        try:
+            res = doc_process(Path("."), args.task_id)
+        except (FileNotFoundError, ValueError) as e:
+            print(e); return 1
+        print(f"Пунктов {len(res['points'])}, отклонено {len(res['rejected'])}, непрочитанных кусков "
+              f"{len(res['unread'])}. Итог: work/docs/{args.task_id}/points.json")
+        for r in res["rejected"][:20]:
+            print("  отклонено:", r)
+        for u in res["unread"]:
+            print(f"  не прочитан кусок {u['chunk']} (стр. {u['pages'][0]}–{u['pages'][1]}): {u['why']}")
         return 0
 
     if args.cmd == "brv":
