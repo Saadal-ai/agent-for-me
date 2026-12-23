@@ -24,10 +24,10 @@ WS_RE = re.compile(r"[ \t\xa0]+")
 
 # Заголовки статей на трёх языках lex.uz.
 ARTICLE_RES = [
-    re.compile(r"^Статья\s+(\d+(?:\^\d+)?)\.\s*(.*)$"),  # ru
+    re.compile(r"^Статья\s+(\d+(?:\^\d+)?)\s*\.\s*(.*)$"),  # ru
     re.compile(r"^(\d+(?:\^\d+)?)\s*-\s*модда\.\s*(.*)$"),  # uz кириллица («184<sup>3</sup> -модда» с пробелом)
     re.compile(r"^(\d+(?:\^\d+)?)\s*-\s*modda\.\s*(.*)$"),  # uz латиница
-    re.compile(r"^Article\s+(\d+(?:\^\d+)?)\.\s*(.*)$"),  # en
+    re.compile(r"^Article\s+(\d+(?:\^\d+)?)\s*\.\s*(.*)$"),  # en
 ]
 HEADING_LIKE_RE = re.compile(r"^(?:Статья|Article)\s+\d|^\d+(?:\^\d+)?\s*-?\s*(?:модда|modda)", re.I)
 CHAPTER_RE = re.compile(r"^(Глава|Раздел|Боб|Bob|Бўлим|Bo‘lim|Bo'lim|Chapter|Section)\b", re.I)
