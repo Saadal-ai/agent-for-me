@@ -36,6 +36,9 @@ CODE_ALIASES = {
     "мкдқ": "MKDR", "mkdq": "MKDR", "мкдп": "MKDR", "mkdp": "MKDR", "mkdr": "MKDR",
     "пкм648": "PODV", "pkm648": "PODV", "вмқ648": "PODV", "vmq648": "PODV", "podv": "PODV",
     "шнқ": "SHNK", "shnq": "SHNK", "шнк": "SHNK", "shnk": "SHNK",
+    "градк": "GRADK", "gradk": "GRADK", "шаҳк": "GRADK", "shahk": "GRADK",
+    "ззр": "ZALR", "zzr": "ZALR", "гртқ": "ZALR", "grtq": "ZALR",
+    "зпбп": "PROF", "zpbp": "PROF", "пбҳтқ": "PROF", "pbhtq": "PROF",
     "зоип": "OPEK", "zoip": "OPEK", "вҳтқ": "OPEK", "vhtq": "OPEK", "opek": "OPEK",
     "зод": "OHR", "zod": "OHR", "қфтқ": "OHR", "qftq": "OHR", "ohr": "OHR",
     "зпб": "POZH", "zpb": "POZH", "ёхтқ": "POZH", "yxtq": "POZH", "pozh": "POZH",
@@ -55,7 +58,7 @@ TERMS_ALIASES = {"терм", "atama", "атама"}
 
 
 CITE_RE = re.compile(
-    r"\[(?P<code>ЗОиП|ZOiP|ВҲТҚ|VHTQ|ЗОД|ZOD|ҚФТҚ|QFTQ|ЗПБ|ZPB|ЁХТҚ|YXTQ|ШНҚ|SHNQ|ШНК|SHNK|МКДҚ|MKDQ|МКДП|MKDP|ЗУМД|ZUMD|КУБТҚ|KUBTQ|ЖилК|JilK|УЖК|UJK|ЗемК|ZemK|ЕрК|YerK|ЗИСА|ZISA|СҲИТҚ|SHITQ|(?:ПФ|PF|УП|UP)-?\s?50(?!\d)|(?:ПРТ|PRT|ЧСҚ|CHSQ)\s?[23]?(?!\d)|ЗЗПП|ZZPP|ZPP|ИҲҲҚ|IHHQ|ОСАГО|OSAGO|КоАП|KoAP|MJtK|МЖтК|УПК|УК|ЖПК|JPK|ЖК|JK|КАС|KAS|МСИЮТК|MSIYuTK|ЗОО|OBR|ЗОП|ZOP|PROK|ПТҚ|PTQ|ПДД|PDD|YHQ|ЙҲҚ|ОВД|OVD|IIO|ИИО|НК|NK|Конст|Konst|ГПК|GPK|ФПК|FPK|ГК|GRK|ФК|FK|СК|SK|ОК|OK|ЭПК|EPK|ИПК|IPK|ТК|TK|МК|MK|ЗБУ|BUX|БҲТҚ|BHTQ|(?:НСБУ|NSBU|БҲМС|BHMS)\s?(?:21|5|4)(?!\d)|(?:ПКМ|PKM|ВМҚ|VMQ)\s?(?:314(?:-2)?|975|149|296|224|648)(?!\d)|POSOB2?|ЗДД|ZDD|ЙҲТҚ|YHTQ|ЗГПР|ZGPR|БҲКТҚ|BHKTQ|ЗГП|ZGP|ДБТҚ|DBTQ|ЗОБ|ZOB|ББФТҚ|BBFTQ|ЗНКО|ZNKO|НКТҚ|NKTQ|ЗОКИ|ZOKI|КААТҚ|KAATQ|ЗН|ZN|ТҚТҚ|TQTQ)\s*"
+    r"\[(?P<code>ГрадК|GradK|ШаҳК|ShahK|ЗЗР|ZZR|ГРТҚ|GRTQ|ЗПБП|ZPBP|ПБҲТҚ|PBHTQ|ЗОиП|ZOiP|ВҲТҚ|VHTQ|ЗОД|ZOD|ҚФТҚ|QFTQ|ЗПБ|ZPB|ЁХТҚ|YXTQ|ШНҚ|SHNQ|ШНК|SHNK|МКДҚ|MKDQ|МКДП|MKDP|ЗУМД|ZUMD|КУБТҚ|KUBTQ|ЖилК|JilK|УЖК|UJK|ЗемК|ZemK|ЕрК|YerK|ЗИСА|ZISA|СҲИТҚ|SHITQ|(?:ПФ|PF|УП|UP)-?\s?50(?!\d)|(?:ПРТ|PRT|ЧСҚ|CHSQ)\s?[23]?(?!\d)|ЗЗПП|ZZPP|ZPP|ИҲҲҚ|IHHQ|ОСАГО|OSAGO|КоАП|KoAP|MJtK|МЖтК|УПК|УК|ЖПК|JPK|ЖК|JK|КАС|KAS|МСИЮТК|MSIYuTK|ЗОО|OBR|ЗОП|ZOP|PROK|ПТҚ|PTQ|ПДД|PDD|YHQ|ЙҲҚ|ОВД|OVD|IIO|ИИО|НК|NK|Конст|Konst|ГПК|GPK|ФПК|FPK|ГК|GRK|ФК|FK|СК|SK|ОК|OK|ЭПК|EPK|ИПК|IPK|ТК|TK|МК|MK|ЗБУ|BUX|БҲТҚ|BHTQ|(?:НСБУ|NSBU|БҲМС|BHMS)\s?(?:21|5|4)(?!\d)|(?:ПКМ|PKM|ВМҚ|VMQ)\s?(?:314(?:-2)?|975|149|296|224|648)(?!\d)|POSOB2?|ЗДД|ZDD|ЙҲТҚ|YHTQ|ЗГПР|ZGPR|БҲКТҚ|BHKTQ|ЗГП|ZGP|ДБТҚ|DBTQ|ЗОБ|ZOB|ББФТҚ|BBFTQ|ЗНКО|ZNKO|НКТҚ|NKTQ|ЗОКИ|ZOKI|КААТҚ|KAATQ|ЗН|ZN|ТҚТҚ|TQTQ)\s*"
     r"(?:ст\.|art\.|п\.|сч\.|сч[её]т|hisobv\.|ҳисобв\.)?\s*(?:(?P<appl>прил|ilova|илова|пост|qaror|қарор)\.?\s*)?"
     r"(?P<art>\d+(?:\^\d+)?|терм|atama|атама)\.?(?:-modda|-модда|-band|-банд)?"
     r"(?:\s*(?:ч\.|p\.|:)\s*(?P<part>\d+)|\s*,?\s*(?P<part2>\d+)-(?:qism|қисм))?"
