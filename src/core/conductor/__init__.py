@@ -20,7 +20,7 @@ DOMAIN_OF_CODE = {"KoAP": "admin", "PDD": "admin", "OVD": "admin", "KAS": "admin
                   "TORG": "civil_family", "TORG2": "civil_family", "TORG3": "civil_family", "SELF": "tax",
                   "DPS": "admin", "ZDD": "admin", "STOY": "admin",
                   "BALL": "admin", "KM318": "admin", "ZPRD": "civil_family", "GOSP": "civil_family",
-                  "NPL": "civil_family", "KRED": "civil_family", "MFO": "civil_family", "BANK": "civil_family", "ZHK": "civil_family", "ZEMK": "civil_family", "ISP": "civil_family", "MKD": "civil_family", "PROP": "civil_family", "MKDR": "civil_family", "PODV": "civil_family", "SHNK": "civil_family", "OBRZ": "admin", "KOMU1": "civil_family", "KOMU2": "civil_family", "PROFL": "admin", "PDN": "civil_family", "GRADK": "civil_family", "ZALR": "civil_family", "PROF": "admin", "OPEK": "civil_family", "OHR": "admin", "POZH": "admin"}
+                  "VOIN": "admin", "NPL": "civil_family", "KRED": "civil_family", "MFO": "civil_family", "BANK": "civil_family", "ZHK": "civil_family", "ZEMK": "civil_family", "ISP": "civil_family", "MKD": "civil_family", "PROP": "civil_family", "MKDR": "civil_family", "PODV": "civil_family", "SHNK": "civil_family", "OBRZ": "admin", "KOMU1": "civil_family", "KOMU2": "civil_family", "PROFL": "admin", "PDN": "civil_family", "GRADK": "civil_family", "ZALR": "civil_family", "PROF": "admin", "OPEK": "civil_family", "OHR": "admin", "POZH": "admin"}
 DOMAIN_TITLES = {"admin": "административное (КоАП, ПДД, ОВД, ДПС и водители)", "criminal": "уголовное (УК, УПК)",
                  "labor": "трудовое (ТК)",
                  "civil_family": "гражданское и семейное (ГК, СК, права потребителей, ОСАГО)",

@@ -202,3 +202,15 @@ def test_obrz_komu():
     r = check_answer(con, "[ЗОбр ст. 1 ч. 1], [ПКУ1 п. 1 ч. 1], [ПКУ2 п. 1 ч. 1], [ТТҚ 1-modda 1-qism (uz)]")
     assert r.ok, r.errors
 
+
+
+def test_voin():
+    from src.core.knowledge import store
+    from src.core.retrieval.search import search
+    from src.core.verifier.citations import check_answer
+    con = store.connect()
+    if not store.get_part(con, "VOIN", "21", language="ru"):
+        pytest.skip("VOIN не загружен")
+    r = check_answer(con, "[ЗВО ст. 21 ч. 10], [ЗВО ст. 21 ч. 11], [ҲМТҚ 21-modda 1-qism (uz)]")
+    assert r.ok, r.errors
+    assert "VOIN" in [h["code"] for h in search(con, "сына-студента очника забирают в армию, положена ли отсрочка", k=15)]
