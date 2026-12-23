@@ -93,8 +93,8 @@ def test_work_accident_citations(con):
 
 
 def test_playbook_citations_exist(con):
-    text = (ROOT / "agents/legal/playbooks/labor_dismissal.md").read_text(encoding="utf-8")
-    cites = re.findall(r"\[ПКМ505[^\]]*\]", text)
+    text = "".join((ROOT / "agents/legal/playbooks" / f).read_text(encoding="utf-8") for f in ("labor_dismissal.md", "business.md"))
+    cites = re.findall(r"\[(?:ПКМ505|ПКМ177|ЗСОР|КоАП ст\. 49\^2)[^\]]*\]", text)
     assert len(cites) > 15
     r = check_answer(con, ", ".join(cites))
     assert r.ok, r.errors
@@ -111,3 +111,23 @@ def test_work_accident_search(con, q, lang):
 
 def test_road_accident_is_not_work_accident(con):
     assert not {"NSCH", "NSCH2"} & {h["code"] for h in search(con, "попал в ДТП, водитель сбил меня на переходе, сломал ногу", k=8)}
+
+
+def test_employer_insurance_citations(con):
+    r = check_answer(con, "[ЗСОР ст. 17 ч. 7], [ИБСҚ 17-модда 7-қисм (uz)], [ПКМ177 п. 3 ч. 1], [ВМҚ177 26-банд 1-қисм (uz)]")
+    assert r.ok, r.errors
+    assert "пятнадцати рабочих дней" in store.get_part(con, "SOTR", "17", 7, language="ru")[0]["text"]
+    assert not check_answer(con, "[ПКМ177 п. 999 ч. 1]").ok
+
+
+@pytest.mark.parametrize("q,lang", [
+    ("Открыл фирму, обязан ли я страховать своих работников?", "ru"),
+    ("страховая отказала в выплате работнику после травмы на производстве", "ru"),
+    ("Firma ochdim, xodimlarimni sug'urta qilishim shartmi?", "uz"),
+])
+def test_employer_insurance_search(con, q, lang):
+    assert {"SOTR", "SOTRP"} & {h["code"] for h in search(con, q, language=lang, k=8)}
+
+
+def test_osago_is_not_employer_insurance(con):
+    assert not {"SOTR", "SOTRP"} & {h["code"] for h in search(con, "езжу без страховки, какой штраф за ОСАГО", k=8)}
