@@ -385,6 +385,31 @@ acts:
     urls:
       ru: https://lex.uz/docs/4513458   # 23.12.2026: заголовок проверен
       uz: https://lex.uz/docs/4513434
+  - code: PKRED
+    title: Закон Республики Узбекистан «О потребительском кредите» от 06.05.2006 № ЗРУ-33
+    min_articles: 15
+    act_id: {ru: "1004490", uz: "1004687"}
+    urls:
+      ru: https://lex.uz/docs/1004490   # 23.12.2026: заголовок проверен
+      uz: https://lex.uz/docs/1004687
+  - code: PERV
+    title: Правила перевозки пассажиров и багажа автомобильным транспортом (приложение № 1 к постановлению КМ № 482 от 04.11.2003; такси гл. VII)
+    structure: std_points
+    appendix: 1
+    min_articles: 50
+    act_id: {ru: "246743", uz: "246740"}
+    urls:
+      ru: https://lex.uz/docs/246743   # 23.12.2026: заголовок проверен
+      uz: https://lex.uz/docs/246740
+  - code: VYEZD
+    title: Указ Президента УП-5156 от 16.08.2017 «О коренных мерах по совершенствованию порядка выезда граждан Республики Узбекистан за границу»
+    structure: std_points
+    appendix: 0
+    min_articles: 5
+    act_id: {ru: "3311611", uz: "3311609"}
+    urls:
+      ru: https://lex.uz/docs/3311611   # 23.12.2026: заголовок проверен
+      uz: https://lex.uz/docs/3311609
   - code: NPL
     title: Закон Республики Узбекистан «О неплатежеспособности» от 12.04.2022 № ЗРУ-763
     min_articles: 150
