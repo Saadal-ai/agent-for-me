@@ -180,3 +180,15 @@ def test_gradk_zalr_prof():
     assert r.ok, r.errors
     assert "ZALR" in [h["code"] for h in search(con, "как проверить машину на залог перед покупкой", k=15)]
 
+
+def test_profl_pdn():
+    from src.core.knowledge import store
+    from src.core.retrieval.search import search
+    from src.core.verifier.citations import check_answer
+    con = store.connect()
+    if not (store.get_part(con, "PROFL", "38", language="ru") and store.get_part(con, "PDN", "21", language="ru")):
+        pytest.skip("PROFL, PDN не загружены")
+    r = check_answer(con, "[ЗОПП ст. 38 ч. 1], [ЗПД ст. 21 ч. 1], [ҲПТҚ 39-modda 1-qism (uz)]")
+    assert r.ok, r.errors
+    assert "PROFL" in [h["code"] for h in search(con, "как снять сына с профилактического учёта в милиции", k=15)]
+
