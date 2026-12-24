@@ -352,6 +352,11 @@ nima nega qachon qayerda bo'ladi bo'lsa kerak mumkin edi emas bor yo'q ichida qi
 STOP_RU = set("и в во на с со по к ко у о об от до за из для без не ни ли же бы то это как что меня мне мой моя моё мои он она они его её их ему ей им вы вас вам я мы нас нам только можно нужно надо хочет хотят есть был была было были ещё уже очень просто тоже так там тут здесь глазами".split())
 
 
+# Перевозка людей без лицензии: своя статья КоАП 176^3, а не общая 165 (слепая проверка 24.12.2026, вопрос e6)
+TAXI_RE = re.compile(r"такси|таксу|маршрутк|пассажир|taksi|yo['ʻ‘’]?lovchi|йўловчи", re.I)
+NO_LICENSE_RE = re.compile(r"лиценз|разрешен|карточк|litsenz|ruxsat|рухсат", re.I)
+
+
 def synonym_phrases(q: str, language: str) -> list[str]:
     if language.startswith("uz"):
         nq = " " + normalize(q, "uz")
@@ -504,6 +509,12 @@ def search(con, query: str, *, language: str = "ru", code: str | None = None, k:
     # Разнообразие: не больше per_article фрагментов одной статьи, иначе одна длинная статья
     # (перечень пунктов) занимает всю выдачу и соседние нужные статьи не попадают в k.
     out, seen = [], {}
+    if not code and TAXI_RE.search(asked) and NO_LICENSE_RE.search(asked):
+        # Слова «таксую», «рухсатсиз» к этой статье не ведут: ставим её в выдачу сами
+        for r in con.execute("SELECT f.*, 0.0 AS score, '' AS norm, '' AS tnorm FROM fragments f "
+                             "WHERE code='KoAP' AND article='176^3' AND part=2 AND language=?", [lang_db]):
+            seen[(r["code"], r["article"])] = 1
+            out.append(r)
     if language == "ru" and not code:
         for r in _uz_only_hits(con, asked, 1):  # лучший пункт узбекского перечня первым
             seen[(r["code"], r["article"])] = 1

@@ -197,10 +197,25 @@ def check_answer(con, answer: str, *, quote_language: str = "ru") -> CheckResult
             pieces = [p.strip(" .;,") for p in re.split(r"\s*(?:…|\.\.\.)\s*", nq) if p.strip(" .;,")]
             if not all(any(p in t for t in parts_text) for p in pieces):
                 res.errors.append(f"строка {ln}: цитата не найдена в тексте указанной статьи: «{q.group(1)[:80]}»")
+    res.warnings.extend(special_norms(res.citations))
     res.errors.extend(lazy_unknowns(answer))
     if not res.citations:
         res.errors.append("в ответе нет ни одной ссылки на норму")
     return res
+
+
+# Общий штраф за работу без лицензии (КоАП ст. 165) не действует там, где есть своя статья: код акта о деле → статья
+SPECIAL_NORMS = {"LICT": ("176^3", "перевозка пассажиров без лицензии")}
+
+
+def special_norms(citations: list[dict]) -> list[str]:
+    """Ответ назвал общую статью о работе без лицензии, а для этого дела есть специальная (урок 24.12.2026)."""
+    koap = {c["article"] for c in citations if c["code"] == "KoAP"}
+    codes = {c["code"] for c in citations}
+    if "165" not in koap:
+        return []
+    return [f"КоАП ст. 165 это общая норма; для этого дела есть специальная: КоАП ст. {art} ({what}), проверь её"
+            for code, (art, what) in SPECIAL_NORMS.items() if code in codes and art not in koap]
 
 
 # --- Короткая версия для Telegram (решение 17.12.2026, сравнение с Opus) ---
