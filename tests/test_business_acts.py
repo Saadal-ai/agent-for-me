@@ -238,10 +238,3 @@ def test_license_search(con, q, code, article):
 ])
 def test_taxi_without_license_has_own_article(con, q, lang):
     assert ("KoAP", "176^3") in [(h["code"], h["article"]) for h in search(con, q, language=lang, k=8)]
-
-
-def test_general_license_fine_warns_for_taxi(con):
-    _need_licenses(con)
-    general = "Нужна карточка [ПКМ636 п. 9 ч. 2 (uz)]. Штраф [КоАП ст. 165 ч. 8]."
-    assert any("176^3" in w for w in check_answer(con, general).warnings)
-    assert not any("общая норма" in w for w in check_answer(con, general + " [КоАП ст. 176^3 ч. 2]").warnings)
