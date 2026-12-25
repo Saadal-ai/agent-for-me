@@ -4,7 +4,7 @@ from __future__ import annotations
 import math
 import re
 
-from ..knowledge import special_norms
+from ..knowledge import special_norms, topic_norms
 from ..knowledge.normalize import normalize
 
 # Синонимы бытового языка → термины кодекса (уровень A: можно настраивать без подтверждения).
@@ -536,12 +536,13 @@ def search(con, query: str, *, language: str = "ru", code: str | None = None, k:
                                  "WHERE code='KoAP' AND article=? AND part=? AND language=?", [n.article, n.part, lang_db]):
                 seen[(r["code"], r["article"])] = 1
                 out.append(r)
-        for rx, pins in () if NOT_VIOLENCE_RE.search(asked) else VIOLENCE_PINS:
-            for c_, a_, p_ in pins if rx.search(asked) else ():
-                for r in con.execute("SELECT f.*, 0.0 AS score, '' AS norm, '' AS tnorm FROM fragments f "
-                                     "WHERE code=? AND article=? AND part=? AND language=?", [c_, a_, p_, lang_db]):
-                    seen[(r["code"], r["article"])] = 1
-                    out.append(r)
+        # Главные нормы бытовых тем («муж бьёт», «не берут заявление»): с текстом закона такие слова не совпадают
+        pins = [] if NOT_VIOLENCE_RE.search(asked) else [n for rx, norms in VIOLENCE_PINS if rx.search(asked) for n in norms]
+        for c_, a_, p_ in dict.fromkeys(pins + topic_norms.for_question(asked)):
+            for r in con.execute("SELECT f.*, 0.0 AS score, '' AS norm, '' AS tnorm FROM fragments f "
+                                 "WHERE code=? AND article=? AND part=? AND language=?", [c_, a_, p_, lang_db]):
+                seen[(r["code"], r["article"])] = 1
+                out.append(r)
     if language == "ru" and not code:
         for r in _uz_only_hits(con, asked, 1):  # лучший пункт узбекского перечня первым
             seen[(r["code"], r["article"])] = 1

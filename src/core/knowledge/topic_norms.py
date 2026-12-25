@@ -1,0 +1,50 @@
+"""Главные нормы бытовых тем: вопрос «милиция не берёт заявление» → ОВД ст. 16, УПК ст. 329 и другие.
+
+Слова таких вопросов с текстом закона не совпадают, и поиск нужную норму не находит. Таблица лежит
+в knowledge/reference/topic_norms.yaml; поиск ставит эти нормы в начало выдачи.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
+
+import yaml
+
+TABLE = Path(__file__).resolve().parents[3] / "knowledge/reference/topic_norms.yaml"
+
+
+@dataclass(frozen=True)
+class Topic:
+    what: str
+    topic: re.Pattern
+    need: re.Pattern | None
+    exclude: re.Pattern | None
+    norms: tuple[tuple[str, str, int], ...]
+    has: str
+
+    def matches(self, question: str) -> bool:
+        return bool(self.topic.search(question) and (not self.need or self.need.search(question))
+                    and not (self.exclude and self.exclude.search(question)))
+
+
+def _rx(pattern: str | None) -> re.Pattern | None:
+    return re.compile(pattern, re.I) if pattern else None
+
+
+@lru_cache(maxsize=4)
+def load(path: Path = TABLE) -> tuple[Topic, ...]:
+    rows = yaml.safe_load(path.read_text("utf-8")) or []
+    return tuple(Topic(r["what"], re.compile(r["topic"], re.I), _rx(r.get("need")), _rx(r.get("not")),
+                       tuple((c, str(a), int(p)) for c, a, p in r["norms"]), r["has"]) for r in rows)
+
+
+def for_question(question: str) -> list[tuple[str, str, int]]:
+    """Нормы (код, статья, часть), которые надо показать первыми; без повторов, в порядке таблицы."""
+    return list(dict.fromkeys(n for t in load() if t.matches(question) for n in t.norms))
+
+
+def listing() -> str:
+    """Все темы с нормами для агента: слова вопроса могли не совпасть с таблицей, а смысл совпадает."""
+    return "\n".join(f"{t.what}: " + "; ".join(f"article {c} {a} (ч. {p})" for c, a, p in t.norms) for t in load())
