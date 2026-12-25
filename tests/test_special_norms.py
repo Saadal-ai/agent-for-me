@@ -35,6 +35,10 @@ def test_table_points_to_fines(con):
     ("какой штраф за нарушение правил торговли на базаре", "ru", "168"),
     ("dron uchirsam jarima bormi", "uz", "185^4"),
     ("Уйда мушак сотсам қанча жарима", "uz", "185^1"),
+    ("продаю на базаре капли для глаз без документов, пришли с проверкой", "ru", "165^1"),
+    ("Ko'chada benzin sotgani uchun bayonnoma tuzishdi", "uz", "164"),
+    ("бурим людям скважины без бумаг, говорят за это штрафуют", "ru", "74"),
+    ("в цехе 12 работниц, договоров ни с кем нет, сколько штраф", "ru", "175^5"),
 ])
 def test_search_shows_special_article(con, q, lang, article):
     assert ("KoAP", article) in [(h["code"], h["article"]) for h in search(con, q, language=lang, k=8)[:3]]
