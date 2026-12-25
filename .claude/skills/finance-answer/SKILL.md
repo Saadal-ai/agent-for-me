@@ -10,6 +10,7 @@ description: Расчёт налогов владельца (Узбекиста�
    - `python -X utf8 -m src.cli calc property <кадастровая_стоимость> <площадь_м2> [--village] [--business] [--months N] [--coef K]`
    - `python -X utf8 -m src.cli calc penya <недоимка> <срок дд.мм.гггг> <дата_уплаты дд.мм.гггг>`
    - `python -X utf8 -m src.cli calc turnover <оборот_за_месяц> [--category general|retail_city|retail_other|retail_remote|ip_selfemployed] [--year-income <доход_с_начала_года>]`
+   - `python -X utf8 -m src.cli calc unregistered <доход> <начало дд.мм.гггг> [--date дд.мм.гггг] [--costs <расходы>]`: работал **без регистрации**: налог с пеней, соцналог, налоговый и административный штраф, уголовный порог. Только с 01.01.2026
    - `python -X utf8 -m src.cli calc vat <база_без_НДС> [--input-vat <входящий_НДС>]`, `calc vat-from-gross <сумма_с_НДС>`
    - `python -X utf8 -m src.cli calc profit <налогооблагаемая_прибыль> [--category general|bank|dividends|...]`
    - `python -X utf8 -m src.cli calc social <фонд_оплаты_труда> [--category general|budget]`

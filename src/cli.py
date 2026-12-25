@@ -5,7 +5,7 @@
   check outbox/ответ.md [--lang ru]            детерминированная проверка ссылок и цитат
   brv 15.09.2026 [кратность]                   БРВ на дату и сумма штрафа
   ref [слово]                                  справочные факты (телефоны, куда обращаться) с источником и статусом
-  calc ndfl|ndfl-exempt|ndfl-benefit|property|penya|turnover|vat|vat-from-gross|profit|social|legal-property|legal-land|land|depreciation|inventory|payroll|alimony ...  налоги кодом (финансовый агент)
+  calc ndfl|ndfl-exempt|ndfl-benefit|property|penya|turnover|vat|vat-from-gross|profit|social|legal-property|legal-land|land|depreciation|inventory|payroll|alimony|unregistered ...  налоги кодом (финансовый агент)
   research-apply work/research/<файл>.json     кандидаты в источники и запросы владельцу (из субагента research)
 Ответ по смыслу пишет сессия Claude Code по .claude/skills/legal-answer.
 """
@@ -83,6 +83,9 @@ def main(argv=None) -> int:
     c4.add_argument("--category", default="general",
                     choices=["general", "retail_city", "retail_other", "retail_remote", "ip_selfemployed"])
     c4.add_argument("--year-income", type=int)
+    c18 = cs.add_parser("unregistered", help="работа без регистрации: налог, пеня, штрафы, уголовный порог")
+    c18.add_argument("income", type=int); c18.add_argument("start"); c18.add_argument("--date", default=None)
+    c18.add_argument("--costs", type=int, default=0)
     c5 = cs.add_parser("vat"); c5.add_argument("sales_base", type=int); c5.add_argument("--input-vat", type=int, default=0)
     c6 = cs.add_parser("vat-from-gross"); c6.add_argument("gross", type=int)
     c7 = cs.add_parser("profit"); c7.add_argument("profit", type=int)
@@ -109,6 +112,14 @@ def main(argv=None) -> int:
                 return date.fromisoformat(x)
             d, m, y = x.split(".")
             return date(int(y), int(m), int(d))
+        if args.what == "unregistered":
+            from .core.tools.unregistered import unregistered
+            try:
+                print("\n".join(unregistered(args.income, _d(args.start), _d(args.date) if args.date else date.today(),
+                                             costs=args.costs).lines))
+            except ValueError as e:
+                print(f"Не посчитано: {e}"); return 1
+            return 0
         if args.what == "ndfl":
             res = pt.ndfl(args.income, kind=args.kind)
         elif args.what == "ndfl-exempt":
