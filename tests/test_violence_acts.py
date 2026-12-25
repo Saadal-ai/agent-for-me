@@ -36,7 +36,8 @@ def test_pkm3_does_not_catch_longer_numbers(con):
 @pytest.mark.parametrize("q, language, want", [
     ("муж бьёт меня, что делать", "ru", {("ZHEN", "23"), ("KoAP", "59^2"), ("UK", "126^1")}),
     ("erim meni uradi, nima qilsam bo'ladi", "uz", {("ZHEN", "23"), ("KoAP", "59^2")}),
-    ("учитель ударил школьника", "ru", {("DETNAS", "27")}),
+    ("учитель ударил школьника", "ru", {("DETNAS", "27"), ("KoAP", "47"), ("TK", "161")}),
+    ("o'qituvchi bolamni urdi", "uz", {("KoAP", "47"), ("DETNAS", "27")}),
     ("начальник домогается меня на работе", "ru", {("KoAP", "41^1")}),
     ("охранный ордер закончился, как продлить", "ru", {("ZHEN", "23^1")}),
     ("himoya orderi necha kunga beriladi", "uz", {("ORDER", "15"), ("ZHEN", "23")}),
