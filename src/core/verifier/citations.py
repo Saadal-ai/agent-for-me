@@ -16,6 +16,7 @@ from ..knowledge.normalize import normalize_quote
 from ..knowledge.ru_lag import describe, ru_lag
 from ..knowledge.special_norms import missing_in_answer
 from ..knowledge.store import get_part
+from .lost_conditions import lost_conditions, lost_sums
 
 CODE_ALIASES = {
     "коап": "KoAP", "koap": "KoAP", "mjtk": "KoAP", "мжтк": "KoAP",
@@ -289,4 +290,6 @@ def check_short(con, short: str, full: str, *, quote_language: str = "ru") -> Ch
     extra = sorted(numbers(short) - numbers(full, keep_cites=True), key=lambda s: (len(s), s))
     if extra:
         res.errors.append("числа есть только в версии для Telegram, а в полном (проверенном) ответе нет: " + ", ".join(extra[:10]))
+    res.warnings += [f"по одной статье в полном ответе есть и другие суммы ({x})" for x in lost_sums(short, full)]
+    res.warnings += [f"в полном ответе есть условие, которого нет в короткой: {x}" for x in lost_conditions(short, full)]
     return res
