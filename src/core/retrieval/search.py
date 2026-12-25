@@ -285,7 +285,26 @@ BIZ_REG_RE = re.compile(rf"(?:откры|регистр|перерегистр|�
 # приложения к ПКМ № 66 (23.12.2026): уставный фонд, срок сообщить об изменениях, выписка из реестра
 BIZ_REG_RE = re.compile(BIZ_REG_RE.pattern + rf"|уставн\w* (?:фонд|капитал)|(?:смен|измен|поменя|переех|перееха)\w*[^.?!]{{0,30}}(?:адрес|назван|учредител|директор)\w*[^.?!]{{0,20}}{_BIZ}|{_BIZ}\w*[^.?!]{{0,40}}(?:сменил|изменил|поменял|переехал)|(?:выписк|сведени)\w*[^.?!]{{0,40}}(?:реестр\w* )?{_BIZ}|ustav (?:fond|kapital)|устав (?:фонд|капитал)|{_BIZ_UZ}[^.?!]{{0,40}}(?:manzil|манзил|ko.?chirma|кўчирма)", re.I)
 BIZ_CLOSE_RE = re.compile(rf"(?:закры|ликвидир|ликвидац|прекрат)\w*[^.?!]{{0,40}}{_BIZ}|{_BIZ}\w*[^.?!]{{0,40}}(?:закры|ликвидир|ликвидац)|{_BIZ_UZ}[^.?!]{{0,40}}(?:yopi|yopmoq|tugati|ёпи|ёпмоқ|тугати)", re.I)
+# насилие в семье, преследование, охранный ордер (25.12.2026): ЗРУ-561, ЗРУ-996, ПКМ № 3 (порядок выдачи, только uz)
+ORDER_RE = re.compile(r"охранн\w* ордер|himoya\s*order|ҳимоя\s*ордер", re.I)
+_KIN = r"(?:муж|супруг|сожител|свекр|свекор|зять|отчим|жених|парень|парня|сын|брат|отец|\bэр[иимдн]|\ber(?:i|im|imning|ining)\b|qaynona|қайнона|qaynota|қайнота)"
+_HIT = r"(?:бь[её]т|бил[аи]?\b|избил|избива|побил|побо|удар|колот|душит|душил|угрожа|\bur(?:di|adi|ib|yapti)|kaltakla|ур(?:ди|ади|иб|япти)\b|калтакла|do.?ppos|дўппос)"
+VIOLENCE_RE = re.compile(rf"{ORDER_RE.pattern}|(?:домашн|семейн|бытов)\w* насили|насили\w* в (?:семье|доме)|насили\w* над (?:жен|дет|реб)|притеснен|домогательств|домога[лею]|преследует|zo.?ravon|зўравон|tazyiq|тазйиқ|{_KIN}\w*[^.?!]{{0,40}}{_HIT}|{_HIT}\w*[^.?!]{{0,30}}{_KIN}", re.I)
+_CHILD = r"(?:реб[её]н|дет(?:ей|и|ям)\b|детск|сына|дочь|дочк|школьни|подрост|несовершеннолет|bola|бола|farzand|фарзанд|o.?quvchi|ўқувчи)"
+CHILD_VIOLENCE_RE = re.compile(rf"{_CHILD}\w*[^.?!]{{0,60}}(?:{_HIT}|насили|zo.?ravon|зўравон)|(?:{_HIT}|насили|zo.?ravon|зўравон)\w*[^.?!]{{0,60}}{_CHILD}", re.I)
+HARASS_RE = re.compile(r"домогательств|домога[лею]|пристает|пристаёт|shilqim|шилқим", re.I)
+FAMILY_HIT_RE = re.compile(rf"(?:домашн|семейн|бытов)\w* насили|насили\w* в (?:семье|доме)|{_KIN}\w*[^.?!]{{0,40}}{_HIT}|{_HIT}\w*[^.?!]{{0,30}}{_KIN}", re.I)
+# Бытовые слова («муж бьёт») с текстом норм не совпадают: главные нормы ставим в начало выдачи сами
+NOT_VIOLENCE_RE = re.compile(r"\bток(?:ом|а)?\b|машин|автомоб|дтп|mashina|машина|\btok\b", re.I)  # удар током, наезд
+VIOLENCE_PINS = (
+    (CHILD_VIOLENCE_RE, (("DETNAS", "27", 15), ("DETNAS", "32", 6))),
+    (FAMILY_HIT_RE, (("ZHEN", "23", 4), ("KoAP", "59^2", 3), ("UK", "126^1", 3))),
+    (HARASS_RE, (("KoAP", "41^1", 1),)),
+)
 NARROW_ACTS = {
+    "ZHEN": VIOLENCE_RE,
+    "ORDER": VIOLENCE_RE,
+    "DETNAS": CHILD_VIOLENCE_RE,
     "GOSP": re.compile(r"пошлин|госпошлин|davlat\s*boj|давлат\s*бож|boj|бож", re.I),
     "BALL": re.compile(r"балл|ball|балл", re.I),
     "NPL": re.compile(r"банкрот|неплат[её]жеспособ|не могу платить|не (?:могу|в состоянии) (?:вернуть|погасить)|долг\w* (?:больше|не)|bankrot|to.?lovga qobiliyatsiz|тўловга қобилиятсиз", re.I),
@@ -338,13 +357,13 @@ NARROW_ACTS = {
     "VSLU": re.compile(r"призыв|армия|армию|армии|военн\w* служб|военкомат|harbiy|ҳарбий|chaqiruv|чақирув", re.I),
     "VOIN": re.compile(r"призыв|армия|армию|армии|воинск|военн\w* служб|отсрочк\w* от|военкомат|harbiy|ҳарбий|muddatli|муддатли|chaqiruv|чақирув", re.I),
     "OPEK": re.compile(r"опек|попечител|vasiy|васий|homiy|ҳомий", re.I),
-    "OHR": re.compile(r"охран|охранник|секьюрити|qo.?riqla|қўриқла|qo.?riqchi|қўриқчи", re.I),
+    "OHR": re.compile(r"охран(?!н\w* ордер)|охранник|секьюрити|qo.?riqla|қўриқла|qo.?riqchi|қўриқчи", re.I),
     "POZH": re.compile(r"пожар|огнетуш|возгоран|yong.?in|ёнғин", re.I),
     "ZPRD": re.compile(r"реб[её]н|дет[еяи]|несовершеннолет|подрост|bola|бола|voyaga|вояга|o.?smir|ўсмир", re.I),
 }
 NARROW_WEIGHT = 0.5
 NARROW_WEIGHT_OF = {"NPL": 0.3}  # закон о неплатёжеспособности: 1 700 частей о долгах, вытеснял ГК о давности
-NARROW_POOL_CODES = ("OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "SOTR", "SOTRP", "REGB", "LIKV", "LICP", "LICT", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH")
+NARROW_POOL_CODES = ("ZHEN", "ORDER", "DETNAS", "OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "SOTR", "SOTRP", "REGB", "LIKV", "LICP", "LICT", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH")
 NARROW_POOL = 10
 NARROW_BOOST = 2.0  # вопрос прямо про пошлину или баллы: свой акт выше процессуальных кодексов
 COURT_RE = re.compile(r"суд|иск|конституц|апелляц|кассац|sud|da.?vo|даъво|konstitutsiya|конституция", re.I)
@@ -378,8 +397,9 @@ UZ_ONLY_TRIGGERS = {"SELF": re.compile(r"самозанят", re.I),
                     # ПКМ № 505 от 22.09.2026: русского текста на lex.uz нет
                     "NSCH": WORK_ACCIDENT_RE, "NSCH2": WORK_ACCIDENT_RE,
                     "LICP": LICENSE_RE, "LICT": CARRIER_RE,
+                    "ORDER": ORDER_RE,
                     "LIKV": BIZ_CLOSE_RE}  # ПКМ № 704: русского текста нет
-UZ_ONLY_BASE = {"LICT": "yo'lovchilarni tashish faoliyati litsenziya varaqalari", "NSCH": "baxtsiz hodisa tekshirish dalolatnoma ish beruvchi", "NSCH2": "sog'lig'iga yetkazilgan ziyon o'rnini qoplash",
+UZ_ONLY_BASE = {"ORDER": "himoya orderini berish uchun asos murojaat profilaktika inspektori", "LICT": "yo'lovchilarni tashish faoliyati litsenziya varaqalari", "NSCH": "baxtsiz hodisa tekshirish dalolatnoma ish beruvchi", "NSCH2": "sog'lig'iga yetkazilgan ziyon o'rnini qoplash",
                 "LIKV": "ixtiyoriy tugatish to'g'risida qaror ro'yxatdan o'tkazuvchi organ"}
 # Слова русского вопроса → название паспорта лицензии (ПКМ № 80). Без вида деятельности паспорт не ищем.
 LICENSE_UZ = {
@@ -498,7 +518,7 @@ def search(con, query: str, *, language: str = "ru", code: str | None = None, k:
     stoy_damp = not STOY_RE.search(query)
     narrow_damp = {c for c, rx in NARROW_ACTS.items() if not rx.search(asked)}
     # LICP без усиления: положение повторяет закон ЗРУ-701 и вытесняло его статьи (23.12.2026)
-    narrow_boost = {c for c in ("OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "SOTR", "SOTRP", "REGB", "LIKV", "LICT", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "GOSP", "BALL", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "NPL", "KRED", "MFO", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH") if c not in narrow_damp}
+    narrow_boost = {c for c in ("ZHEN", "ORDER", "DETNAS", "OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "SOTR", "SOTRP", "REGB", "LIKV", "LICT", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "GOSP", "BALL", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "NPL", "KRED", "MFO", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH") if c not in narrow_damp}
     factor = lambda r: (SECONDARY_WEIGHT if damp and r["code"] in SECONDARY_CODES else 1.0) * \
         (CIVIL_WEIGHT if civil_damp and r["code"] in CIVIL_CODES else 1.0) * \
         (STOY_WEIGHT if stoy_damp and r["code"] in STOY_CODES else 1.0) * \
@@ -514,6 +534,12 @@ def search(con, query: str, *, language: str = "ru", code: str | None = None, k:
                                  "WHERE code='KoAP' AND article=? AND part=? AND language=?", [n.article, n.part, lang_db]):
                 seen[(r["code"], r["article"])] = 1
                 out.append(r)
+        for rx, pins in () if NOT_VIOLENCE_RE.search(asked) else VIOLENCE_PINS:
+            for c_, a_, p_ in pins if rx.search(asked) else ():
+                for r in con.execute("SELECT f.*, 0.0 AS score, '' AS norm, '' AS tnorm FROM fragments f "
+                                     "WHERE code=? AND article=? AND part=? AND language=?", [c_, a_, p_, lang_db]):
+                    seen[(r["code"], r["article"])] = 1
+                    out.append(r)
     if language == "ru" and not code:
         for r in _uz_only_hits(con, asked, 1):  # лучший пункт узбекского перечня первым
             seen[(r["code"], r["article"])] = 1
