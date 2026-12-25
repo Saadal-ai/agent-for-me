@@ -16,11 +16,17 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from .core.knowledge import store
+from .core.knowledge import criminal_norms, store
 from .core.knowledge.normalize import detect_language
 from .core.retrieval.search import search
 from .core.tools import brv
 from .core.verifier.citations import check_answer
+
+
+def _criminal_lines(koap_article: str, query: str | None = None) -> list[str]:
+    """Уголовные статьи рядом со статьёй КоАП: бот называет их вместе со штрафом и условием."""
+    return [f"    рядом УК ст. {n.uk} ч. {n.part}" + (f" (к ч. {', '.join(map(str, sorted(n.parts)))})" if n.parts else "")
+            + f": {n.condition}" for n in criminal_norms.for_article(koap_article, text=query)]
 
 
 def _passed(date: str) -> bool:
@@ -241,7 +247,10 @@ def main(argv=None) -> int:
             if fut:
                 mark += f" (принята новая редакция с {', '.join(fut)}: см. article)"
             unit = "п." if r["code"] == "PDD" else "ст."
-            print(f"[{r['code']} {unit} {r['article']} ч. {r['part']}]{mark} {r['article_title']}\n    {r['text'][:300]}\n")
+            print(f"[{r['code']} {unit} {r['article']} ч. {r['part']}]{mark} {r['article_title']}\n    {r['text'][:300]}")
+            for line in _criminal_lines(r["article"], args.query) if r["code"] == "KoAP" else []:
+                print(line)
+            print()
         return 0
     if args.cmd == "toc":
         # Оглавление кодекса: статья, заголовок, глава. Когда поиск по словам не нашёл подходящей нормы,
@@ -302,6 +311,9 @@ def main(argv=None) -> int:
         for r in rows:
             mark = " [неофиц. перевод]" if r["unofficial_translation"] else ""
             print(f"  ч. {r['part']}{mark}: {r['text']}")
+        if rows and args.code == "KoAP":
+            for line in _criminal_lines(args.article):
+                print(line)
         last = None
         for r in future:
             if r["effective_from"] != last:
