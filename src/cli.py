@@ -50,6 +50,7 @@ def main(argv=None) -> int:
     dp = sub.add_parser("doc-points"); dp.add_argument("task_id")
     rs = sub.add_parser("research-apply"); rs.add_argument("file")
     rf = sub.add_parser("ref"); rf.add_argument("query", nargs="?", default="")
+    sub.add_parser("topics")
     cl = sub.add_parser("calc"); cs = cl.add_subparsers(dest="what", required=True)
     c1 = cs.add_parser("ndfl"); c1.add_argument("income", type=int); c1.add_argument("--kind", default="general",
                                                                                      choices=["general", "dividends_interest"])
@@ -103,6 +104,10 @@ def main(argv=None) -> int:
         facts = practical.find(args.query)
         print("\n".join(practical.format_fact(f) for f in facts) if facts else
               "В справочнике нет такого факта: в ответе не называйте, пометьте [?].")
+        return 0
+    if args.cmd == "topics":
+        from .core.knowledge import topic_norms
+        print(topic_norms.listing())
         return 0
     if args.cmd == "calc":
         from .core.tools import business_tax as bt
