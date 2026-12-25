@@ -311,6 +311,10 @@ NARROW_ACTS = {
     "BALL": re.compile(r"балл|ball|балл", re.I),
     "NPL": re.compile(r"банкрот|неплат[её]жеспособ|не могу платить|не (?:могу|в состоянии) (?:вернуть|погасить)|долг\w* (?:больше|не)|bankrot|to.?lovga qobiliyatsiz|тўловга қобилиятсиз", re.I),
     "KRED": re.compile(r"кредитн\w* (?:истори|информац|бюро|отч)|kredit tarix|кредит тарих|запрет\w* на (?:получени\w* |оформлени\w* )?кредит|самозапрет|o.?z-o.?ziga taqiq|ўз-ўзига тақиқ", re.I),
+    "BTAYNA": re.compile(r"банковск\w* тайн|bank siri|банк сири|(?:банк|bank|кредит|займ|микро|qarz|қарз)[\s\S]*(?:родным|родн[юи]|друзьям|третьим лиц|посторонн|сведени|разгла|qarindosh|қариндош|tanish|таниш|oshkor|ошкор)", re.I),
+    "BPOT": re.compile(r"банк|bank|коллект", re.I),
+    "BNORM": re.compile(r"кредит|микроза|kredit|mikroqarz|микроқарз|долгов\w* нагруз|qarz yuki|қарз юки", re.I),
+    "MPLAT": re.compile(r"микро|ломбард|mikro|lombard|долгов\w* нагруз|qarz yuki|қарз юки|займ", re.I),
     "BANK": re.compile(r"банк|bank|вклад|депозит|omonat|омонат", re.I),
     "MFO": re.compile(r"микро|ломбард|микрозайм|микрокредит|mikro|lombard|ломбард", re.I),
     "ZHK": re.compile(r"жил|перепланир|переустрой|несущ|подъезд|xonadon|хонадон|uy-joy|уй-жой|ko.?p qavatli|кўп қаватли", re.I),
@@ -365,7 +369,7 @@ NARROW_ACTS = {
 }
 NARROW_WEIGHT = 0.5
 NARROW_WEIGHT_OF = {"NPL": 0.3}  # закон о неплатёжеспособности: 1 700 частей о долгах, вытеснял ГК о давности
-NARROW_POOL_CODES = ("ZHEN", "ORDER", "DETNAS", "OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "SOTR", "SOTRP", "REGB", "LIKV", "LICP", "LICT", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH")
+NARROW_POOL_CODES = ("BTAYNA", "BPOT", "BNORM", "MPLAT", "ZHEN", "ORDER", "DETNAS", "OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "SOTR", "SOTRP", "REGB", "LIKV", "LICP", "LICT", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH")
 NARROW_POOL = 10
 NARROW_BOOST = 2.0  # вопрос прямо про пошлину или баллы: свой акт выше процессуальных кодексов
 COURT_RE = re.compile(r"суд|иск|конституц|апелляц|кассац|sud|da.?vo|даъво|konstitutsiya|конституция", re.I)
@@ -400,8 +404,10 @@ UZ_ONLY_TRIGGERS = {"SELF": re.compile(r"самозанят", re.I),
                     "NSCH": WORK_ACCIDENT_RE, "NSCH2": WORK_ACCIDENT_RE,
                     "LICP": LICENSE_RE, "LICT": CARRIER_RE,
                     "ORDER": ORDER_RE,
+                    "MPLAT": re.compile(r"долгов\w* нагруз", re.I), "BNORM": re.compile(r"долгов\w* нагруз", re.I),
                     "LIKV": BIZ_CLOSE_RE}  # ПКМ № 704: русского текста нет
-UZ_ONLY_BASE = {"ORDER": "himoya orderini berish uchun asos murojaat profilaktika inspektori", "LICT": "yo'lovchilarni tashish faoliyati litsenziya varaqalari", "NSCH": "baxtsiz hodisa tekshirish dalolatnoma ish beruvchi", "NSCH2": "sog'lig'iga yetkazilgan ziyon o'rnini qoplash",
+UZ_ONLY_BASE = {"MPLAT": "nobank kredit tashkiloti qarz yuki ko'rsatkichi 50 foizdan oshmasligi kerak", "BNORM": "qarz yuki ko'rsatkichi 50 foizdan oshmasligi lozim",
+                "ORDER": "himoya orderini berish uchun asos murojaat profilaktika inspektori", "LICT": "yo'lovchilarni tashish faoliyati litsenziya varaqalari", "NSCH": "baxtsiz hodisa tekshirish dalolatnoma ish beruvchi", "NSCH2": "sog'lig'iga yetkazilgan ziyon o'rnini qoplash",
                 "LIKV": "ixtiyoriy tugatish to'g'risida qaror ro'yxatdan o'tkazuvchi organ"}
 # Слова русского вопроса → название паспорта лицензии (ПКМ № 80). Без вида деятельности паспорт не ищем.
 LICENSE_UZ = {
@@ -539,8 +545,9 @@ def search(con, query: str, *, language: str = "ru", code: str | None = None, k:
         # Главные нормы бытовых тем («муж бьёт», «не берут заявление»): с текстом закона такие слова не совпадают
         pins = [] if NOT_VIOLENCE_RE.search(asked) else [n for rx, norms in VIOLENCE_PINS if rx.search(asked) for n in norms]
         for c_, a_, p_ in dict.fromkeys(pins + topic_norms.for_question(asked)):
+            pin_lang = "uz" if c_ in topic_norms.UZ_ONLY else lang_db
             for r in con.execute("SELECT f.*, 0.0 AS score, '' AS norm, '' AS tnorm FROM fragments f "
-                                 "WHERE code=? AND article=? AND part=? AND language=?", [c_, a_, p_, lang_db]):
+                                 "WHERE code=? AND article=? AND part=? AND language=?", [c_, a_, p_, pin_lang]):
                 seen[(r["code"], r["article"])] = 1
                 out.append(r)
     if language == "ru" and not code:
