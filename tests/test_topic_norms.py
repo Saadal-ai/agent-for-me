@@ -9,13 +9,18 @@ from src.core.retrieval.search import search
 
 QUESTIONS = json.loads((Path(__file__).resolve().parents[1] / "eval/search_topics/questions.json").read_text("utf-8"))
 FIRST = {"police_refuse": ("OVD", "16"), "police_silent": ("UPK", "329"), "forced_quit": ("TK", "160"),
-         "withdraw": ("TK", "160"), "changed_terms": ("TK", "137"), "no_order": ("TK", "170"), "evict_adult": ("ZHK", "32")}
+         "withdraw": ("TK", "160"), "changed_terms": ("TK", "137"), "no_order": ("TK", "170"), "evict_adult": ("ZHK", "32"),
+         "lent_money": ("GRK", "735"), "collectors": ("MFO", "37"), "flood": ("GRK", "985"),
+         "tenant_out": ("GRK", "615"), "noise": ("KoAP", "192"), "no_alimony": ("SK", "99"),
+         "child_access": ("SK", "76"), "divorce_refuse": ("SK", "41"), "split_property": ("SK", "23"),
+         "inherit_late": ("GRK", "1145")}
 
 
 @pytest.fixture(scope="module")
 def con():
     c = store.connect()
-    if not {("OVD", "ru"), ("UPK", "ru"), ("TK", "ru"), ("ZHK", "ru"), ("OBR", "ru")} <= store.loaded_acts(c):
+    if not {("OVD", "ru"), ("UPK", "ru"), ("TK", "ru"), ("ZHK", "ru"), ("OBR", "ru"),
+            ("GRK", "ru"), ("SK", "ru"), ("KoAP", "ru"), ("MFO", "ru")} <= store.loaded_acts(c):
         pytest.skip("законы не загружены")
     return c
 
@@ -44,6 +49,15 @@ def test_everyday_questions_find_main_norm(con):
 
 def test_shift_length_is_not_changed_terms():
     assert not topic_norms.for_question("Начальник каждый день оставляет нас после смены на два часа. Это законно?")
+
+
+@pytest.mark.parametrize("q", [
+    "Снимаю помещение под парикмахерскую, хозяин велел освободить за неделю",
+    "Подал заявление на соседа, следователь не берёт трубку, дали талон",
+    "Участковый выдал ордер, 30 дней не могу подойти к жене, не пускает к ребёнку",
+])
+def test_new_topics_do_not_overreach(q):
+    assert not [n for n in topic_norms.for_question(q) if n[0] in ("GRK", "SK", "MFO")]
 
 
 def test_listing_names_every_topic():
