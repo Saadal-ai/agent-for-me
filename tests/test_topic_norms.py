@@ -20,7 +20,7 @@ FIRST = {"police_refuse": ("OVD", "16"), "police_silent": ("UPK", "329"), "force
 def con():
     c = store.connect()
     if not {("OVD", "ru"), ("UPK", "ru"), ("TK", "ru"), ("ZHK", "ru"), ("OBR", "ru"),
-            ("GRK", "ru"), ("SK", "ru"), ("KoAP", "ru"), ("MFO", "ru")} <= store.loaded_acts(c):
+            ("GRK", "ru"), ("SK", "ru"), ("KoAP", "ru"), ("MFO", "ru"), ("BTAYNA", "ru"), ("BPOT", "uz"), ("BNORM", "uz"), ("MPLAT", "uz")} <= store.loaded_acts(c):
         pytest.skip("законы не загружены")
     return c
 
@@ -30,6 +30,8 @@ def test_table_points_to_real_norms(con):
         assert 1 <= len(t.norms) <= 4
         for lang in ("ru", "uz"):
             for code, art, part in t.norms:
+                if lang == "ru" and code in topic_norms.UZ_ONLY:
+                    continue
                 assert store.get_part(con, code, art, part, language=lang), (t.what, code, art, part, lang)
         assert t.has in store.get_part(con, *t.norms[0], language="ru")[0]["text"], t.what
 
@@ -44,6 +46,8 @@ def test_everyday_questions_find_main_norm(con):
         if q["topic"] != "none":
             found = {(r["code"], r["article"]) for r in search(con, q["question"], language=q["lang"], k=15)}
             want = FIRST[q["topic"]]
+            if q["topic"] == "collectors" and "банк" in q["question"].lower() and "мфо" not in q["question"].lower():
+                want = ("BPOT", "37")  # звонит банк: правило ЦБ № 3030, а не закон об МФО
             assert want in found or (want == ("TK", "170") and ("TK", "174") in found), q["question"]
 
 

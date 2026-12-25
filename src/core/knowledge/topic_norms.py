@@ -12,6 +12,7 @@ from pathlib import Path
 
 import yaml
 
+UZ_ONLY = frozenset({"BPOT", "BNORM", "MPLAT"})  # русского текста на lex.uz нет: показываем узбекский
 TABLE = Path(__file__).resolve().parents[3] / "knowledge/reference/topic_norms.yaml"
 
 
@@ -47,4 +48,4 @@ def for_question(question: str) -> list[tuple[str, str, int]]:
 
 def listing() -> str:
     """Все темы с нормами для агента: слова вопроса могли не совпасть с таблицей, а смысл совпадает."""
-    return "\n".join(f"{t.what}: " + "; ".join(f"article {c} {a} (ч. {p})" for c, a, p in t.norms) for t in load())
+    return "\n".join(f"{t.what}: " + "; ".join(f"article {c} {a} (ч. {p}{', uz' if c in UZ_ONLY else ''})" for c, a, p in t.norms) for t in load())
