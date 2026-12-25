@@ -11,6 +11,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+from ..knowledge import criminal_norms
 from ..knowledge.normalize import normalize_quote
 from ..knowledge.ru_lag import describe, ru_lag
 from ..knowledge.special_norms import missing_in_answer
@@ -142,6 +143,20 @@ class CheckResult:
         return not self.errors
 
 
+FINE_RE = re.compile(r"штраф|арест|жарима|қамоқ|жазо", re.I)
+
+
+def _cited_fines(con, citations: list[dict]) -> set[tuple[str, int]]:
+    """Штрафы КоАП, названные в ответе: ссылки на части, где написана санкция, а не определение или льгота."""
+    out = set()
+    for c in citations:
+        if c["code"] == "KoAP" and c["part"] and c["found"] and not c["future"]:
+            rows = get_part(con, "KoAP", c["article"], int(c["part"]), language=c["language"])
+            if any(re.search(r"вле[чк]\w+|сабаб бўлади", r["text"]) and FINE_RE.search(r["text"]) for r in rows):
+                out.add((c["article"], int(c["part"])))
+    return out
+
+
 def check_answer(con, answer: str, *, quote_language: str = "ru") -> CheckResult:
     res = CheckResult()
     for ln, line in enumerate(answer.splitlines(), 1):
@@ -199,6 +214,8 @@ def check_answer(con, answer: str, *, quote_language: str = "ru") -> CheckResult
             if not all(any(p in t for t in parts_text) for p in pieces):
                 res.errors.append(f"строка {ln}: цитата не найдена в тексте указанной статьи: «{q.group(1)[:80]}»")
     res.warnings.extend(missing_in_answer(answer, {c["article"] for c in res.citations if c["code"] == "KoAP"}))
+    res.warnings.extend(criminal_norms.missing_in_answer(answer, _cited_fines(con, res.citations),
+                                                         {c["article"] for c in res.citations if c["code"] == "UK"}))
     res.errors.extend(lazy_unknowns(answer))
     if not res.citations:
         res.errors.append("в ответе нет ни одной ссылки на норму")
