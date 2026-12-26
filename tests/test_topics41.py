@@ -25,3 +25,22 @@ def test_topics_found_and_traps_silent(name, min_found, max_traps):
             traps += bool(hits)
     assert found >= min_found
     assert traps <= max_traps
+
+
+def test_menu_only_when_no_topic_is_recognised():
+    known = "Соседи сверху затопили квартиру, кто заплатит за ремонт?"
+    assert topic_norms.menu(known) == ""
+    assert topic_norms.menu("пересмотр решения суда") == ""  # короткий запрос словами закона
+    menu = topic_norms.menu("Скажите пожалуйста какие документы нужны чтобы усыновить ребёнка?")
+    assert f"{len(topic_norms.load())}. " in menu and "topics НОМЕР" in menu
+
+
+def test_topics_command_prints_norms_by_number(capsys):
+    from src import cli
+    from src.core.knowledge import store
+    con = store.connect()
+    if not con.execute("SELECT 1 FROM fragments WHERE code='TK' LIMIT 1").fetchone():
+        pytest.skip("база законов не загружена")
+    assert cli.main(["topics", "3"]) == 0
+    assert "[TK ст. 160 ч. 13]" in capsys.readouterr().out
+    assert cli.main(["topics", "0"]) == 1
