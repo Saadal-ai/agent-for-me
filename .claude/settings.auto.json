@@ -14,6 +14,7 @@
     ],
     "deny": [
       "Read(./.env)", "Edit(./.env)",
+      "Read(./documents/**)", "Edit(./documents/**)",
       "Read(//c/**)", "Edit(//c/**)",
       "Read(~/**)", "Edit(~/**)",
       "WebFetch", "WebSearch",

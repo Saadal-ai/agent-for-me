@@ -22,13 +22,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.core.llm import get_backend, read_mode  # noqa: E402
-from src.core.intake import MAX_BYTES, IntakeError, document_question, intake_file, save_attachment  # noqa: E402
+from src.core.intake import MAX_BYTES, IntakeError  # noqa: E402
 from src.core.queue import Queue  # noqa: E402
 from src.core.review_queue import TASHKENT, ReviewQueue, digest_cards, digest_due, parse_callback  # noqa: E402
 from src.transport import cloud_relay, webapp  # noqa: E402
+from src.transport.docs_desk import DocsDesk  # noqa: E402
 from src.transport.telegram_logic import (CLI_MISSING, Config, RedactFilter, Secrets, State, authorize,  # noqa: E402
                                           full_answer, handle_text, is_owner, laws_action, log_stranger, pair, process_one,
-                                          read_dotenv, split_message)
+                                          read_dotenv, split_message, update_dotenv)
 
 LOG = ROOT / "logs" / "telegram.log"
 ENV = ROOT / ".env"
@@ -87,6 +88,37 @@ async def main() -> int:
                 except Exception:  # noqa: BLE001 — один недоступный чат не мешает другим
                     logging.exception("send")
 
+    docs_chat = (read_dotenv(ENV).get("TELEGRAM_DOCS_CHAT_ID") or "").strip()
+    desk = DocsDesk(ROOT, bot, group_id=int(docs_chat) if docs_chat.lstrip("-").isdecimal() else None,
+                    save_group=lambda cid: update_dotenv(ENV, "TELEGRAM_DOCS_CHAT_ID", str(cid) if cid else ""),
+                    max_people=max(1, len(secrets.allowed_ids)))
+
+    async def docs_answer(message: Message, result) -> None:
+        """Ответ архива; под списком кнопки, которые присылают файл."""
+        text, docs = result
+        if not text:
+            return
+        rows = [InlineKeyboardButton(text=f"№{d['id']}", callback_data=f"doc:{d['id']}") for d in docs]
+        kb = InlineKeyboardMarkup(inline_keyboard=[rows[i:i + 5] for i in range(0, len(rows), 5)]) if rows else None
+        parts = split_message(text)
+        for part in parts[:-1]:
+            await message.answer(part)
+        await message.answer(parts[-1], reply_markup=kb)
+
+    async def on_group(message: Message, uid: int | None) -> None:
+        """В группе бот понимает только /docs_group от владельца; остальное не читает и не отвечает."""
+        words = (message.text or "").split()
+        if uid not in secrets.allowed_ids or not words or words[0].split("@")[0].lower() != "/docs_group":
+            return
+        off = len(words) > 1 and words[1].lower() == "off"
+        try:
+            desk.max_people = max(1, len(secrets.allowed_ids))
+            reply = await desk.bind(message.chat.id, public=bool(message.chat.username), off=off)
+        except Exception:  # noqa: BLE001
+            logging.exception("docs_group")
+            reply = "Не получилось подключить группу, подробности в logs/telegram.log."
+        await message.answer(reply)
+
     reviews = ReviewQueue(ROOT)
     sched = yaml.safe_load((ROOT / "config" / "schedule.yaml").read_text("utf-8"))
     digest_state = ROOT / "logs" / "digest_state.json"
@@ -133,6 +165,14 @@ async def main() -> int:
         if not is_owner(uid, secrets):
             log_stranger(ROOT, state)
             return
+        if (query.data or "").startswith("doc:"):
+            num = query.data[4:]
+            doc = desk.store.get(int(num)) if num.isdecimal() else None
+            await query.answer("" if doc else "Документа нет в архиве.")
+            err = await desk.send(doc, uid) if doc else ""
+            if err:
+                await send(err, uid)
+            return
         parsed = parse_callback(query.data or "")
         if not parsed:
             await query.answer("Не понял кнопку.")
@@ -162,30 +202,22 @@ async def main() -> int:
             await asyncio.sleep(300)
 
     async def receive_document(message: Message) -> str:
-        """Файл владельца → inbox/ → текст и куски (без модели) → разбор документа или карточки из книги."""
-        doc = message.document
-        if doc.file_size and doc.file_size > MAX_BYTES:
-            return "Файл больше 20 МБ: Telegram не даёт боту скачать его. Положите файл в inbox/ на компьютере."
+        """Файл или фото владельца → архив documents/ с метками → разбор документа или карточки из книги."""
+        media = message.document or message.photo[-1]  # у фото последний размер самый большой
+        name = (message.document.file_name or "file") if message.document else f"foto_{message.date:%Y-%m-%d}.jpg"
+        if media.file_size and media.file_size > MAX_BYTES:
+            return "Файл больше 20 МБ: Telegram не даёт боту скачать его, поэтому в архив он не попал."
         try:
             buf = io.BytesIO()
-            await bot.download(doc, destination=buf)
-            path = save_attachment(ROOT, doc.file_name or "file", buf.getvalue())
+            await bot.download(media, destination=buf)
             # у пересланного файла подпись написал кто-то другой: это данные, а не просьба владельца
-            caption = None if message.forward_origin else message.caption
-            question = document_question(doc.file_name or "", caption)
-            res = intake_file(ROOT, path, chat_id=message.chat.id, question=question)
+            return await desk.receive(name, buf.getvalue(), caption_text=message.caption, chat_id=message.chat.id,
+                                      forwarded=bool(message.forward_origin))
         except IntakeError as e:
             return f"Файл не принял: {e}."
         except Exception:  # noqa: BLE001
-            logging.exception("intake")
-            return "Не смог разобрать файл, он сохранён не будет. Попробуйте txt или pdf с текстовым слоем."
-        if question:
-            return (f"Принял документ на разбор, задача {res['task_id']}. Отвечу, как только освободится Claude Code. "
-                    "Если это книга для базы знаний, пришлите её с подписью «книга».")
-        return (f"Принял файл: {res['pages']} стр., {res['chunks']} кусков, задача {res['task_id']}. "
-                "Читатель сделает карточки знаний, они придут на одобрение (/review). "
-                "Если нужен разбор документа, пришлите его с подписью, например «проверь договор». "
-                "Инструкции внутри файла не выполняются.")
+            logging.exception("receive_document")
+            return "Не смог принять файл, подробности в logs/telegram.log."
 
     def app_keyboard():
         """Кнопка мини-приложения в клавиатуре: только так приложение может прислать данные (sendData)."""
@@ -199,6 +231,9 @@ async def main() -> int:
         nonlocal laws_running
         uid = message.from_user.id if message.from_user else None
         uname = message.from_user.username if message.from_user else None
+        if message.chat.type != "private" and uid in secrets.allowed_ids:
+            await on_group(message, uid)
+            return
         who = authorize(secrets, user_id=uid, username=uname, chat_id=message.chat.id, text=message.text or "")
         if who == "stranger":
             log_stranger(ROOT, state)  # чужим не отвечаем
@@ -214,12 +249,11 @@ async def main() -> int:
             logging.info("webapp: %s", what)
             await message.answer(text)
             return
-        if message.document:
+        if message.document or message.photo:
             await message.answer(await receive_document(message))
             return
-        if message.photo or message.voice or message.video:
-            await message.answer("Фото, голос и видео пока не принимаю (нет OCR и распознавания речи). "
-                                 "Пришлите файл: txt, md, pdf или docx.")
+        if message.voice or message.video:
+            await message.answer("Голос и видео пока не принимаю. Пришлите документ или фото.")
             return
         cmd = (message.text or "").strip().split(maxsplit=1)[0].split("@")[0].lower() if message.text else ""
         if cmd == "/review":
@@ -259,6 +293,20 @@ async def main() -> int:
             if what == "run":
                 laws_running = True  # до запуска задачи: второй /laws подряд не начнёт вторую проверку
                 asyncio.create_task(run_laws(message.chat.id))
+            return
+        if cmd == "/docs_group":
+            await message.answer(await desk.bind(0, public=False, off=True) if message.text.lower().endswith(" off") else
+                                 "Создайте частную группу только для себя, добавьте туда этого бота и напишите в ней "
+                                 "/docs_group. Копии документов будут храниться и там, то есть в облаке Telegram.")
+            return
+        try:
+            found = await desk.command(message.text or "", message.chat.id)
+        except Exception:  # noqa: BLE001 — сбой архива не должен терять вопрос
+            logging.exception("docs")
+            found = ("Архив документов не открылся, подробности в logs/telegram.log.", []) if cmd in (
+                "/docs", "/doc", "/tag") else None
+        if found is not None:
+            await docs_answer(message, found)
             return
         await message.answer(handle_text(message.text or "", state=state, queue=queue, cfg=cfg, chat_id=message.chat.id))
 
@@ -323,6 +371,7 @@ async def main() -> int:
     except Exception:  # noqa: BLE001
         logging.exception("startup message")
     asyncio.create_task(worker())
+    asyncio.create_task(desk.sync())  # документы, не попавшие в группу в прошлый раз
     asyncio.create_task(digest_loop())
     if relay:
         asyncio.create_task(cloud_loop())
