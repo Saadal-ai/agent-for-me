@@ -30,7 +30,13 @@ MIN_SCORE = 5.0
 # Раздел полного ответа, где агент сам записал условия, которые нельзя потерять
 _KEY_HEAD_RE = re.compile(r"^#+\s*(?:Главные условия|Асосий шартлар|Asosiy shartlar)\s*$", re.I | re.M)
 _KEY_NUM_RE = re.compile(r"\d+(?:[.,^]\d+)*")
+# Текст самого документа (договор, письмо): его пунктам в короткой версии не место, подсказки по нему ложные
+_DRAFT_RE = re.compile(r"^(#+)\s*(?:\S+\s+)?(?:Проекты?|Loyiha|Лойиҳа)(?![А-Яа-яЁёA-Za-z]).*?(?=^#{1,2}\s|^---|\Z)", re.I | re.M | re.S)
 MIN_COVER = 0.4  # какая доля слов условия должна быть в двух соседних предложениях короткой
+
+
+def _without_drafts(full: str) -> str:
+    return _DRAFT_RE.sub("", full)
 
 
 def _stems(text: str, lang: str) -> set[str]:
@@ -55,7 +61,7 @@ def lost_sums(short: str, full: str) -> list[str]:
     """По одной статье в полном ответе несколько сумм, а в короткой названа только часть из них."""
     have = set(_sums(short))
     by_article: dict[str, dict[str, str]] = {}
-    for line in full.split("\n---")[0].splitlines():
+    for line in _without_drafts(full).split("\n---")[0].splitlines():
         article = None
         for sent in _sentences(line):
             cites = _ART_RE.findall(sent)
@@ -71,7 +77,7 @@ def lost_conditions(short: str, full: str, limit: int = LIMIT) -> list[str]:
     lang = "uz" if detect_language(full) == "uz" else "ru"
     shorts = [_stems(s, lang) for s in _sentences(short)]
     seen = set().union(*shorts) if shorts else set()
-    units = _sentences(full.split("\n---")[0])
+    units = _sentences(_without_drafts(full).split("\n---")[0])
     stems = [_stems(u, lang) for u in units]
     df = Counter(w for s in stems for w in s)
 
