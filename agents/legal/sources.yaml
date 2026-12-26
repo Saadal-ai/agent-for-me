@@ -731,3 +731,66 @@ acts:
     urls:
       ru: https://lex.uz/docs/7219505   # 25.12.2026: заголовок проверен
       uz: https://lex.uz/docs/7219502
+  - code: VOZD
+    title: Воздушный кодекс Республики Узбекистан от 07.05.1993 № 863-XII
+    min_articles: 90
+    act_id: {ru: "55599", uz: "55594"}
+    urls:
+      ru: https://lex.uz/docs/55599   # 26.12.2026: заголовок проверен
+      uz: https://lex.uz/docs/55594
+  - code: AVIAP
+    title: Правила воздушных перевозок пассажиров и багажа (Госавианадзор, рег. № 2238 от 29.06.2011)
+    structure: std_points
+    appendix: 1
+    min_articles: 80
+    act_id: {uz: "1824288"}
+    urls:
+      uz: https://lex.uz/docs/1824288   # 26.12.2026: текст только на узбекском (ru docs/1824286 без приложения); прежние правила № 1529 утратили силу 09.07.2011
+  - code: PLAT
+    title: Закон Республики Узбекистан «О платежах и платежных системах» от 01.11.2019 № ЗРУ-578
+    min_articles: 50
+    act_id: {ru: "4575788", uz: "4575786"}
+    urls:
+      ru: https://lex.uz/docs/4575788   # 26.12.2026: заголовок проверен
+      uz: https://lex.uz/docs/4575786
+  - code: ZDOR
+    title: Закон Республики Узбекистан «Об охране здоровья граждан» от 29.08.1996 № 265-I
+    min_articles: 35
+    act_id: {ru: "41329", uz: "26013"}
+    urls:
+      ru: https://lex.uz/docs/41329   # 26.12.2026: заголовок проверен
+      uz: https://lex.uz/docs/26013
+  - code: ECOM
+    title: Закон Республики Узбекистан «Об электронной коммерции» от 29.09.2022 № ЗРУ-792
+    min_articles: 25
+    act_id: {ru: "6213428", uz: "6213382"}
+    urls:
+      ru: https://lex.uz/docs/6213428   # 26.12.2026: заголовок проверен
+      uz: https://lex.uz/docs/6213382
+  - code: ELEK
+    title: Правила пользования электрической энергией (ПКМ № 319 от 31.05.2024, приложение № 1)
+    structure: std_points
+    appendix: 1
+    min_articles: 80
+    act_id: {ru: "6954986", uz: "6954979"}
+    urls:
+      ru: https://lex.uz/docs/6954986   # 26.12.2026: заголовок проверен
+      uz: https://lex.uz/docs/6954979
+  - code: GAZP
+    title: Правила пользования природным газом (ПКМ № 319 от 31.05.2024, приложение № 2)
+    structure: std_points
+    appendix: {ru: 2, uz: 3}   # в узбекском тексте между приложениями стоит ещё одно, к правилам об электричестве
+    min_articles: 60
+    act_id: {ru: "6954986", uz: "6954979"}
+    urls:
+      ru: https://lex.uz/docs/6954986   # 26.12.2026: заголовок проверен
+      uz: https://lex.uz/docs/6954979
+  - code: PES
+    title: Правила содержания собак и кошек в населённых пунктах (ПКМ № 202 от 08.07.2011, приложение № 4)
+    structure: std_points
+    appendix: {ru: 4, uz: 1}   # узбекская страница начинается сразу с приложения № 4
+    min_articles: 10
+    act_id: {ru: "1833370", uz: "1833366"}
+    urls:
+      ru: https://lex.uz/docs/1833370   # 26.12.2026: заголовок проверен
+      uz: https://lex.uz/docs/1833366

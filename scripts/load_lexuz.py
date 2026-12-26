@@ -79,7 +79,7 @@ def load_pages(act: dict, lang: str, urls, *, from_raw: bool = False, raw_dir: P
                          source_url=url, fetched_at=meta["fetched_at"],
                          edition_date=meta["fetched_at"][:10],
                          min_articles=act.get("min_articles", 1) if len(urls) == 1 else 1,
-                         structure=act.get("structure", "articles"), appendix=act.get("appendix", 1),
+                         structure=act.get("structure", "articles"), appendix=_appendix(act, lang),
                          appendix_table=act.get("appendix_table", False),
                          appendix_only=act.get("appendix_only"))
         if act.get("embedded_edition"):
@@ -109,6 +109,12 @@ def load_pages(act: dict, lang: str, urls, *, from_raw: bool = False, raw_dir: P
     meta.update(act_id=",".join(ids), title=act["title"], source_url=" ".join(urls),
                 future_changes=",".join(future_change_dates(page)))
     return frags, meta, page
+
+
+def _appendix(act: dict, lang: str) -> int:
+    """Номер приложения на странице; словарь {ru: 2, uz: 3}, если страницы на двух языках устроены по-разному."""
+    value = act.get("appendix", 1)
+    return value[lang] if isinstance(value, dict) else value
 
 
 def _ondate(url: str, date: str) -> str:
