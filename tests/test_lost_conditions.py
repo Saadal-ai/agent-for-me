@@ -68,3 +68,12 @@ def test_missing_key_conditions():
     assert len(lost) == 2 and "нет числа 500000" in lost[0] and "погашен" in lost[1]
     whole = short + "2. При наибольшей пене разница падает до 500 000 сум.\n3. После продажи долг ломбарду погашен.\n"
     assert missing_key_conditions(whole, KEYS) == []
+
+
+def test_draft_section_is_not_searched():
+    from src.core.verifier.lost_conditions import _without_drafts
+    full = ("## Закон\nА.\n## Проект 1. Расписка\nпункт\n### Подписи\nместо\n## Проекты\nсписок\n"
+            "## Чего не делать\nБ.\n## Loyiha\nband\n")
+    out = _without_drafts(full)
+    assert not [x for x in ("пункт", "место", "список", "band") if x in out]
+    assert all(x in out for x in ("А.", "Чего не делать", "Б."))
