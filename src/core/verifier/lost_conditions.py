@@ -3,6 +3,7 @@
 Код не понимает смысла, поэтому это подсказка, а не ошибка: `check X.tg.md` показывает до
 `LIMIT` мест полного ответа, где рядом с тем, о чём говорит короткая версия, стоит исключение,
 второй путь или другая сумма, а в короткой их нет. Решает агент: вернуть условие или оставить.
+Точнее работает раздел «Главные условия»: агент записывает их до сжатия, код ищет каждое в короткой.
 """
 from __future__ import annotations
 
@@ -26,6 +27,10 @@ _BRV_RE = re.compile(r"(?:БРВ|БҲМ|BHM)[^\d.;()]{0,12}\d{3} \d{3}(?! \d{3})
 _QUOTE_RE = re.compile(r"«[^»]*»")
 _ART_RE = re.compile(r"\[([^\]\n]*?\b(?:ст\.\s*|п\.\s*)[\d^]+|[^\]\n]*?\b[\d^]+-(?:модда|modda|банд|band))", re.I)
 MIN_SCORE = 5.0
+# Раздел полного ответа, где агент сам записал условия, которые нельзя потерять
+_KEY_HEAD_RE = re.compile(r"^#+\s*(?:Главные условия|Асосий шартлар|Asosiy shartlar)\s*$", re.I | re.M)
+_KEY_NUM_RE = re.compile(r"\d+(?:[.,^]\d+)*")
+MIN_COVER = 0.4  # какая доля слов условия должна быть в двух соседних предложениях короткой
 
 
 def _stems(text: str, lang: str) -> set[str]:
@@ -85,3 +90,45 @@ def lost_conditions(short: str, full: str, limit: int = LIMIT) -> list[str]:
             found.append((score, re.sub(r"\s+", " ", _CITE_RE.sub("", unit)).strip()))
     found.sort(key=lambda x: -x[0])
     return [u for _, u in found[:limit]]
+
+
+def key_conditions(full: str) -> list[str] | None:
+    """Пункты раздела «Главные условия»; None, если раздела нет."""
+    m = _KEY_HEAD_RE.search(full)
+    if not m:
+        return None
+    body = re.split(r"^(?:#|---)", full[m.end():], maxsplit=1, flags=re.M)[0]
+    return [re.sub(r"\s+", " ", x).strip() for x in re.findall(r"^\s*(?:[-•*]|\d+[.)])\s+(.+)$", body, re.M)]
+
+
+def _key_numbers(text: str) -> set[str]:
+    text = re.sub(r"(?<=\d)[ \u00a0\u202f](?=\d{3}(?!\d))", "", _CITE_RE.sub(" ", text))
+    return {n.replace(",", ".") for n in _KEY_NUM_RE.findall(text)}
+
+
+def missing_key_conditions(short: str, full: str) -> list[str]:
+    """Главные условия, которых в короткой нет: не хватает числа или большей части слов."""
+    keys = key_conditions(full) or []
+    lang = "uz" if detect_language(full) == "uz" else "ru"
+    shorts = [_stems(s, lang) for s in _sentences(short)]
+    windows = [a | b for a, b in zip(shorts, shorts[1:] + [set()])]
+    numbers = _key_numbers(re.sub(r"(?m)^\s*\d+[.)]\s", " ", short))
+    # частое слово ответа («ломбард», «долг») о пропаже условия не говорит: редкие весят больше
+    units = [_stems(u, lang) for u in _sentences(full)]
+    df = Counter(w for u in units for w in u)
+
+    def weight(words: set[str]) -> float:
+        return sum(math.log(1 + len(units) / df[w]) for w in words)
+
+    out = []
+    for key in keys:
+        words = _stems(key, lang)
+        cover = max((weight(words & w) / weight(words) for w in windows), default=0.0) if words else 1.0
+        need = _key_numbers(key)
+        lost = need - numbers
+        # крупная сумма сама узнаёт условие, даже если остальное пересказано другими словами
+        told = not lost and any(len(n) > 3 for n in need)
+        if lost or (cover < MIN_COVER and not told):
+            text = _CITE_RE.sub("", key).strip()
+            out.append(text + (f" (нет числа {', '.join(sorted(lost))})" if lost else ""))
+    return out

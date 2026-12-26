@@ -1,5 +1,6 @@
 """Условия и суммы полного ответа, пропавшие из короткой версии для Telegram."""
-from src.core.verifier.lost_conditions import LIMIT, lost_conditions, lost_sums
+from src.core.verifier.lost_conditions import (LIMIT, key_conditions, lost_conditions, lost_sums,
+                                                missing_key_conditions)
 
 FULL = """# Запрет выезда
 
@@ -41,3 +42,29 @@ def test_uzbek_sums_and_limit():
 
 def test_empty_texts():
     assert lost_conditions("", "") == [] and lost_sums("", "") == []
+
+
+KEYS = """**Коротко.** Разница ваша.
+
+## Главные условия
+- Ставка ломбарда выше предела 0,3% в день. [ЦБ3205 п. 11 ч. 1 (uz)] [T1]
+- С наибольшей пеней разница падает до 500 000 сум. [ГК ст. 281 ч. 8] [T1]
+- После продажи долг ломбарду погашен полностью. [ГК ст. 289 ч. 7] [T1]
+
+## Расчёт
+- Это уже не условие.
+"""
+
+
+def test_key_conditions_section():
+    assert len(key_conditions(KEYS)) == 3
+    assert key_conditions("## Расчёт\n- пункт") is None
+    assert len(key_conditions("## Асосий шартлар\n1. Биринчи шарт.\n2. Иккинчи шарт.")) == 2
+
+
+def test_missing_key_conditions():
+    short = "**Разница ваша.** Ставка ломбарда выше предела: можно 0,3% в день.\n1. С пеней разница может упасть.\n"
+    lost = missing_key_conditions(short, KEYS)
+    assert len(lost) == 2 and "нет числа 500000" in lost[0] and "погашен" in lost[1]
+    whole = short + "2. При наибольшей пене разница падает до 500 000 сум.\n3. После продажи долг ломбарду погашен.\n"
+    assert missing_key_conditions(whole, KEYS) == []
