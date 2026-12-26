@@ -4,6 +4,6 @@
 # Если диск не подключён, этот пункт пропускается, остальные копируются.
 destinations:
   - {name: local, path: backups/, keep: 7}
-include: [knowledge/, learning/, data/, agents/, config/, work/, outbox/, docs/, .claude/]
+include: [knowledge/, learning/, data/, agents/, config/, work/, outbox/, docs/, documents/, .claude/]
 exclude: [.env, "*.tmp", locks/, logs/]   # .env исключается всегда, даже если убрать отсюда
 min_interval_hours: 20                     # чаще не нужно: планировщик может запускать при каждом входе
