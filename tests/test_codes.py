@@ -51,6 +51,9 @@ class Codes(unittest.TestCase):
         self.assertIn("Прочитай целиком `agents/legal/CODES.md`", skill)  # без этого ответы вышли слабее (26.12.2026)
         self.assertLess(len(skill.encode("utf-8")), 40_000, "список актов держим в agents/legal/CODES.md")
 
+    def test_table_does_not_contradict_skill(self):
+        self.assertNotIn("Целиком не читай", codes.TABLE.read_text("utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()

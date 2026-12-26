@@ -13,7 +13,8 @@ FIRST = {"police_refuse": ("OVD", "16"), "police_silent": ("UPK", "329"), "force
          "lent_money": ("GRK", "735"), "collectors": ("MFO", "37"), "flood": ("GRK", "985"),
          "tenant_out": ("GRK", "615"), "noise": ("KoAP", "192"), "no_alimony": ("SK", "99"),
          "child_access": ("SK", "76"), "divorce_refuse": ("SK", "41"), "split_property": ("SK", "23"),
-         "inherit_late": ("GRK", "1145")}
+         "inherit_late": ("GRK", "1145"),
+         "neighbor_builds": ("GRK", "212"), "dog": ("GRK", "1002")}  # с 26.12.2026, раньше темы для них не было
 
 
 @pytest.fixture(scope="module")
@@ -93,3 +94,20 @@ def test_topics_of_eleventh_check(con, q, lang, want):
 ])
 def test_topics_of_eleventh_check_do_not_overreach(q):
     assert not {n[0] for n in topic_norms.for_question(q)} & {"OHR", "PODV", "SHKOLA"}
+
+
+# Двенадцатый слепой замер (26.12.2026)
+@pytest.mark.parametrize("q, lang, want", [
+    ("Мошенники выманили код, с карты списали три миллиона, банк отказывается помогать", "ru", ("UK", "168")),
+    ("Klinikada tishimni yomon davolashdi, pulimni qaytarishmayapti", "uz", ("ZPP", "20")),
+    ("Сосед строит третий этаж впритык к нашему забору, у нас пошли трещины", "ru", ("GRK", "999")),
+    ("Салон выложил моё фото в рекламе без разрешения и не удаляет", "ru", ("REKL", "16")),
+    ("Во дворе дочку укусила собака соседа", "ru", ("GRK", "1002")),
+    ("Самолёт задержали на десять часов, что должна авиакомпания", "ru", ("GRK", "720")),
+    ("Газовики составили акт о пломбе на счётчике и грозят отключить", "ru", ("GRK", "476")),
+    ("Заказал куртку через инстаграм, прислали не тот размер, деньги не возвращают", "ru", ("ZPP", "28^1")),
+])
+def test_topics_of_twelfth_check(con, q, lang, want):
+    if want[0] not in {c for c, _ in store.loaded_acts(con)}:
+        pytest.skip("акт не загружен")
+    assert want in {(r["code"], r["article"]) for r in search(con, q, language=lang, k=15)}
