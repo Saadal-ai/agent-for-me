@@ -97,3 +97,16 @@ def test_frontend_topics_have_uzbek():
     js = (ROOT / "webapp" / "topics.js").read_text("utf-8")
     assert js.count("title_uz:") == js.count("title:") and js.count("ask_uz:") == js.count("ask:")
     assert js.count("label_uz:") == js.count("label:")
+
+
+def test_question_is_echoed_to_chat_without_command():
+    for agent in webapp.AGENTS:
+        what, text = webapp.handle(raw(type="ask", text="Какой штраф?", agent=agent))
+        assert what == "ask" and webapp.echo(text) == "📱 Вопрос из приложения:\nКакой штраф?"
+
+
+def test_page_sends_without_init_data():
+    """Кнопка клавиатуры открывает страницу с пустым initData: по нему нельзя решать, что мы вне Telegram."""
+    js = (ROOT / "webapp" / "app.js").read_text("utf-8")
+    line = next(x for x in js.splitlines() if "const inTelegram" in x)
+    assert "tg.platform" in line

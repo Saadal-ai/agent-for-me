@@ -66,6 +66,11 @@ def build_prompt(task_id: str, kind: str = "question", agent: str = "legal") -> 
     intro = build_document_prompt(task_id) if kind == "document" else (
         f"Фоновая задача {task_id} из Telegram владельца. Прочитай work/queue/{task_id}.json: поле question это "
         "вопрос владельца. ")
+    intro += (
+        "Поле context (если не пустое) это прошлые вопросы этого же чата и файлы ответов на них. Если новый вопрос "
+        "их продолжает («а если…», «в этом случае», «напиши жалобу по этому»), прочитай нужный answer_file и учти "
+        "обстоятельства оттуда; самостоятельный вопрос отвечай без них. Прошлый ответ не источник права: нормы "
+        "найди и проверь заново. ")
     return (
         intro +
         f"Ответь по навыку {skill} и CLAUDE.md, на языке вопроса. "

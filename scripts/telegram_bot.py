@@ -57,7 +57,7 @@ async def main() -> int:
 
     from aiogram import Bot, Dispatcher
     from aiogram.types import (CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, KeyboardButton, Message,
-                               ReplyKeyboardMarkup, WebAppInfo)
+                               ReplyKeyboardMarkup, ReplyParameters, WebAppInfo)
 
     bot = Bot(secrets.token)
     dp = Dispatcher()
@@ -78,15 +78,20 @@ async def main() -> int:
     refresh_backend()
     lock = asyncio.Lock()  # один запуск Claude Code за раз
 
-    async def send(text: str, chat_id: int | None = None) -> None:
-        """Ответ тому, кто спросил; без chat_id: всем привязанным аккаунтам."""
+    async def send(text: str, chat_id: int | None = None, reply_to: int | None = None) -> None:
+        """Ответ тому, кто спросил; без chat_id: всем привязанным аккаунтам. reply_to: сообщение с вопросом."""
+        reply = ReplyParameters(message_id=reply_to, allow_sending_without_reply=True) if reply_to else None
         targets = [chat_id] if chat_id is not None else sorted(secrets.allowed_ids)
         for target in targets:
             for part in split_message(text):
-                try:
-                    await bot.send_message(target, part)
-                except Exception:  # noqa: BLE001 — один недоступный чат не мешает другим
-                    logging.exception("send")
+                for attempt in range(3):  # обрыв сети не должен терять готовый ответ
+                    try:
+                        await bot.send_message(target, part, reply_parameters=reply)
+                        break
+                    except Exception:  # noqa: BLE001 — один недоступный чат не мешает другим
+                        logging.exception("send, попытка %d", attempt + 1)
+                        if attempt < 2:
+                            await asyncio.sleep(5 * (attempt + 1))
 
     docs_chat = (read_dotenv(ENV).get("TELEGRAM_DOCS_CHAT_ID") or "").strip()
     desk = DocsDesk(ROOT, bot, group_id=int(docs_chat) if docs_chat.lstrip("-").isdecimal() else None,
@@ -245,7 +250,12 @@ async def main() -> int:
         if message.web_app_data:
             what, text = webapp.handle(message.web_app_data.data or "")
             if what == "ask":
-                text = handle_text(text, state=state, queue=queue, cfg=cfg, chat_id=message.chat.id)
+                extra = {"source": "miniapp"}
+                try:  # вопрос остаётся в чате обычным сообщением, ответ придёт на него
+                    extra["message_id"] = (await message.answer(webapp.echo(text))).message_id
+                except Exception:  # noqa: BLE001 — сбой показа не должен терять вопрос
+                    logging.exception("webapp echo")
+                text = handle_text(text, state=state, queue=queue, cfg=cfg, chat_id=message.chat.id, extra=extra)
             logging.info("webapp: %s", what)
             await message.answer(text)
             return
@@ -308,7 +318,8 @@ async def main() -> int:
         if found is not None:
             await docs_answer(message, found)
             return
-        await message.answer(handle_text(message.text or "", state=state, queue=queue, cfg=cfg, chat_id=message.chat.id))
+        await message.answer(handle_text(message.text or "", state=state, queue=queue, cfg=cfg, chat_id=message.chat.id,
+                                         extra={"message_id": message.message_id}))
 
     runner = backend.run
 

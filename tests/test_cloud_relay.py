@@ -66,7 +66,7 @@ def test_intake_then_answer_goes_back_to_cloud(tmp_path):
 
     assert asyncio.run(process_one(root=tmp_path, queue=q, state=st, cfg=cfg, runner=runner, send=send,
                                    on_finish=on_finish)) == "done"
-    assert sent == [77] and pushed == [True]
+    assert sent == [77, 77] and pushed == [True]
     push = fake.calls[-1]
     assert push["op"] == "push" and push["id"] == 5 and push["ok"] is True and "123 45 67" not in push["question"]
 
