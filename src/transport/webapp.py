@@ -192,6 +192,13 @@ def ask_command(item: dict) -> str:
     return f"{prefix} {item['text']}" if prefix else item["text"]
 
 
+def echo(command: str) -> str:
+    """Вопрос из приложения обычным сообщением: sendData оставляет в чате только служебную строку без текста."""
+    for prefix in filter(None, AGENTS.values()):
+        command = command.removeprefix(prefix + " ")
+    return f"📱 Вопрос из приложения:\n{command}"
+
+
 def handle(raw: str) -> tuple[str, str]:
     """("ask", текст для handle_text) или ("reply", готовый ответ). Модель не нужна."""
     try:

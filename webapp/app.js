@@ -3,7 +3,9 @@
 (function () {
   "use strict";
   const tg = window.Telegram && window.Telegram.WebApp;
-  const inTelegram = !!(tg && tg.initData);
+  // Кнопка клавиатуры открывает страницу без initData (Telegram не передаёт данные пользователя), поэтому
+  // признак «мы в Telegram» это платформа: вне Telegram она "unknown".
+  const inTelegram = !!(tg && (tg.initData || (tg.platform && tg.platform !== "unknown")));
   const $ = (s) => document.querySelector(s);
   const view = $("#view");
   const TOPICS = window.TOPICS, CALCS = window.CALCS;
@@ -29,7 +31,8 @@
       tab_chat: "Чат", chat_title: "Чат с агентом", hello: "Здравствуйте! Что случилось? Выберите тему или просто напишите вопрос своими словами.",
       own_q: "✍️ Свой вопрос", own_hint: "Напишите вопрос сообщением внизу.", skip: "Пропустить", ready: "Отправлю агенту такой вопрос:",
       ready2: "Можно дописать подробности сообщением или отправить.", send_agent: "✅ Отправить агенту", restart: "🔄 Начать заново",
-      sent: "Отправлено. Ответ со ссылками на нормы придёт в чат с ботом, когда компьютер включён.", new_q: "Новый вопрос",
+      sent: "Отправлено. Ответ со ссылками на нормы придёт в чат с ботом, когда компьютер включён. Вопрос и ответ останутся там.", new_q: "Новый вопрос",
+      not_sent: "Не отправлено: приложение открыто не той кнопкой. Закройте его и откройте кнопкой «📱 Приложение» внизу чата с ботом (если её нет, отправьте боту /app). Вопрос сохранён.",
       step: "Шаг", of: "из", type_ph: "Сообщение…", details: "Подробности",
       here: "📲 Ответ прямо здесь", here_dev: "🚧 В разработке: ответ прямо в приложении включится, когда Telegram даст доступ к Serverless. Пока нажмите «Отправить агенту», ответ придёт в чат с ботом.",
       cloud_sent: "Принял вопрос. Ответ появится здесь, когда компьютер с агентом включён (обычно несколько минут).",
@@ -53,7 +56,8 @@
       tab_chat: "Suhbat", chat_title: "Agent bilan suhbat", hello: "Assalomu alaykum! Nima bo'ldi? Mavzuni tanlang yoki savolingizni o'z so'zlaringiz bilan yozing.",
       own_q: "✍️ O'z savolim", own_hint: "Savolingizni pastda xabar qilib yozing.", skip: "O'tkazib yuborish", ready: "Agentga shunday savol yuboraman:",
       ready2: "Tafsilotlarni xabar qilib qo'shishingiz yoki yuborishingiz mumkin.", send_agent: "✅ Agentga yuborish", restart: "🔄 Qaytadan boshlash",
-      sent: "Yuborildi. Normalarga havolali javob kompyuter yoqilganda bot chatiga keladi.", new_q: "Yangi savol",
+      sent: "Yuborildi. Normalarga havolali javob kompyuter yoqilganda bot chatiga keladi. Savol ham, javob ham o'sha yerda qoladi.", new_q: "Yangi savol",
+      not_sent: "Yuborilmadi: ilova boshqa tugma bilan ochilgan. Uni yoping va bot chatining pastidagi «📱 Приложение» tugmasi bilan oching (tugma bo'lmasa, botga /app yuboring). Savol saqlandi.",
       step: "Qadam", of: "/", type_ph: "Xabar…", details: "Tafsilotlar",
       here: "📲 Javob shu yerda", here_dev: "🚧 Ishlab chiqilmoqda: ilova ichidagi javob Telegram Serverlessga ruxsat bergach yoqiladi. Hozircha «Agentga yuborish»ni bosing, javob bot chatiga keladi.",
       cloud_sent: "Savol qabul qilindi. Javob agentli kompyuter yoqilganda shu yerda paydo bo'ladi (odatda bir necha daqiqa).",
@@ -72,7 +76,7 @@
   if (tg) { tg.ready(); tg.expand(); }
   // Ответ прямо в приложении: только когда страница лежит на Telegram Serverless (app<id>.tgcloud.ai),
   // там работают облачные функции ask/answers (папка serverless/). Иначе кнопка показывает «В разработке».
-  const cloud = inTelegram && tg.Serverless && typeof tg.Serverless.call === "function" && /\.tgcloud\.ai$/.test(location.hostname);
+  const cloud = inTelegram && tg.initData && tg.Serverless && typeof tg.Serverless.call === "function" && /\.tgcloud\.ai$/.test(location.hostname);
   function call(name, input) {
     return new Promise((resolve, reject) => {
       try { tg.Serverless.call(name, input, (err, res) => err ? reject(err) : resolve(res)); }
@@ -107,15 +111,18 @@
   }
   function bindMain(fn) { const b = $("#main"); if (b) b.onclick = fn; }
 
-  function send(payload, item) {
+  function send(payload, item, failed) {
     const data = JSON.stringify(Object.assign({v: 1, lang}, payload));
-    if (!inTelegram) { toast(t("preview_sent") + data.length + t("bytes")); return; }
+    if (!inTelegram) { toast(t("preview_sent") + data.length + t("bytes")); if (failed) failed(); return; }
     remember(item);
     tg.HapticFeedback && tg.HapticFeedback.notificationOccurred("success");
-    tg.sendData(data); // приложение закроется, ответ придёт в чат с ботом
+    // приложение закроется, ответ придёт в чат с ботом. Не закрылось: открыто не кнопкой «📱 Приложение»
+    // (меню, ссылка), тогда Telegram молча не передаёт данные боту.
+    setTimeout(() => { if (failed) failed(); toast(t("not_sent")); }, 2500);
+    tg.sendData(data);
   }
   function toast(msg) {
-    if (inTelegram && tg.showAlert) { tg.showAlert(msg); return; }
+    if (inTelegram && tg.showAlert) { try { tg.showAlert(msg); return; } catch (e) { /* старый Telegram */ } }
     const d = document.createElement("div"); d.className = "small"; d.textContent = msg; view.prepend(d); setTimeout(() => d.remove(), 4000);
   }
 
@@ -184,7 +191,7 @@
     chat(arg) {
       setTitle(t("chat_title"));
       let st = load(K.chat, null);
-      if (!st || (arg && (arg.topic || arg.text)) || (st.sent && !st.waiting)) st = newChat();
+      if (!st || (arg && (arg.topic || arg.text)) || st.sent) st = newChat(st);
       if (arg && arg.topic) {
         const x = TOPICS.find((y) => y.id === arg.topic);
         if (x) { st.msgs.push({me: true, text: x.icon + " " + L(x, "title")}); pickTopic(st, x.id, !!arg.text); }
@@ -211,17 +218,19 @@
           if (!cloud) { st.msgs.push({text: t("here_dev"), chips: st.msgs[st.msgs.length - 1].chips}); }
           else { submitCloud(); return; }
         }
-        else if (c.a === "restart") st = newChat();
+        else if (c.a === "restart") st = newChat(st);
         paint();
       };
       const submit = () => {
         const text = compose(st);
         if (text.length < 5) { st.msgs.push({text: t("short")}); paint(); return; }
+        const before = st.msgs.slice();
         st.msgs.push({text: t("sent"), chips: [{l: t("new_q"), a: "restart"}]});
         st.sent = true; save(K.chat, st);
+        const failed = () => { st.msgs = before; st.sent = false; paint(); };
         const topic = TOPICS.find((x) => x.id === st.topic);
-        send({type: "ask", text, agent: topic ? topic.agent : "auto", topic: st.topic}, {kind: "ask", text});
-        paint();
+        send({type: "ask", text, agent: topic ? topic.agent : "auto", topic: st.topic}, {kind: "ask", text}, failed);
+        if (st.sent) paint();
       };
       const submitCloud = () => {
         const text = compose(st);
@@ -246,7 +255,7 @@
       $("#go").onclick = () => {
         const v = ta.value.trim();
         if (!v) return;
-        if (st.sent) st = newChat();
+        if (st.sent) st = newChat(st);
         st.msgs.push({me: true, text: v}); st.extra.push(v);
         ta.value = ""; ta.style.height = ""; localStorage.removeItem(K.draft); check();
         ready(st); paint();
@@ -284,15 +293,19 @@
       view.innerHTML = h.length ? h.map(histRow).join("") + `<button class="btn" id="clear" style="background:var(--hint)">${t("clear")}</button>`
         : `<div class="empty">${t("hist_empty")}</div>`;
       const cl = $("#clear");
-      if (cl) cl.onclick = () => { localStorage.removeItem(K.hist); render(); };
+      if (cl) cl.onclick = () => { localStorage.removeItem(K.hist); localStorage.removeItem(K.chat); render(); };
       bindHist(view, h);
     },
   };
 
   // --- чат: бот уточняет ситуацию кнопками и собирает точный вопрос для агента ---
-  function newChat() {
-    return {msgs: [{text: t("hello"), chips: TOPICS.map((x) => ({l: x.icon + " " + L(x, "title"), a: "topic", v: x.id}))
-      .concat([{l: t("own_q"), a: "free"}])}], topic: null, step: 0, answers: [], extra: [], ready: false, sent: false};
+  // Прошлая переписка остаётся на экране: old.keep это сколько сообщений относится к уже отправленным вопросам,
+  // неотправленный черновик отбрасывается. Стереть всё: «Очистить историю».
+  function newChat(old) {
+    const past = (old ? (old.sent ? old.msgs : old.msgs.slice(0, old.keep || 0)) : []).slice(-100)
+      .map((m) => { const c = Object.assign({}, m); delete c.chips; delete c.summary; return c; });
+    return {keep: past.length, waiting: (old && old.waiting) || [], msgs: past.concat([{text: t("hello"), chips: TOPICS.map((x) => ({l: x.icon + " " + L(x, "title"), a: "topic", v: x.id}))
+      .concat([{l: t("own_q"), a: "free"}])}]), topic: null, step: 0, answers: [], extra: [], ready: false, sent: false};
   }
   function pickTopic(st, id, quiet) {
     st.topic = id; st.step = 0; st.answers = [];
@@ -335,14 +348,14 @@
         for (const it of res.items || []) {
           if (!(cur.waiting || []).includes(it.id) || (it.status !== "answered" && it.status !== "failed")) continue;
           cur.waiting = cur.waiting.filter((x) => x !== it.id);
-          cur.msgs = cur.msgs.filter((m) => m.wait !== it.id);
-          cur.msgs.push(it.status === "answered"
+          const reply = it.status === "answered"
             ? {html: true, text: esc(it.answer).replace(/\n/g, "<br>") + `<div><span class="tag warn">${esc(t("answer_tag"))}</span></div>`}
-            : {text: t("cloud_fail")});
+            : {text: t("cloud_fail")};
+          cur.msgs = cur.msgs.map((m) => m.wait === it.id ? reply : m); // на своё место, под вопросом
           changed = true;
         }
         if (changed) {
-          if (!cur.waiting.length) cur.msgs[cur.msgs.length - 1].chips = [{l: t("new_q"), a: "restart"}];
+          if (!cur.waiting.length && cur.sent) cur.msgs[cur.msgs.length - 1].chips = [{l: t("new_q"), a: "restart"}];
           save(K.chat, cur);
           tg.HapticFeedback && tg.HapticFeedback.notificationOccurred("success");
           if (chatHook && stack.length && stack[stack.length - 1][0] === "chat") chatHook(cur);

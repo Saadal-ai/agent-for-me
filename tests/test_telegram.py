@@ -1,5 +1,6 @@
 """Telegram-транспорт без сети: очередь, команды, только владелец, PAUSE, лимиты, токен не утекает."""
 import asyncio
+import json
 import logging
 
 import pytest
@@ -308,3 +309,47 @@ def test_laws_action():
     what, reply = laws_action("/laws", paused=False, running=True)
     assert what == "reply" and "уже идёт" in reply
     assert laws_action("/laws apply", paused=False, running=False)[0] == "reply"  # перезагрузки из Telegram нет
+
+
+def _answered(root, q, st, cfg, text, chat, answer="ответ", extra=None):
+    """Вопрос и ответ целиком: очередь → запуск → outbox → work/done. Возвращает отправленное и задачу запуска."""
+    handle_text(text, state=st, queue=q, cfg=cfg, chat_id=chat, extra=extra)
+    seen, sent = [], []
+
+    async def runner(tid):
+        seen.append(json.loads((root / "work" / "queue" / f"{tid}.json").read_text("utf-8")))
+        (root / "outbox").mkdir(exist_ok=True)
+        (root / "outbox" / f"{tid}.md").write_text(answer, "utf-8")
+        return RunResult(True, answer=answer)
+
+    async def send(t, chat_id=None, **kw):
+        sent.append((t, chat_id, kw))
+    assert _run(process_one(root=root, queue=q, state=st, cfg=cfg, runner=runner, send=send)) == "done"
+    return sent, seen[0]
+
+
+def test_answer_replies_to_question_message(env):
+    root, q, st, cfg = env
+    sent, _ = _answered(root, q, st, cfg, "Какой штраф?", 5, answer="строка\n" * 1000, extra={"message_id": 42})
+    assert len(sent) > 1
+    assert sent[0][2] == {"reply_to": 42} and all(kw == {} for _, _, kw in sent[1:])
+
+
+def test_previous_questions_of_same_chat_are_remembered(env):
+    root, q, st, cfg = env
+    cfg.max_auto_runs_per_day = 5
+    _, first = _answered(root, q, st, cfg, "Какой штраф за скорость?", 5)
+    assert first["context"] == []
+    _answered(root, q, st, cfg, "Чужой вопрос", 6)
+    q2 = Queue(root)  # как после перезапуска бота
+    _, task = _answered(root, q2, st, cfg, "А если повторно?", 5)
+    assert [c["question"] for c in task["context"]] == ["Какой штраф за скорость?"]
+    assert (root / task["context"][0]["answer_file"]).exists()
+    from src.core.llm.session_backend import build_prompt
+    assert "context" in build_prompt("x") and "context" in build_prompt("x", "document")
+
+
+def test_cloud_question_is_shown_in_chat_before_answer(env):
+    root, q, st, cfg = env
+    sent, _ = _answered(root, q, st, cfg, "/legal Какой штраф?", 5, extra={"cloud_id": 1})
+    assert sent[0][0] == "📱 Вопрос из приложения:\nКакой штраф?" and sent[1][0] == "ответ"

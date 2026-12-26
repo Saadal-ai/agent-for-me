@@ -11,13 +11,14 @@ import logging
 import os
 import re
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import yaml
 
 from ..core.llm.session_backend import find_cli  # noqa: F401  (переехал в core/llm)
 from ..core.queue import Queue
+from .webapp import echo
 
 TG_LIMIT = 4000  # Telegram режет сообщения длиннее 4096 символов
 
@@ -374,9 +375,37 @@ def log_stranger(root: Path, state: State) -> None:
     log.write_text(json.dumps(data, ensure_ascii=False, indent=1), "utf-8")
 
 
+CONTEXT_LIMIT = 3
+CONTEXT_DAYS = 7
+
+
+def recent_dialog(root: Path, queue: Queue, chat_id: int | None, *, limit: int = CONTEXT_LIMIT) -> list[dict]:
+    """Последние отвеченные вопросы этого же чата (work/done + outbox), от старых к новым: чтобы бот понимал
+    продолжение разговора, в том числе после перезапуска. Чужой чат сюда не попадает."""
+    if chat_id is None:
+        return []
+    since = (datetime.now() - timedelta(days=CONTEXT_DAYS)).strftime("%Y%m%d")
+    out: list[dict] = []
+    for p in sorted(queue.done.glob("*.json"), reverse=True):  # имя начинается с даты и времени
+        if len(out) >= limit or p.name[:8] < since:
+            break
+        try:
+            t = json.loads(p.read_text("utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if t.get("chat_id") != chat_id or t.get("status") != "done" or t.get("kind") == "book":
+            continue
+        answer = next((f"outbox/{t['id']}{ext}" for ext in (".tg.md", ".md")
+                       if (root / "outbox" / f"{t['id']}{ext}").exists()), None)
+        if answer:
+            out.append({"id": t["id"], "question": t.get("question", ""), "answer_file": answer})
+    return out[::-1]
+
+
 async def process_one(*, root: Path, queue: Queue, state: State, cfg: Config, runner, send, on_finish=None) -> str:
     """Один шаг обработчика очереди. runner(task_id) -> RunResult, send(text, chat_id) -> отправка тому,
     кто задал вопрос (chat_id из задачи; None: всем разрешённым аккаунтам).
+    Если в задаче есть message_id, первая часть ответа уходит как send(text, chat_id, reply_to=message_id).
     Возвращает, что произошло (для журнала и тестов). Один запуск за раз обеспечивает вызывающий цикл."""
     if state.paused:
         return "paused"
@@ -390,6 +419,8 @@ async def process_one(*, root: Path, queue: Queue, state: State, cfg: Config, ru
     if state.runs_left(cfg) <= 0:
         return "limit"
     state.count_run()
+    if task.get("kind", "question") != "book":
+        task["context"] = recent_dialog(root, queue, task.get("chat_id"))
     queue.update(task, status="running", attempts=task["attempts"] + 1)
     res = await runner(task["id"])
     chat = task.get("chat_id")
@@ -398,8 +429,13 @@ async def process_one(*, root: Path, queue: Queue, state: State, cfg: Config, ru
         if getattr(res, "verification", None):
             extra["verification"] = res.verification
         queue.finish(task, "done", **extra)
-        for part in split_message(res.answer):
-            await send(part, chat)
+        if task.get("cloud_id"):  # вопрос задан внутри приложения: в чате его ещё нет
+            await send(echo(task["question"]), chat)
+        for i, part in enumerate(split_message(res.answer)):
+            if i == 0 and task.get("message_id"):  # ответ цитирует вопрос: видно, на что он
+                await send(part, chat, reply_to=task["message_id"])
+            else:
+                await send(part, chat)
         if on_finish:
             await on_finish(task, True, res.answer)
         return "done"
