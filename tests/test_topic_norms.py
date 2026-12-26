@@ -67,3 +67,29 @@ def test_new_topics_do_not_overreach(q):
 def test_listing_names_every_topic():
     text = topic_norms.listing()
     assert all(t.what in text for t in topic_norms.load())
+
+
+# Одиннадцатый слепой замер (26.12.2026): темы, которых не было в таблице
+@pytest.mark.parametrize("q, lang, want", [
+    ("Живём на съёмной квартире без прописки, участковый грозит штрафом, а хозяин оформлять не хочет", "ru", ("KoAP", "223")),
+    ("Сосед занял подвал дома под склад, управляющая велит освободить", "ru", ("ZHK", "124")),
+    ("Трудовая книжка потеряна, архив пустой, а в пенсионном не считают стаж", "ru", ("PENS", "12^1")),
+    ("Дочку не берут в первый класс, говорят, мест нет и прописка чужая", "ru", ("OBRZ", "9")),
+    ("Пришла повестка из военкомата, есть ли отсрочка у заочника", "ru", ("VOIN", "21")),
+    ("Batareyalar sovuq, isitish uchun to'lov kelyapti, qayta hisob qilinadimi", "uz", ("KOMU1", "76")),
+    ("Машину увёз эвакуатор, на штрафстоянке требуют деньги", "ru", ("STOY", "11")),
+    ("Охранник супермаркета полез в мою сумку и держал в подсобке", "ru", ("OHR", "18")),
+])
+def test_topics_of_eleventh_check(con, q, lang, want):
+    if want[0] not in {c for c, _ in store.loaded_acts(con)}:
+        pytest.skip("акт не загружен")
+    assert want in {(r["code"], r["article"]) for r in search(con, q, language=lang, k=15)}
+
+
+@pytest.mark.parametrize("q", [
+    "Работаю охранником, начальник не платит за ночные смены",
+    "Соседи сверху затопили подвал и мою кладовку",
+    "Учитель побил ребёнка в первом классе",
+])
+def test_topics_of_eleventh_check_do_not_overreach(q):
+    assert not {n[0] for n in topic_norms.for_question(q)} & {"OHR", "PODV", "SHKOLA"}

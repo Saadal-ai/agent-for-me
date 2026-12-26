@@ -48,6 +48,7 @@ class Codes(unittest.TestCase):
     def test_skill_points_to_command_and_stays_short(self):
         skill = SKILL.read_text("utf-8")
         self.assertIn("src.cli codes", skill)
+        self.assertIn("Прочитай целиком `agents/legal/CODES.md`", skill)  # без этого ответы вышли слабее (26.12.2026)
         self.assertLess(len(skill.encode("utf-8")), 40_000, "список актов держим в agents/legal/CODES.md")
 
 

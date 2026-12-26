@@ -35,6 +35,15 @@ def _passed(date: str) -> bool:
     return _dt.date(int(date[6:]), int(date[3:5]), int(date[:2])) <= _dt.date.today()
 
 
+def _multiple(text: str) -> float:
+    """Кратность БРВ: «3», «0,1» или дробь «1/3», как в КоАП («от одной третьей до одной»)."""
+    from fractions import Fraction
+    try:
+        return float(Fraction(text.replace(",", ".")))
+    except (ValueError, ZeroDivisionError):
+        raise argparse.ArgumentTypeError(f"не понимаю кратность «{text}»: нужно число или дробь вида 1/3")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="src.cli")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -46,7 +55,7 @@ def main(argv=None) -> int:
     tc.add_argument("--grep", default=None, help="регулярное выражение по заголовку или главе")
     c = sub.add_parser("check"); c.add_argument("file"); c.add_argument("--lang", default=None)
     c.add_argument("--full", default=None, help="полный ответ, если file это версия для Telegram (.tg.md)")
-    b = sub.add_parser("brv"); b.add_argument("date"); b.add_argument("multiple", nargs="?", type=float)
+    b = sub.add_parser("brv"); b.add_argument("date"); b.add_argument("multiple", nargs="?", type=_multiple)
     cd = sub.add_parser("cards"); cd.add_argument("task_id")
     dp = sub.add_parser("doc-points"); dp.add_argument("task_id")
     rs = sub.add_parser("research-apply"); rs.add_argument("file")
@@ -256,7 +265,7 @@ def main(argv=None) -> int:
         value = f"{v.value:,}".replace(",", " ")
         print(f"БРВ на {args.date}: {value} сум (с {v.valid_from:%d.%m.%Y}; {v.basis}){flag}")
         if total is not None:
-            print(f"Штраф {args.multiple:g} БРВ = {total:,} сум".replace(",", " "))
+            print(f"Штраф {args.multiple:.4g} БРВ = {total:,} сум".replace(",", " "))
         return 0
 
     con = store.connect()
@@ -297,15 +306,18 @@ def main(argv=None) -> int:
         import re as _re
         rx = _re.compile(args.grep.replace("\\|", "|"), _re.I) if args.grep else None  # «а\\|б» как в grep
         seen, last_ch = set(), None
-        q = ("SELECT article, article_title, chapter FROM fragments WHERE code=? AND language=? ORDER BY id")
+        q = ("SELECT article, article_title, chapter, text FROM fragments WHERE code=? AND language=? ORDER BY id")
         lang = args.lang
         if not con.execute("SELECT 1 FROM fragments WHERE code=? AND language=? LIMIT 1", (args.code, lang)).fetchone():
             lang = "uz"  # акт есть только на узбекском (например, НСБУ 21)
             print("(текст только на узбекском, официальный)")
-        for art, title, ch in con.execute(q, (args.code, lang)):
+        for art, title, ch, text in con.execute(q, (args.code, lang)):
             if art in seen:
                 continue
             seen.add(art)
+            if not title or title == ch:  # у пунктов заголовка нет: показываем начало текста, иначе выбирать не по чему
+                words = _re.sub(rf"^{_re.escape(str(art))}\s*\.\s*", "", text)
+                title = words if len(words) <= 110 else words[:110].rsplit(" ", 1)[0] + "…"
             if rx and not (rx.search(title or "") or rx.search(ch or "")):
                 continue
             if ch and ch != last_ch:
