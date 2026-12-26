@@ -297,7 +297,8 @@ def handle_text(text: str, *, state: State, queue: Queue, cfg: Config, chat_id: 
     if forced:
         text = text.split(maxsplit=1)[1] if len(text.split(maxsplit=1)) > 1 else ""
     elif cmd:
-        return ("Не знаю такой команды. Есть: /app /status /queue /pause /resume /review /laws /quality /full /legal <вопрос> "
+        return ("Не знаю такой команды. Есть: /app /status /queue /pause /resume /review /laws /quality /full /docs /doc /tag "
+                "/docs_group /legal <вопрос> "
                 "/finance <вопрос>.")
     if not text:
         return "Пустой вопрос."
