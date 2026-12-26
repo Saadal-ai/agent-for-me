@@ -5,6 +5,7 @@
   check outbox/ответ.md [--lang ru]            детерминированная проверка ссылок и цитат
   brv 15.09.2026 [кратность]                   БРВ на дату и сумма штрафа
   ref [слово]                                  справочные факты (телефоны, куда обращаться) с источником и статусом
+  codes [слово или код]                        какой акт по теме, его код и вид ссылки (agents/legal/CODES.md)
   calc ndfl|ndfl-exempt|ndfl-benefit|property|penya|turnover|vat|vat-from-gross|profit|social|legal-property|legal-land|land|depreciation|inventory|payroll|alimony|unregistered ...  налоги кодом (финансовый агент)
   research-apply work/research/<файл>.json     кандидаты в источники и запросы владельцу (из субагента research)
 Ответ по смыслу пишет сессия Claude Code по .claude/skills/legal-answer.
@@ -51,6 +52,7 @@ def main(argv=None) -> int:
     rs = sub.add_parser("research-apply"); rs.add_argument("file")
     rf = sub.add_parser("ref"); rf.add_argument("query", nargs="?", default="")
     sub.add_parser("topics")
+    co = sub.add_parser("codes", help="какой акт по теме и как на него ссылаться"); co.add_argument("query", nargs="*")
     mt = sub.add_parser("matter", help="дела владельца: хронология, документы, сроки"); ms = mt.add_subparsers(dest="what", required=True)
     ms.add_parser("list")
     m1 = ms.add_parser("new"); m1.add_argument("slug"); m1.add_argument("title")
@@ -116,6 +118,16 @@ def main(argv=None) -> int:
     if args.cmd == "topics":
         from .core.knowledge import topic_norms
         print(topic_norms.listing())
+        return 0
+    if args.cmd == "codes":
+        from .core.knowledge import codes
+        query = " ".join(args.query)
+        if not query:
+            print(codes.index())
+            return 0
+        acts = codes.find(query)
+        print("\n".join(a.line() for a in acts[:8]) if acts else
+              "По этим словам акта в справочнике нет. Полный список тем: src.cli codes")
         return 0
     if args.cmd == "matter":
         from .core import matters
