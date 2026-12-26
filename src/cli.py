@@ -51,6 +51,14 @@ def main(argv=None) -> int:
     rs = sub.add_parser("research-apply"); rs.add_argument("file")
     rf = sub.add_parser("ref"); rf.add_argument("query", nargs="?", default="")
     sub.add_parser("topics")
+    mt = sub.add_parser("matter", help="дела владельца: хронология, документы, сроки"); ms = mt.add_subparsers(dest="what", required=True)
+    ms.add_parser("list")
+    m1 = ms.add_parser("new"); m1.add_argument("slug"); m1.add_argument("title")
+    m2 = ms.add_parser("add"); m2.add_argument("slug"); m2.add_argument("kind", choices=["event", "doc", "deadline", "todo"])
+    m2.add_argument("text"); m2.add_argument("--date", default=None); m2.add_argument("--source", default=None)
+    m3 = ms.add_parser("done"); m3.add_argument("slug"); m3.add_argument("n", type=int)
+    for name in ("show", "close"):
+        ms.add_parser(name).add_argument("slug")
     cl = sub.add_parser("calc"); cs = cl.add_subparsers(dest="what", required=True)
     c1 = cs.add_parser("ndfl"); c1.add_argument("income", type=int); c1.add_argument("--kind", default="general",
                                                                                      choices=["general", "dividends_interest"])
@@ -109,6 +117,9 @@ def main(argv=None) -> int:
         from .core.knowledge import topic_norms
         print(topic_norms.listing())
         return 0
+    if args.cmd == "matter":
+        from .core import matters
+        return matters.run(args)
     if args.cmd == "calc":
         from .core.tools import business_tax as bt
         from .core.tools import personal_tax as pt
