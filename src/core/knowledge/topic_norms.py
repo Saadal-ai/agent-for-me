@@ -13,7 +13,7 @@ from pathlib import Path
 import yaml
 
 # показываем узбекский текст: русского на lex.uz нет, а в SHKOLA (Положение о школе) он отстал (п. 42 о сертификате)
-UZ_ONLY = frozenset({"BPOT", "BNORM", "MPLAT", "PROP", "PODV", "STOYT", "SHKOLA"})
+UZ_ONLY = frozenset({"AVIAP", "BPOT", "BNORM", "MPLAT", "PROP", "PODV", "STOYT", "SHKOLA"})
 TABLE = Path(__file__).resolve().parents[3] / "knowledge/reference/topic_norms.yaml"
 
 

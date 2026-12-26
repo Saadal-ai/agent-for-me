@@ -303,7 +303,15 @@ VIOLENCE_PINS = (
     (FAMILY_HIT_RE, (("ZHEN", "23", 4), ("KoAP", "59^2", 3), ("UK", "126^1", 3))),
     (HARASS_RE, (("KoAP", "41^1", 1),)),
 )
+FLIGHT_RE = re.compile(r"авиа|самол[её]т|аэропорт|багаж|\bрейс|samolyot|самолёт|aviachipta|авиачипта|aeroport|аэропорт|parvoz|парвоз|bagaj", re.I)
 NARROW_ACTS = {
+    "VOZD": FLIGHT_RE, "AVIAP": FLIGHT_RE,
+    "PLAT": re.compile(r"банковск\w* карт|\bкарт[аыуе]\b|\bкартой|с карт|плат[её]жн\w* (?:систем|терминал|организац)|электронн\w* (?:деньг|кошел)|несанкционир|bank karta|банк карта|\bkarta(?:m|si|dan|ga)?\b|to.?lov tizim|тўлов тизим|elektron pul|электрон пул", re.I),
+    "ZDOR": re.compile(r"врач|больниц|поликлиник|клиник|медицин|пациент|лечен|вылечи|операци[яию] (?:на|по)|стоматолог|истори\w* болезн|shifokor|шифокор|kasalxona|касалхона|klinika|tibbiy|тиббий|davola|давола|bemor|бемор", re.I),
+    "ECOM": re.compile(r"интернет|онлайн|маркетплейс|инстаграм|телеграм|электронн\w* (?:коммерц|торгов)|internet|onlayn|marketpleys|instagram|telegram|elektron (?:savdo|tijorat)|электрон (?:савдо|тижорат)", re.I),
+    "ELEK": re.compile(r"электр|\bсвет\w*|elektr|\bsvet|\btok\b|\bток\b", re.I),
+    "GAZP": re.compile(r"\bгаз(?:а|у|ом|ов\w*|осн\w*|ик\w*)?\b|природн\w* газ|\bgaz", re.I),
+    "PES": re.compile(r"собак|собач|\bп[её]с\b|щен\w+|кошк|\bкот[аы]?\b|kuchuk|кучук|\bit(?:i|ni|lar)?\b|\bити\b|mushuk|мушук", re.I),
     "ZHEN": VIOLENCE_RE,
     "ORDER": VIOLENCE_RE,
     "DETNAS": CHILD_VIOLENCE_RE,
@@ -369,7 +377,7 @@ NARROW_ACTS = {
 }
 NARROW_WEIGHT = 0.5
 NARROW_WEIGHT_OF = {"NPL": 0.3}  # закон о неплатёжеспособности: 1 700 частей о долгах, вытеснял ГК о давности
-NARROW_POOL_CODES = ("BTAYNA", "BPOT", "BNORM", "MPLAT", "ZHEN", "ORDER", "DETNAS", "OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "SOTR", "SOTRP", "REGB", "LIKV", "LICP", "LICT", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH")
+NARROW_POOL_CODES = ("VOZD", "AVIAP", "PLAT", "ZDOR", "ECOM", "ELEK", "GAZP", "PES", "BTAYNA", "BPOT", "BNORM", "MPLAT", "ZHEN", "ORDER", "DETNAS", "OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "SOTR", "SOTRP", "REGB", "LIKV", "LICP", "LICT", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH")
 NARROW_POOL = 10
 NARROW_BOOST = 2.0  # вопрос прямо про пошлину или баллы: свой акт выше процессуальных кодексов
 COURT_RE = re.compile(r"суд|иск|конституц|апелляц|кассац|sud|da.?vo|даъво|konstitutsiya|конституция", re.I)
@@ -403,10 +411,10 @@ UZ_ONLY_TRIGGERS = {"SELF": re.compile(r"самозанят", re.I),
                     # ПКМ № 505 от 22.09.2026: русского текста на lex.uz нет
                     "NSCH": WORK_ACCIDENT_RE, "NSCH2": WORK_ACCIDENT_RE,
                     "LICP": LICENSE_RE, "LICT": CARRIER_RE,
-                    "ORDER": ORDER_RE,
+                    "ORDER": ORDER_RE, "AVIAP": FLIGHT_RE,
                     "MPLAT": re.compile(r"долгов\w* нагруз", re.I), "BNORM": re.compile(r"долгов\w* нагруз", re.I),
                     "LIKV": BIZ_CLOSE_RE}  # ПКМ № 704: русского текста нет
-UZ_ONLY_BASE = {"MPLAT": "nobank kredit tashkiloti qarz yuki ko'rsatkichi 50 foizdan oshmasligi kerak", "BNORM": "qarz yuki ko'rsatkichi 50 foizdan oshmasligi lozim",
+UZ_ONLY_BASE = {"AVIAP": "yo'lovchi tashuvchi parvoz", "MPLAT": "nobank kredit tashkiloti qarz yuki ko'rsatkichi 50 foizdan oshmasligi kerak", "BNORM": "qarz yuki ko'rsatkichi 50 foizdan oshmasligi lozim",
                 "ORDER": "himoya orderini berish uchun asos murojaat profilaktika inspektori", "LICT": "yo'lovchilarni tashish faoliyati litsenziya varaqalari", "NSCH": "baxtsiz hodisa tekshirish dalolatnoma ish beruvchi", "NSCH2": "sog'lig'iga yetkazilgan ziyon o'rnini qoplash",
                 "LIKV": "ixtiyoriy tugatish to'g'risida qaror ro'yxatdan o'tkazuvchi organ"}
 # Слова русского вопроса → название паспорта лицензии (ПКМ № 80). Без вида деятельности паспорт не ищем.
@@ -423,6 +431,7 @@ LICENSE_UZ = {
     "трудоустройств": "xususiy bandlik agentliklari", "альпинизм": "sanoat alpinizmi", "оружи": "fuqaroviy va xizmat quroli",
 }
 RU_UZ_TERMS = {
+    "багаж": "bagaj", "билет": "chipta", "вылет": "parvoz kechiksa zarar", "рейс": "parvoz kechiksa zarar",
     "иностран": "chet el fuqarosi mehnat faoliyati tasdiqnoma",
     "оформл": "rasmiylashtirilmagan ishga qabul qilish", "акт": "N-1 shaklidagi dalolatnoma",
     "лечени": "davolanish xarajatlari", "лекарств": "dori vositalari", "пособи": "bir yo'la beriladigan nafaqa",
@@ -526,7 +535,7 @@ def search(con, query: str, *, language: str = "ru", code: str | None = None, k:
     stoy_damp = not STOY_RE.search(query)
     narrow_damp = {c for c, rx in NARROW_ACTS.items() if not rx.search(asked)}
     # LICP без усиления: положение повторяет закон ЗРУ-701 и вытесняло его статьи (23.12.2026)
-    narrow_boost = {c for c in ("ZHEN", "ORDER", "DETNAS", "OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "SOTR", "SOTRP", "REGB", "LIKV", "LICT", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "GOSP", "BALL", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "NPL", "KRED", "MFO", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH") if c not in narrow_damp}
+    narrow_boost = {c for c in ("VOZD", "AVIAP", "PLAT", "ZDOR", "ECOM", "ELEK", "GAZP", "PES", "ZHEN", "ORDER", "DETNAS", "OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "SOTR", "SOTRP", "REGB", "LIKV", "LICT", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "GOSP", "BALL", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "NPL", "KRED", "MFO", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH") if c not in narrow_damp}
     factor = lambda r: (SECONDARY_WEIGHT if damp and r["code"] in SECONDARY_CODES else 1.0) * \
         (CIVIL_WEIGHT if civil_damp and r["code"] in CIVIL_CODES else 1.0) * \
         (STOY_WEIGHT if stoy_damp and r["code"] in STOY_CODES else 1.0) * \
