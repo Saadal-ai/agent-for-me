@@ -60,3 +60,13 @@ def test_appendix_number_differs_by_language():
     assert m._appendix({"appendix": {"ru": 2, "uz": 3}}, "uz") == 3
     assert m._appendix({"appendix": 1}, "ru") == 1
     assert m._appendix({}, "ru") == m._appendix({}, "uz")
+
+
+@pytest.mark.parametrize("q, bad", [
+    ("Пришёл долг за газ 4 миллиона, начислили по норме, грозят отключить, а у нас двое детей", "микрозайм"),
+    ("Пришёл долг за газ 4 миллиона, начислили по норме, я плачу каждый месяц, у нас дети", "алименты"),
+    ("Qo'shnining iti onamga tashlandi, tishlamadi, telefoni sindi, pulini to'lamayapti", "зубы"),
+])
+def test_topics_do_not_mix(q, bad):
+    from src.core.knowledge import topic_norms
+    assert not [t.what for t in topic_norms.load() if t.matches(q) and bad in t.what]
