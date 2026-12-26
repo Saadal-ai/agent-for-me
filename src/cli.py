@@ -60,7 +60,8 @@ def main(argv=None) -> int:
     dp = sub.add_parser("doc-points"); dp.add_argument("task_id")
     rs = sub.add_parser("research-apply"); rs.add_argument("file")
     rf = sub.add_parser("ref"); rf.add_argument("query", nargs="?", default="")
-    sub.add_parser("topics")
+    tp = sub.add_parser("topics", help="бытовые темы и их главные нормы; с номером темы печатает тексты норм")
+    tp.add_argument("number", nargs="*", type=int); tp.add_argument("--lang", default="ru", choices=["ru", "uz"])
     co = sub.add_parser("codes", help="какой акт по теме и как на него ссылаться"); co.add_argument("query", nargs="*")
     mt = sub.add_parser("matter", help="дела владельца: хронология, документы, сроки"); ms = mt.add_subparsers(dest="what", required=True)
     ms.add_parser("list")
@@ -126,7 +127,21 @@ def main(argv=None) -> int:
         return 0
     if args.cmd == "topics":
         from .core.knowledge import topic_norms
-        print(topic_norms.listing())
+        if not args.number:
+            print(topic_norms.listing())
+            return 0
+        topics = topic_norms.load()
+        if any(not 1 <= n <= len(topics) for n in args.number):
+            print(f"Темы нумеруются от 1 до {len(topics)}: src.cli topics"); return 1
+        con = store.connect()
+        for n in args.number:
+            print(f"{n}. {topics[n - 1].what}")
+            for code, article, part in topics[n - 1].norms:
+                lang = "uz" if code in topic_norms.UZ_ONLY else args.lang
+                for r in store.get_part(con, code, article, part, language=lang):
+                    print(f"[{code} {'п.' if code == 'PDD' else 'ст.'} {article} ч. {part}{', uz' if lang == 'uz' else ''}] "
+                          f"{r['article_title']}\n    {r['text']}")
+            print("Это главные нормы темы, не все: открой статьи целиком (article) и продолжай поиск.\n")
         return 0
     if args.cmd == "codes":
         from .core.knowledge import codes
@@ -286,7 +301,10 @@ def main(argv=None) -> int:
         return 3
     if args.cmd == "search":
         lang = args.lang or detect_language(args.query)
+        from .core.knowledge import topic_norms
         from .core.knowledge.ru_lag import ru_lag
+        if menu := topic_norms.menu(args.query):
+            print(menu + "\n")
         for r in search(con, args.query, language=lang, k=args.k):
             mark = " (неофиц. перевод)" if r["unofficial_translation"] else ""
             if r["language"] == "ru" and ru_lag(con, r["code"], r["article"]):

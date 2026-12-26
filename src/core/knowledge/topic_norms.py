@@ -14,6 +14,7 @@ import yaml
 
 # показываем узбекский текст: русского на lex.uz нет, а в SHKOLA (Положение о школе) он отстал (п. 42 о сертификате)
 UZ_ONLY = frozenset({"AVIAP", "BPOT", "BNORM", "MPLAT", "PROP", "PODV", "STOYT", "SHKOLA"})
+MENU_MIN_WORDS = 6
 TABLE = Path(__file__).resolve().parents[3] / "knowledge/reference/topic_norms.yaml"
 
 
@@ -52,6 +53,18 @@ def for_question(question: str) -> list[tuple[str, str, int]]:
     return list(dict.fromkeys(n for t in load() if t.matches(question) for n in t.norms))
 
 
+def menu(question: str) -> str:
+    """Список тем, когда по словам вопроса ни одна не подошла: тему по смыслу выбирает агент.
+
+    Короткий запрос (несколько слов из закона) список не вызывает: агент уже знает, что ищет."""
+    if len(question.split()) < MENU_MIN_WORDS or any(t.matches(question) for t in load()):
+        return ""
+    return ("Тема по словам не найдена. Прочитай список: если вопрос по смыслу об одной из тем (или о двух), "
+            "открой её нормы: src.cli topics НОМЕР. Если ни одна не подходит, не выбирай никакую.\n"
+            + "\n".join(f"  {i}. {t.what}" for i, t in enumerate(load(), 1)))
+
+
 def listing() -> str:
     """Все темы с нормами для агента: слова вопроса могли не совпасть с таблицей, а смысл совпадает."""
-    return "\n".join(f"{t.what}: " + "; ".join(f"article {c} {a} (ч. {p}{', uz' if c in UZ_ONLY else ''})" for c, a, p in t.norms) for t in load())
+    return "\n".join(f"{i}. {t.what}: " + "; ".join(f"article {c} {a} (ч. {p}{', uz' if c in UZ_ONLY else ''})" for c, a, p in t.norms)
+                     for i, t in enumerate(load(), 1))
