@@ -25,10 +25,14 @@ class Topic:
     exclude: re.Pattern | None
     norms: tuple[tuple[str, str, int], ...]
     has: str
+    # другие способы сказать то же: вариант подходит, когда в вопросе нашлись все его части
+    also: tuple[tuple[re.Pattern, ...], ...] = ()
 
     def matches(self, question: str) -> bool:
-        return bool(self.topic.search(question) and (not self.need or self.need.search(question))
-                    and not (self.exclude and self.exclude.search(question)))
+        if self.exclude and self.exclude.search(question):
+            return False
+        main = self.topic.search(question) and (not self.need or self.need.search(question))
+        return bool(main) or any(all(part.search(question) for part in variant) for variant in self.also)
 
 
 def _rx(pattern: str | None) -> re.Pattern | None:
@@ -39,7 +43,8 @@ def _rx(pattern: str | None) -> re.Pattern | None:
 def load(path: Path = TABLE) -> tuple[Topic, ...]:
     rows = yaml.safe_load(path.read_text("utf-8")) or []
     return tuple(Topic(r["what"], re.compile(r["topic"], re.I), _rx(r.get("need")), _rx(r.get("not")),
-                       tuple((c, str(a), int(p)) for c, a, p in r["norms"]), r["has"]) for r in rows)
+                       tuple((c, str(a), int(p)) for c, a, p in r["norms"]), r["has"],
+                       tuple(tuple(re.compile(x, re.I) for x in v) for v in r.get("also", ()))) for r in rows)
 
 
 def for_question(question: str) -> list[tuple[str, str, int]]:
