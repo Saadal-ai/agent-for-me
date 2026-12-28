@@ -66,20 +66,10 @@ def _late(tax: float, months: list[date], today: date, notes: list[str]) -> int:
         nxt = date(m.year + (m.month == 12), m.month % 12 + 1, 15)
         if today <= nxt:
             continue
-        begin = nxt
-        if nxt < REFI_KNOWN_FROM:  # ставки ЦБ до 24.03.2025 в базе нет: считаем эти дни по первой известной
-            begin = min(today, date.fromordinal(REFI_KNOWN_FROM.toordinal() - 1))
-            late += round(tax / len(months) * (begin - nxt).days * REFI_FIRST / 300 / 100)
-            if REFI_NOTE not in notes:
-                notes.append(REFI_NOTE)
-        p = penya(round(tax / len(months)), begin, today)
+        p = penya(round(tax / len(months)), nxt, today)
         late += p.amount
         notes += [w for w in p.warnings if "не сверена" in w and w not in notes]
     return min(late, round(tax))  # пеня не больше самого налога (НК ст. 110 ч. 12, узбекский текст)
-
-
-REFI_KNOWN_FROM, REFI_FIRST = date(2025, 3, 24), 14  # knowledge/reference/cbu_refinancing.csv
-REFI_NOTE = "[?] Ставок ЦБ до 24.03.2025 в базе нет: пеня за эти дни посчитана по 14%, поэтому примерная."
 
 
 def unregistered(income: int, start: date, today: date, *, costs: int = 0, kind: str = "general",
@@ -135,7 +125,8 @@ def unregistered(income: int, start: date, today: date, *, costs: int = 0, kind:
     tax_low = tax_now + sum(v[1] for v in past.values())
     tax = tax_now + sum(v[2] for v in past.values())
     late = late_now + sum(v[3] for v in past.values())
-    social = sum(brv_on(m).value for m in now)
+    social = sum(brv_on(m).value for m in months)
+    social_years = {y: sum(brv_on(m).value for m in months if m.year == y) for y in sorted({m.year for m in months})}
     tax_fine = max(round(income * TAX_FINE_PERCENT / 100), TAX_FINE_MIN)
     b = brv_on(today).value
     size = income / b
@@ -149,8 +140,10 @@ def unregistered(income: int, start: date, today: date, *, costs: int = 0, kind:
         *([f"  ВСЕГО налог {'' if tax_low == tax else 'от ' + _sp(tax_low) + ' до '}{_sp(tax)} сум и пеня примерно до {_sp(late)} сум",
            "  [?] Твёрдая сумма для незарегистрированного прямо не названа: его считают ИП [НК ст. 31 ч. 2], но налоговая может настаивать на 12%"]
           if past else []),
-        f"  социальный налог ИП, 1 БРВ в месяц: до {_sp(social)} сум [НК ст. 408 ч. 2]. [?] Возьмут ли его за время без регистрации, "
-        "прямо не сказано: незарегистрированного считают ИП для целей налогообложения [НК ст. 31 ч. 2]; у самозанятых он добровольный [НК ст. 408 ч. 6]",
+        f"  социальный налог ИП, 1 БРВ в месяц: до {_sp(social)} сум [НК ст. 408 ч. 2]"
+        + (f" (по годам: {'; '.join(f'{y}: {_sp(v)}' for y, v in social_years.items())}; тогда правило было то же [НК ст. 408 ч. 2 ред. 01.01.{max(past)}])" if past else "")
+        + f". [?] Возьмут ли его за время без регистрации, "
+        "прямо не сказано: незарегистрированного считают ИП для целей налогообложения [НК ст. 31 ч. 2]; у самозанятых он добровольный [НК ст. 408 ч. 6]. Пеня на него здесь не посчитана",
         "ШТРАФ (варианты, не складывай их: налоговый назначают, если нет признаков административного нарушения или преступления [НК ст. 212 ч. 3]):",
         f"  налоговый, 10% дохода: {_sp(tax_fine)} сум [НК ст. 219 ч. 10]; вдвое меньше ({_sp(tax_fine // 2)} сум), если признать "
         "нарушение и заплатить за 10 дней со дня получения решения [НК ст. 218 ч. 4]",
@@ -171,8 +164,6 @@ def unregistered(income: int, start: date, today: date, *, costs: int = 0, kind:
         lines.append(f"[?] За вычетом расходов {_sp(costs)} сум остаётся {_sp(net)} сум ({net / b:.0f} БРВ). Считать доход до или после "
                      "расходов, УК и КоАП прямо не говорят; налог с оборота берут со всей выручки [НК ст. 465 ч. 1]")
     if past:
-        lines.append("[?] Социальный налог посчитан только с 01.01.2026: БРВ прежних лет в базе нет, а платить его ИП был обязан и тогда "
-                     f"[НК ст. 408 ч. 2 ред. 01.01.{max(past)}].")
         lines.append("[?] Доход считают за каждый год отдельно: разложи поступления по годам, от этого зависит, прошёл ли доход 100 млн.")
         lines.append("[?] Пороги штрафов взяты со всего дохода; за какой период его считают, КоАП и УК прямо не говорят.")
     if share * len(now) > TURNOVER_THRESHOLD:
