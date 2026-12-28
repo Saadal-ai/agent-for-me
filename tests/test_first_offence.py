@@ -17,7 +17,7 @@ def test_reminds_only_when_silent(con):
     assert "ч. 7" in first_offence.missing_in_answer(con, "Штраф 5–7 БРВ.", cited)[0]
     assert not first_offence.missing_in_answer(con, "Штраф 5–7 БРВ, но в первый раз освободят.", cited)
     assert not first_offence.missing_in_answer(con, "Биринчи марта бўлса, озод қилинади.", cited)
-    assert not first_offence.missing_in_answer(con, "Штраф.", cited + [("KoAP", "176", 7)])
+    assert not first_offence.missing_in_answer(con, "Штраф.", cited + [("KoAP", "176", "7")])  # в ссылках ответа часть это строка
     assert not first_offence.missing_in_answer(con, "Штраф.", [("KoAP", "125", 1), ("GRK", "235", 4)])
 
 

@@ -11,7 +11,7 @@ from . import store
 
 _CODES = {"KoAP": "КоАП", "UK": "УК"}
 _EXEMPT_RE = re.compile(r"впервые совершивш\w+.*освобождается от", re.S)
-_SAID_RE = re.compile(r"впервые|(?:в )?перв(?:ый|ом|ого) (?:раз|случа|нарушен)\w*|(?:биринчи|birinchi) (?:марта|маротаба|бор|marta|marotaba|bor)", re.I)
+_SAID_RE = re.compile(r"впервые|первое нарушени|(?:в )?перв(?:ый|ом|ого) (?:раз|случа|нарушен)\w*|(?:биринчи|birinchi) (?:марта|маротаба|бор|marta|marotaba|bor)", re.I)
 
 
 def exemption(con, code: str, article: str) -> tuple[int, str] | None:
@@ -31,7 +31,7 @@ def missing_in_answer(con, answer: str, cited: list[tuple[str, str, int | None]]
     out = []
     for code, article in dict.fromkeys((c, a) for c, a, _ in cited):
         found = exemption(con, code, article)
-        if found and not any(c == code and a == article and p == found[0] for c, a, p in cited):
+        if found and not any(c == code and a == article and str(p) == str(found[0]) for c, a, p in cited):
             out.append(f"{_CODES[code]} ст. {article}: нарушившего впервые могут освободить (ч. {found[0]}). Если ответ пугает "
                        f"этим наказанием, скажите об условии: «{found[1][:260]}»")
     return out
