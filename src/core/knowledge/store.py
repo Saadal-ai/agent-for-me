@@ -31,6 +31,14 @@ CREATE TABLE IF NOT EXISTS future_fragments (
   article_title TEXT, text TEXT, source_url TEXT, fetched_at TEXT,
   PRIMARY KEY(code, language, effective_from, article, part)
 );
+-- Прежние редакции (28.12.2026): только выбранные статьи (sources.yaml, past_editions). Лежат отдельно, чтобы
+-- обычный поиск не показывал отменённые ставки. edition: дата, на которую открыта редакция.
+CREATE TABLE IF NOT EXISTS past_fragments (
+  code TEXT NOT NULL, language TEXT NOT NULL, edition TEXT NOT NULL,
+  article TEXT NOT NULL, part INTEGER NOT NULL,
+  article_title TEXT, text TEXT, source_url TEXT, fetched_at TEXT,
+  PRIMARY KEY(code, language, edition, article, part)
+);
 """
 
 
@@ -136,3 +144,27 @@ def get_future(con: sqlite3.Connection, code: str, article: str | None = None, l
         q += " AND effective_from=?"; args.append(effective_from)
     rows = list(con.execute(q, args))
     return sorted(rows, key=lambda r: (_date_key(r["effective_from"]), r["article"], r["part"]))
+
+
+def replace_past(con: sqlite3.Connection, code: str, language: str, edition: str, rows: list[dict],
+                 source_url: str, fetched_at: str) -> int:
+    con.execute("DELETE FROM past_fragments WHERE code=? AND language=? AND edition=?", (code, language, edition))
+    con.executemany("INSERT INTO past_fragments VALUES(?,?,?,?,?,?,?,?,?)",
+                    [(code, language, edition, r["article"], r["part"], r.get("article_title", ""), r["text"],
+                      source_url, fetched_at) for r in rows])
+    con.commit()
+    return len(rows)
+
+
+def past_loaded(con: sqlite3.Connection) -> set[tuple[str, str, str]]:
+    return {tuple(r) for r in con.execute("SELECT DISTINCT code, language, edition FROM past_fragments")}
+
+
+def get_past(con: sqlite3.Connection, code: str, article: str | None = None, language: str = "ru",
+             part: int | None = None, edition: str | None = None) -> list[sqlite3.Row]:
+    """Прежние редакции выбранных статей, по возрастанию даты."""
+    q, args = "SELECT * FROM past_fragments WHERE code=? AND language=?", [code, language]
+    for col, val in (("article", article), ("part", part), ("edition", edition)):
+        if val is not None:
+            q += f" AND {col}=?"; args.append(val)
+    return sorted(con.execute(q, args), key=lambda r: (_date_key(r["edition"]), r["article"], r["part"]))

@@ -34,7 +34,7 @@ def test_small_income_and_current_month():
     assert r.tax_fine == 1_000_000 and r.tax_penya == 0  # минимум штрафа; срок уплаты за декабрь ещё не наступил
 
 
-@pytest.mark.parametrize("income,start,costs", [(0, START, 0), (10, date(2025, 6, 1), 0), (10, START, 11), (10, date(2027, 1, 1), 0)])
+@pytest.mark.parametrize("income,start,costs", [(0, START, 0), (10, date(2022, 6, 1), 0), (10, START, 11), (10, date(2027, 1, 1), 0)])
 def test_refuses_what_it_cannot_count(income, start, costs):
     with pytest.raises(ValueError):
         unregistered(income, start, TODAY, costs=costs)
@@ -74,5 +74,5 @@ def test_every_citation_exists(con, income):
 def test_cli(capsys):
     assert cli.main(["calc", "unregistered", "340000000", "01.01.2026", "--date", "25.12.2026"]) == 0
     assert "3 400 000 сум" in capsys.readouterr().out
-    assert cli.main(["calc", "unregistered", "1", "01.01.2025", "--date", "25.12.2026"]) == 1
+    assert cli.main(["calc", "unregistered", "1", "01.01.2022", "--date", "25.12.2026"]) == 1
     assert "Не посчитано" in capsys.readouterr().out

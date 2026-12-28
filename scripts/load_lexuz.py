@@ -26,6 +26,7 @@ from src.core.knowledge import store  # noqa: E402
 RAW = ROOT / "data/raw/lexuz"
 MANUAL = ROOT / "data/raw/manual"
 RAW_FUTURE = ROOT / "data/raw/lexuz_future"
+RAW_PAST = ROOT / "data/raw/lexuz_past"
 
 
 def export_markdown(code: str, lang: str, frags, structure: str = "articles") -> None:
@@ -156,6 +157,38 @@ def load_future(con, act: dict, lang: str, frags, dates: list[str], *, from_raw:
               f"исключено {kinds['repealed']}")
 
 
+def load_past(con, act: dict, lang: str, *, from_raw: bool = False, skip=frozenset()) -> None:
+    """Прежние редакции (past_editions в sources.yaml): только названные статьи, в отдельную таблицу.
+    lex.uz открывает прежнюю редакцию лишь по точной дате её начала и со временем: ?ONDATE=01.01.2023%2000."""
+    cfg = act.get("past_editions") or {}
+    name = f"{act['code']}_{lang}"
+    for date in cfg.get("dates", []):
+        if (act["code"], lang, date) in skip:
+            continue
+        raw_dir = RAW_PAST / (date[6:10] + date[3:5] + date[:2])
+        if from_raw and not (raw_dir / f"{name}.html").exists():
+            continue
+        url = act["urls"][lang] + f"?ONDATE={date}%2000"
+        try:
+            if from_raw:
+                path = raw_dir / f"{name}.html"
+                meta = json.loads((raw_dir / f"{name}.meta.json").read_text("utf-8"))
+            else:
+                path, meta = fetch(url, raw_dir, name)
+            frags = parse_act(path.read_text("utf-8"), code=act["code"], act_id=act["act_id"][lang], language=lang,
+                              source_url=url, fetched_at=meta["fetched_at"], edition_date=date,
+                              min_articles=act.get("min_articles", 1) - 50, structure=act.get("structure", "articles"),
+                              appendix=1, appendix_table=False, appendix_only=None)
+        except (Exception, SystemExit) as e:  # прежняя редакция не должна ломать загрузку действующих
+            print(f"  {name} на {date}: не загружена ({str(e)[:160]})")
+            continue
+        frags = [f for f in frags if f.article in cfg["articles"]]
+        n = store.replace_past(con, act["code"], lang, date, [f.to_dict() for f in frags], url, meta["fetched_at"])
+        export_markdown(f"{act['code']}_red_{date}", lang, frags)
+        gone = sorted(set(cfg["articles"]) - {f.article for f in frags})
+        print(f"  {name} на {date}: {n} частей прежней редакции" + (f"; нет статей {', '.join(gone)}" if gone else ""))
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--code")
@@ -206,6 +239,11 @@ def main() -> int:
             frags = [_Frag(dict(r)) for r in con.execute(
                 "SELECT * FROM fragments WHERE code=? AND language=? ORDER BY id", (act["code"], lang))]
             load_future(con, act, lang, frags, dates, from_raw=a.from_raw)
+    past = store.past_loaded(con) if a.missing else frozenset()
+    for act in cfg["acts"]:
+        if act.get("past_editions") and (not a.code or act["code"] == a.code):
+            for lang in act["urls"]:
+                load_past(con, act, lang, from_raw=a.from_raw, skip=past)
     from src.core.knowledge.xref import build as build_xrefs
     print(f"связи между актами: {build_xrefs(con)}")
     from src.core.retrieval import semantic
