@@ -157,13 +157,13 @@ def load_future(con, act: dict, lang: str, frags, dates: list[str], *, from_raw:
               f"исключено {kinds['repealed']}")
 
 
-def load_past(con, act: dict, lang: str, *, from_raw: bool = False, skip=frozenset()) -> None:
+def load_past(con, act: dict, lang: str, *, from_raw: bool = False, have: dict | None = None) -> None:
     """Прежние редакции (past_editions в sources.yaml): только названные статьи, в отдельную таблицу.
     lex.uz открывает прежнюю редакцию лишь по точной дате её начала и со временем: ?ONDATE=01.01.2023%2000."""
     cfg = act.get("past_editions") or {}
     name = f"{act['code']}_{lang}"
     for date in cfg.get("dates", []):
-        if (act["code"], lang, date) in skip:
+        if have is not None and set(cfg["articles"]) <= have.get((act["code"], lang, date), set()):
             continue
         raw_dir = RAW_PAST / (date[6:10] + date[3:5] + date[:2])
         if from_raw and not (raw_dir / f"{name}.html").exists():
@@ -183,9 +183,11 @@ def load_past(con, act: dict, lang: str, *, from_raw: bool = False, skip=frozens
             print(f"  {name} на {date}: не загружена ({str(e)[:160]})")
             continue
         frags = [f for f in frags if f.article in cfg["articles"]]
-        n = store.replace_past(con, act["code"], lang, date, [f.to_dict() for f in frags], url, meta["fetched_at"])
-        export_markdown(f"{act['code']}_red_{date}", lang, frags)
         gone = sorted(set(cfg["articles"]) - {f.article for f in frags})
+        n = len(frags)  # часть 0 отмечает статью, которой в этой редакции нет: --missing её больше не ищет
+        store.replace_past(con, act["code"], lang, date, [f.to_dict() for f in frags]
+                           + [dict(article=x, part=0, text="") for x in gone], url, meta["fetched_at"])
+        export_markdown(f"{act['code']}_red_{date}", lang, frags)
         print(f"  {name} на {date}: {n} частей прежней редакции" + (f"; нет статей {', '.join(gone)}" if gone else ""))
 
 
@@ -239,11 +241,11 @@ def main() -> int:
             frags = [_Frag(dict(r)) for r in con.execute(
                 "SELECT * FROM fragments WHERE code=? AND language=? ORDER BY id", (act["code"], lang))]
             load_future(con, act, lang, frags, dates, from_raw=a.from_raw)
-    past = store.past_loaded(con) if a.missing else frozenset()
+    past = store.past_loaded(con) if a.missing else None
     for act in cfg["acts"]:
         if act.get("past_editions") and (not a.code or act["code"] == a.code):
             for lang in act["urls"]:
-                load_past(con, act, lang, from_raw=a.from_raw, skip=past)
+                load_past(con, act, lang, from_raw=a.from_raw, have=past)
     from src.core.knowledge.xref import build as build_xrefs
     print(f"связи между актами: {build_xrefs(con)}")
     from src.core.retrieval import semantic
