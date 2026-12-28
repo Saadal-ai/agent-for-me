@@ -2,9 +2,11 @@
 from __future__ import annotations
 
 import math
+import os
 import re
 
 from ..knowledge import special_norms, topic_norms
+from . import semantic
 from ..knowledge.normalize import normalize
 
 # Синонимы бытового языка → термины кодекса (уровень A: можно настраивать без подтверждения).
@@ -454,17 +456,24 @@ def _uz_only_hits(con, query: str, k: int) -> list:
         if code_ == "LICP":
             kinds = [v for key, v in LICENSE_UZ.items() if key in low]
             if kinds:
-                out += search(con, f"{kinds[0]} litsenziya nomi", language="uz", code=code_, k=k)
+                out += search(con, f"{kinds[0]} litsenziya nomi", language="uz", code=code_, k=k, sem=False)
             continue
         uzq = " ".join(v for key, v in RU_UZ_TERMS.items() if key in low)
         uzq = f"{UZ_ONLY_BASE.get(code_, '')} {uzq}".strip()
         if uzq:
-            out += search(con, uzq, language="uz", code=code_, k=k)
+            out += search(con, uzq, language="uz", code=code_, k=k, sem=False)  # искусственный запрос из слов
     return out
 
 
+# Поиск по смыслу (26.12.2026): 30 ближайших по смыслу фрагментов в пул и вес сходства 0.3 в сортировке.
+# Подобрано на train/dev (+2/+2), подтверждено на test 55→60 из 91 (docs/DECISIONS.md). Работает, только если
+# есть модель models/e5-small и свежие векторы; иначе поиск идёт по словам, как раньше. 0 выключает.
+SEM_POOL = int(os.environ.get("AGENT_SEM_POOL", "30"))
+SEM_WEIGHT = float(os.environ.get("AGENT_SEM_WEIGHT", "0.3"))
+
+
 def search(con, query: str, *, language: str = "ru", code: str | None = None, k: int = 8, pool: int = 80,
-           per_article: int = 1):
+           per_article: int = 1, sem: bool = True):
     """BM25 даёт кандидатов, затем переранжирование по покрытию слов запроса:
     слова самого вопроса весят 1, каждая синоним-фраза целиком 0.5."""
     lang_db = "uz" if language.startswith("uz") else language
@@ -497,6 +506,22 @@ def search(con, query: str, *, language: str = "ru", code: str | None = None, k:
         have = {r["id"] for r in rows}
         extra = con.execute(sql + " ORDER BY score LIMIT ?", [tmatch] + args[1:] + [TITLE_POOL]).fetchall()
         rows = list(rows) + [r for r in extra if r["id"] not in have]
+
+    sims: dict[int, float] = {}
+    if sem and (SEM_POOL or SEM_WEIGHT):
+        # Четвёртый канал (26.12.2026): поиск по смыслу (модель e5, semantic.py). Добавляет в пул нормы,
+        # близкие по смыслу, даже без общих слов, и даёт сходство для итоговой сортировки.
+        hits = semantic.semantic_hits(asked, lang_db, k=max(SEM_POOL, 200), con=con)
+        sims = dict(hits)
+        if SEM_POOL and hits:
+            have = {r["id"] for r in rows}
+            want = [i for i, _ in hits[:SEM_POOL] if i not in have]
+            if want:
+                q = ("SELECT f.*, 0.0 AS score, fragments_fts.norm AS norm, fragments_fts.title_norm AS tnorm "
+                     "FROM fragments f JOIN fragments_fts ON fragments_fts.rowid = f.id WHERE f.id IN (%s)"
+                     % ",".join("?" * len(want)))
+                extra = [r for r in con.execute(q, want) if not code or r["code"] == code]
+                rows = list(rows) + extra
 
     if not code:
         # Третий канал (22.12.2026): узкий акт, чьи слова есть в вопросе (прописка, ТСЖ), добирает свои части
@@ -540,7 +565,15 @@ def search(con, query: str, *, language: str = "ru", code: str | None = None, k:
         (CIVIL_WEIGHT if civil_damp and r["code"] in CIVIL_CODES else 1.0) * \
         (STOY_WEIGHT if stoy_damp and r["code"] in STOY_CODES else 1.0) * \
         (NARROW_WEIGHT_OF.get(r["code"], NARROW_WEIGHT) if r["code"] in narrow_damp else NARROW_BOOST if r["code"] in narrow_boost else 1.0)
-    rows.sort(key=lambda r: (-coverage(r) * factor(r), r["score"]))
+    if sims:
+        # нормы вне 200 лучших по смыслу получают ноль; сходство по всему пулу проверено 28.12.2026,
+        # на train+dev вышло хуже (154 против 156), поэтому оставлено так
+        lo = min(sims.values())
+        hi = max(sims.values())
+        sem = lambda r: (sims.get(r["id"], lo) - lo) / ((hi - lo) or 1.0)
+    else:
+        sem = lambda r: 0.0
+    rows.sort(key=lambda r: (-coverage(r) * factor(r) * (1.0 + SEM_WEIGHT * sem(r)), r["score"]))
     # Разнообразие: не больше per_article фрагментов одной статьи, иначе одна длинная статья
     # (перечень пунктов) занимает всю выдачу и соседние нужные статьи не попадают в k.
     out, seen = [], {}
