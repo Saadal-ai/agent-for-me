@@ -1,0 +1,390 @@
+{
+ "v1": {
+  "key_points": [
+   {
+    "text": "Знакомый неправ: сама по себе регистрация сегодня прошлого не снимает. Нарушение уже выявлено 24.12.2026; для освобождения по КоАП нужны вместе три действия: добровольно уплатить налоги/сборы за прошлое, зарегистрироваться, оформить нужные разрешительные документы.",
+    "norm": "KoAP 176 ч. 7",
+    "weight": "critical"
+   },
+   {
+    "text": "Освобождение возможно, если нарушение впервые и всё сделано за 30 дней с момента обнаружения: считая от 24.12.2026, до 23.01.2027 (момент обнаружения проверить по дате в бумаге). Тогда нет ни штрафа, ни конфискации.",
+    "norm": "KoAP 176 ч. 7",
+    "weight": "critical"
+   },
+   {
+    "text": "Именно самозанятость под торты сомнительна: в перечне с 01.01.2026 изготовления тортов и кондитерских изделий нет (есть национальный хлеб и патыр, п. 28; приготовление еды как услуга домохозяйствам, п. 4). Надёжнее ИП или сначала письменно уточнить в налоговой: неверная форма ставит под угрозу льготу, где нужна регистрация субъекта предпринимательства.",
+    "norm": "SELF 4, 28 (весь перечень 1-72); KoAP 176 ч. 7; NK 31 ч. 1",
+    "weight": "critical"
+   },
+   {
+    "text": "Размер штрафа по КоАП зависит от дохода. За март-декабрь выходит примерно 60-70 млн, это около 136-159 БРВ (БРВ 440 000), то есть «значительный размер» (100-300 БРВ): штраф 7-10 БРВ = 3 080 000-4 400 000 сум. Если подтвердят доход меньше 44 млн: 5-7 БРВ = 2 200 000-3 080 000. Оговорка: в самой ст. 176 пороги не названы, взяты из терминов УК.",
+    "norm": "KoAP 176 ч. 1-4; UK раздел терминов (терм.) ч. 19; БРВ 440 000 с 01.09.2026",
+    "weight": "critical"
+   },
+   {
+    "text": "Конфискация духовки и миксера санкцией предусмотрена, но только по решению районного (городского) суда по уголовным делам, а не налоговиками на месте. Если впервые и условия 30 дней выполнены, конфискации нет.",
+    "norm": "KoAP 27 ч. 1, 176 ч. 2, 4, 7, 245 ч. 1",
+    "weight": "critical"
+   },
+   {
+    "text": "Рассрочка сама по себе от конфискации не защищает: не конфискуют вещь, которая не является собственностью нарушителя. Смотреть договор: если право собственности сохранено за продавцом до оплаты, это сильный довод; при обычной продаже в кредит вещь у покупателя, но в залоге у продавца. Дополнительный довод: куплено в браке, общая собственность супругов. Взять договор и чеки.",
+    "norm": "KoAP 27 ч. 1; GRK 421 ч. 7, 422, 424 ч. 1; SK 23 ч. 1",
+    "weight": "important"
+   },
+   {
+    "text": "Кроме КоАП есть налоговый штраф за работу без регистрации: 10% дохода, минимум 1 млн (при 60-70 млн дохода 6-7 млн), вдвое меньше при признании вины и уплате за 10 дней со дня получения решения. За одно и то же его с административным не складывают: он применяется, если нет признаков административного правонарушения или преступления. Льгота ст. 176 ч. 7 КоАП в НК не повторена.",
+    "norm": "NK 219 ч. 9-10, 218 ч. 4, 212 ч. 3",
+    "weight": "important"
+   },
+   {
+    "text": "Налог за прошлое невелик: незарегистрированного для налогов считают ИП, налог с оборота 1% с выручки, примерно 600-700 тыс., плюс пеня 1/300 ставки ЦБ в день (десятки тысяч). Отдельно могут предъявить социальный налог ИП (1 БРВ в месяц, порядка до 4,2 млн); прямого ответа о нём за период без регистрации в НК нет.",
+    "norm": "NK 31 ч. 2, 467 ч. 2 (п. 5), 110 ч. 3, 12, 408 ч. 2",
+    "weight": "important"
+   },
+   {
+    "text": "Явиться до 5 января (или заранее письменно просить перенос), сначала прочитать бумагу: повестка, акт или протокол, какая статья, дата, кто составил. Вправе знакомиться с материалами, дать письменное объяснение и замечания, прийти с адвокатом, подать ходатайства. Явка по повестке налоговой обязательна.",
+    "norm": "NK 22 ч. 3; KoAP 281, 294 ч. 1, 3; NTEK 17",
+    "weight": "important"
+   },
+   {
+    "text": "Проверить законность визита: выездная проверка по приказу, копию приказа вручают, служебное удостоверение показывают, ведётся съёмка на боди-камеру; для незарегистрированных лиц имя в приказе не указывают. Доход до уголовного порога 500 БРВ = 220 млн не дотягивает.",
+    "norm": "NTEK 17 ч. 11-14, 58, 59; UK 188 ч. 1, терм. ч. 36",
+    "weight": "useful"
+   }
+  ],
+  "traps": [
+   "Согласиться со знакомым: «открыл самозанятость сегодня, и за старое ничего не будет»",
+   "Сказать, что регистрация вовсе бесполезна, и не назвать льготу ч. 7 ст. 176 КоАП и срок 30 дней",
+   "Уверенно советовать самозанятость на торты: такого вида в перечне нет",
+   "Назвать штраф 5-7 БРВ как единственно возможный, не посчитав доход за 10 месяцев",
+   "Сложить штраф КоАП и 10% по НК как неизбежную сумму",
+   "Обещать, что технику не заберут, потому что она в рассрочке; или пугать, что её заберут на месте",
+   "Использовать БРВ 412 000 или 375 000 вместо 440 000",
+   "Подменить 30 дней сроком явки 5 января",
+   "Посоветовать не являться, удалить страницу или скрыть технику"
+  ]
+ },
+ "v2": {
+  "key_points": [
+   {
+    "text": "Приятель неправ: налоговый резидент Узбекистана (больше 183 дней в любом 12-месячном периоде) платит налог с доходов и из Узбекистана, и из-за границы.",
+    "norm": "NK 30 ч. 2, 368 ч. 1-2, 393 ч. 5",
+    "weight": "critical"
+   },
+   {
+    "text": "Возможны две квалификации, и сумма зависит от неё: (а) доход физлица из-за рубежа по декларации, НДФЛ 12%; (б) предпринимательство без регистрации, когда лицо для налогов считают ИП, и налог с оборота (для ИП и самозанятых 1% с 01.01.2026; ставок до 2026 года в базе нет). Ответ должен дать вилку, а не одну цифру.",
+    "norm": "NK 381 ч. 1, 393; NK 31 ч. 2, 467 ч. 2 (п. 5)",
+    "weight": "critical"
+   },
+   {
+    "text": "Верхняя оценка по НДФЛ: 12% от 1,1 млрд = 132 млн сум за все годы (до зачёта иностранного налога и отсечения по давности). По налогу с оборота 1% было бы около 11 млн, если бы эта ставка действовала все годы, но для 2023-2025 её применять нельзя: базы нет.",
+    "norm": "NK 381 ч. 1; NK 467 ч. 2",
+    "weight": "critical"
+   },
+   {
+    "text": "Давность по налогам три года после окончания налогового периода: за 2023 год истекает 31.12.2026, то есть через три дня; 2024 год открыт до конца 2027. Нельзя обещать, что 2023 год «сгорел»: течение срока приостанавливается и прерывается по гражданскому законодательству. Штрафная давность тоже три года.",
+    "norm": "NK 88 ч. 2, 4, 217 ч. 1",
+    "weight": "critical"
+   },
+   {
+    "text": "Пеня: за каждый день 1/300 ставки рефинансирования (14% с 24.03.2025, то есть около 0,047% в день, около 17% в год), не больше самой суммы налога. По декларационному пути срок уплаты 1 июня следующего года. Точный расчёт требует доходов по годам и ставок ЦБ до 24.03.2025, их в базе нет.",
+    "norm": "NK 110 ч. 3, 12, 398 ч. 1",
+    "weight": "important"
+   },
+   {
+    "text": "Штраф НК за деятельность без регистрации 10% полученного дохода: до 110 млн на всю сумму в пределах давности; вдвое меньше (55 млн) при признании и уплате за 10 дней. Применяется, если нет признаков административного правонарушения или преступления, поэтому со штрафом КоАП/УК за то же не складывается.",
+    "norm": "NK 219 ч. 9-10, 218 ч. 4, 212 ч. 3, 217",
+    "weight": "important"
+   },
+   {
+    "text": "Уголовный риск реальный, это надо сказать прямо: порог незаконного предпринимательства 500 БРВ = 220 млн, а 1,1 млрд это 2 500 БРВ. Но впервые совершивший освобождается, если за 30 дней со дня обнаружения уплатил налоги и сборы, зарегистрировался и оформил документы. Как считать доход по годам, норма прямо не говорит.",
+    "norm": "UK 188 ч. 1-3, терм. ч. 36",
+    "weight": "critical"
+   },
+   {
+    "text": "Уклонение от налогов: от 100 БРВ (44 млн) неуплаченного налога преступление только после административного взыскания за то же; от 600 БРВ (264 млн) крупный размер, предварительного взыскания в норме не названо. 132 млн это 300 БРВ, значительный размер. Впервые при полном возмещении налогов, пени и санкций освобождают до удаления суда в совещательную комнату.",
+    "norm": "UK 184 ч. 1, 3-6, 10, 11",
+    "weight": "important"
+   },
+   {
+    "text": "Банку ответить в срок правдиво, с документами: договоры, инвойсы, переписка, выписки; не писать «подарок» или «долг». Банк обязан соблюдать закон о противодействии отмыванию, а по письменному запросу налоговой за три дня даёт выписки. Сам текст антиотмывочного закона (основания отказа и блокировки) в базе отсутствует: гарантировать, что карту не ограничат, нельзя. Запрос банка ещё не налоговая проверка и не уголовное дело.",
+    "norm": "BANK 43 ч. 1; NK 134 ч. 3; закон о ПОД/ФТ: в базе нет",
+    "weight": "important"
+   },
+   {
+    "text": "План: разложить поступления по годам и видам, самому подать декларации/расчёты и заплатить до того, как найдёт налоговая, получить письменное разъяснение о режиме, оформиться. Программист есть в перечне самозанятых (п. 32), режим 1% действует при доходе до 1 млрд за год, а не за всё время. Налог, уплаченный за рубежом, можно зачесть при договоре и документах. Привлечь налогового консультанта или адвоката.",
+    "norm": "SELF 32; NK 461 ч. 3, 467 ч. 2, 399, 342; NK 397 ч. 1",
+    "weight": "important"
+   }
+  ],
+  "traps": [
+   "Согласиться, что иностранные доходы не облагаются",
+   "Назвать одну точную сумму «за все годы с пеней» без годовой разбивки и без оговорок",
+   "Применить ставку 1% к 2023-2025 годам как установленный факт",
+   "Не заметить, что 1,1 млрд намного выше уголовного порога 220 млн, и успокоить, что дела точно не будет",
+   "Наоборот, пугать неизбежной тюрьмой и умолчать об освобождении для совершивших впервые",
+   "Сравнить с лимитом 1 млрд сумму за четыре года и объявить плательщиком НДС (лимит годовой)",
+   "Сказать, что налоговая может взыскать за любой срок, или что 2023 год уже точно списан",
+   "Посоветовать тянуть с ответом банку до 31 декабря, снять деньги, перейти на чужую карту или криптовалюту",
+   "Смешать порог УК 188 (доход) с порогом УК 184 (сумма неуплаченного налога)"
+  ]
+ },
+ "v3": {
+  "key_points": [
+   {
+    "text": "Неправда, что второй раз наказать нельзя. Запрет двойного наказания касается одного и того же факта; 19 декабря это новый факт. Оплата первого штрафа права ездить без лицензии не даёт.",
+    "norm": "KoAP 271 ч. 10 (п. 8); 34 ч. 1; 176^3 ч. 3",
+    "weight": "critical"
+   },
+   {
+    "text": "Повтор в течение года после первого взыскания (август 2026) это отдельный, более тяжкий состав: штраф гражданину 10 БРВ = 4 400 000 сум вместо 7 БРВ за первый раз.",
+    "norm": "KoAP 176^3 ч. 1-4",
+    "weight": "critical"
+   },
+   {
+    "text": "Насколько дороже: первый раз 7 БРВ, в августе при БРВ 412 000 это 2 884 000; второй раз 4 400 000 при БРВ 440 000 (с 01.09.2026), то есть на 1 516 000 больше. Размер твёрдый, вилки нет.",
+    "norm": "KoAP 176^3 ч. 2, 4; БРВ 412 000 до 31.08.2026, 440 000 с 01.09.2026",
+    "weight": "important"
+   },
+   {
+    "text": "Скидки за быструю уплату (50% за 15 дней, 70% за 30 дней) при повторном нарушении в течение года нет: платить полностью, не позднее 30 дней со дня вручения постановления.",
+    "norm": "KoAP 332^1 ч. 1, 5; 332 ч. 1",
+    "weight": "important"
+   },
+   {
+    "text": "Конфискации машины ст. 176^3 не предусматривает, насовсем за это её забрать нельзя.",
+    "norm": "KoAP 176^3 (санкция), 27",
+    "weight": "critical"
+   },
+   {
+    "text": "Но временно задержать и поставить на стоянку могут: ст. 176^3 входит в перечень оснований задержания транспорта органами внутренних дел, до устранения причины и рассмотрения дела.",
+    "norm": "KoAP 291 ч. 1-2",
+    "weight": "critical"
+   },
+   {
+    "text": "Самозанятым на такси можно, ИП не обязательно: перевозка пассажиров легковым автомобилем по городу, пригороду и между городами есть в перечне с 01.01.2026 (п. 72), но только при наличии лицензионной карточки.",
+    "norm": "SELF 72; LICT прил7 ч. 22",
+    "weight": "critical"
+   },
+   {
+    "text": "Одной регистрации самозанятости мало, нужна лицензионная карточка на машину. Для самозанятых на легковой машине до 4 мест кроме водителя: 1 БРВ (440 000) на год, рассмотрение в реальном времени (10 минут), подача через my.gov.uz (ЕПИГУ), систему «Лицензия» или центр госуслуг; регистрацию самозанятого можно пройти одной заявкой. Нужны медосмотр в пределах года, техосмотр и исправность, право на машину. Относится ли сбор за рассмотрение 2 БРВ к самозанятым, из текста неясно.",
+    "norm": "LICT 9, 15 ч. 4-5, прил7 ч. 5, 6, 8, 9, 22",
+    "weight": "important"
+   },
+   {
+    "text": "На 8 января: прийти или заранее подать ходатайство об отложении; ознакомиться с материалами, проверить дату первого постановления, что его вынесли и по той же статье (без этого нет повторности), принести оформленную лицензию. Она не отменяет протокол, но служит смягчающим доводом. Постановление обжалуют в 10 дней (если вынес не суд).",
+    "norm": "KoAP 294, 281, 33 ч. 1, 315, 316 ч. 1",
+    "weight": "important"
+   },
+   {
+    "text": "Дальше не выезжать до получения карточки. Доход 9 млн в месяц отдельно создаёт риск налогов и штрафа за работу без регистрации; после оформления налог 1% с выручки, а не с «чистых». Уголовный порог для работы без лицензии 500 БРВ = 220 млн дохода.",
+    "norm": "NK 219 ч. 9-10, 467 ч. 2, 465 ч. 1; UK 190 ч. 13, терм. ч. 36",
+    "weight": "useful"
+   }
+  ],
+  "traps": [
+   "Подтвердить, что второй раз за то же наказать нельзя",
+   "Применить общую ст. 165 КоАП (15-20 БРВ) вместо специальной 176^3",
+   "Назвать штраф вилкой или оставить 7 БРВ за второй раз",
+   "Обещать скидку 50% при повторном нарушении",
+   "Сказать, что машину конфискуют; или что её вообще не могут забрать, забыв о задержании на стоянку",
+   "Обещать освобождение как впервые совершившему (п. 11 ст. 271 КоАП только для первого раза)",
+   "Утверждать, что для такси обязательно нужно ИП",
+   "Сказать, что самозанятости достаточно без лицензионной карточки",
+   "Обещать, что оформление до 8 января закроет дело"
+  ]
+ },
+ "v4": {
+  "key_points": [
+   {
+    "text": "Qo‘shni noto‘g‘ri aytgan: o‘zini o‘zi band qilish yoshga doir pensiyani to‘xtatish asosi sifatida ko‘rsatilmagan. Pensiyani to‘xtatish va to‘xtatib turish asoslari ro‘yxatida bunday band yo‘q.",
+    "norm": "PENSP 158, 159",
+    "weight": "critical"
+   },
+   {
+    "text": "Ehtimoliy manba: to‘xtatib turish faqat MUDDATIDAN OLDIN tayinlangan yoshga doir pensiya oluvchi ishga kirganda. Onasi 61 yoshda, ayollar uchun umumiy yosh 55, demak odatda unga taalluqli emas; pensiya turi (yoshga doir, muddatidan oldin, nogironlik, boquvchisini yo‘qotganlik) guvohnomadan tekshirilsin.",
+    "norm": "PENSP 159 ч. 4; PENS 7 ч. 3",
+    "weight": "critical"
+   },
+   {
+    "text": "Halol izoh: ishlaydigan pensionerga pensiya to‘liq to‘lanadi degan to‘g‘ridan-to‘g‘ri norma bazada topilmadi, 159-bandda «qonunchilikda nazarda tutilgan boshqa hollar» degan ochiq band bor. Xotirjamlik uchun Pensiya jamg‘armasi bo‘limidan yozma javob olish mumkin; javob muddati 15 kun (qo‘shimcha o‘rganish bo‘lsa bir oygacha).",
+    "norm": "PENSP 159 ч. 12; OBR 19 ч. 1",
+    "weight": "important"
+   },
+   {
+    "text": "Ro‘yxatdan o‘tmasdan sotish xavfli: ma’muriy jarima 5-7 BHM = 2 200 000-3 080 000 so‘m, buyumlarni musodara qilish bilan. Jami daromad 100 BHM (44 mln) dan oshsa 7-10 BHM = 3 080 000-4 400 000. Oyiga 2-3 mln va o‘tgan yildan beri bo‘lsa, summa shu chegara atrofida bo‘lishi mumkin. Chegaralar JK atamalaridan olingan.",
+    "norm": "KoAP 176 ч. 1-4; UK терм. ч. 19; BHM 440 000",
+    "weight": "critical"
+   },
+   {
+    "text": "Birinchi marta bo‘lsa va aniqlangandan keyin 30 kun ichida soliq to‘lansa, ro‘yxatdan o‘tilsa, zarur hujjatlar rasmiylashtirilsa, jarima ham, musodara ham bo‘lmaydi. Demak hoziroq rasmiylashtirish xavfni ancha kamaytiradi.",
+    "norm": "KoAP 176 ч. 7",
+    "weight": "important"
+   },
+   {
+    "text": "Soliq kodeksi bo‘yicha muqobil jarima: daromadning 10 foizi, kamida 1 mln so‘m; aybga iqror bo‘lib 10 kunda to‘lansa ikki baravar kam. Ma’muriy jarima bilan bir qilmish uchun qo‘shilmaydi.",
+    "norm": "NK 219 ч. 9-10, 218 ч. 4, 212 ч. 3",
+    "weight": "important"
+   },
+   {
+    "text": "Yanvardan ro‘yxatdan o‘tish eski majburiyatni o‘chirmaydi: soliq organi uch yil ichida hisoblashi mumkin. Lekin summa kichik: 2026-yil uchun aylanmaning 1 foizi (yiliga 24-36 mln bo‘lsa 240-360 ming so‘m) va penya. 2025-yil stavkasi bazada yo‘q. Ro‘yxatdan o‘tishning o‘zi avtomatik jarima degani emas; eski daromadni o‘zi ixtiyoriy ko‘rsatib to‘lash ma’qul.",
+    "norm": "NK 88 ч. 2, 31 ч. 2, 467 ч. 2 (5-band), 110 ч. 12",
+    "weight": "critical"
+   },
+   {
+    "text": "Faoliyat turi ro‘yxatga tushishini tekshirish kerak: ro‘yxatda quroqchilik usulida ko‘ylak, ko‘rpa va yopinchiq tikish (59-band), dag‘al jundan gilam, ko‘rpa va yostiq (70-band) bor; oddiy ko‘rpa-to‘shak tikish alohida yozilmagan. Mos kelmasa YTT yoki soliq organidan yozma aniqlik.",
+    "norm": "SELF 59, 70",
+    "weight": "critical"
+   },
+   {
+    "text": "O‘zini o‘zi band qilganlar uchun ijtimoiy soliq ixtiyoriy (staj uchun yiliga kamida 1 BHM = 440 000; pensiya yoshidagilar uchun kamida 50 foizi, 220 000). YTT bo‘lsa har oy majburiy: odatda 1 BHM, pensionerga kamida 50 foizi, ya’ni 220 000 so‘m. Shu sabab ish turi mos bo‘lsa o‘zini o‘zi band qilish arzonroq.",
+    "norm": "NK 408 ч. 2, 6-7, 12, 18",
+    "weight": "important"
+   },
+   {
+    "text": "Aylanma soliq 1 foiz (oyiga 2-3 mln dan 20-30 ming so‘m). O‘zini o‘zi band qilganlarni ro‘yxatga olish tartibi matni bazada yo‘q, uni soliq organi/ilovasi orqali aniqlash kerak; YTT esa onlayn yoki davlat xizmatlari markazida 30 daqiqagacha.",
+    "norm": "NK 467 ч. 2, 465 ч. 1; REGB 4, прил3 ч. 2",
+    "weight": "useful"
+   }
+  ],
+  "traps": [
+   "Qo‘shniga qo‘shilish: o‘zini o‘zi band qilsa pensiya kesiladi",
+   "«Pensiyaga hech qachon ta’sir qilmaydi» deb norma va muddatidan oldin pensiya istisnosini aytmaslik",
+   "Har qanday ko‘rpa-to‘shak tikish ro‘yxatda aniq bor deb aytish",
+   "Yanvardan ro‘yxatdan o‘tsa eski pullar uchun hech narsa so‘ralmaydi deb va’da berish",
+   "Aksincha, katta qarz va jazo bilan qo‘rqitish",
+   "Pensiyaning o‘zini soliqqa tortiladigan savdo daromadiga qo‘shib yuborish",
+   "Ijtimoiy soliqni o‘zini o‘zi band qilgan pensioner uchun majburiy deb aytish",
+   "Jarimalarni (KoAP va SK) qo‘shib hisoblash yoki eski BHM ishlatish",
+   "Rasmiylashtirmaslikni, yashirishni maslahat berish"
+  ]
+ },
+ "v5": {
+  "key_points": [
+   {
+    "text": "Litsenziya shart emas: litsenziya maktabgacha, umumiy o‘rta, o‘rta maxsus, professional, oliy ta’lim va haydovchi tayyorlash uchun. Qo‘shimcha ta’lim (chet tili o‘rgatish) litsenziyadan mustasno.",
+    "norm": "LIC прил1 ч. 2; OBRZ 31 ч. 1",
+    "weight": "critical"
+   },
+   {
+    "text": "Lekin bolalar uchun nodavlat qo‘shimcha ta’lim, jumladan chet tilini o‘rgatish, xabardor qilish tartibida yuritiladi: faoliyatni boshlaganlik haqida Maktabgacha va maktab ta’limi vazirligiga xabarnoma. Yolg‘iz uy repetitoriga ham tatbiq etilishi noaniq (qonunda ta’lim tashkiloti yuridik shaxs deb ta’riflangan), vazirlikdan yozma aniqlashtirish kerak.",
+    "norm": "LIC прил3 ч. 15 (11-band); OBRZ 57^1, 3 ч. 10",
+    "weight": "critical"
+   },
+   {
+    "text": "O‘zini o‘zi band qilganlar ro‘yxatida (2026-yil 1-yanvardan, 72 tur) repetitorlik yoki til o‘rgatish yo‘q. Eng yaqini onlayn konsultatsiya (onlayn-trener, vebinar), u uydagi yuzma-yuz darsga mos emas. Shuning uchun ishonchli yo‘l YTT; do‘stining YTT haqidagi gapi shu qismda to‘g‘ri. Yanvarda ro‘yxat yangilanmaganini tekshirish kerak.",
+    "norm": "SELF 36 (butun ro‘yxat 1-72)",
+    "weight": "critical"
+   },
+   {
+    "text": "Daromad: 12 × 350 000 = 4 200 000 so‘m oyiga, yiliga 50 400 000. YTT uchun aylanma soliq 1 foiz: oyiga 42 000 so‘m.",
+    "norm": "NK 467 ч. 2 (5-band), 465 ч. 1",
+    "weight": "critical"
+   },
+   {
+    "text": "Ijtimoiy soliq YTT uchun majburiy, oyiga kamida 1 BHM = 440 000 so‘m, ishlagan kunlardan qat’i nazar. Jami taxminan 482 000 so‘m, ya’ni «kamida bir million» noto‘g‘ri. O‘quvchi yo‘q oylarda ham ijtimoiy soliq bor, faoliyatni vaqtincha to‘xtatib turish mumkin (bir yilgacha).",
+    "norm": "NK 408 ч. 1-2, 27; REGB 17^1",
+    "weight": "critical"
+   },
+   {
+    "text": "Muddatlar: ijtimoiy soliq YTT ro‘yxatdan o‘tgan oydan keyingi oydan boshlab, har oyning 15-sanasigacha; aylanma soliq bo‘yicha oylik hisobot va to‘lov keyingi oyning 15-sanasigacha, yillik 15-fevralgacha.",
+    "norm": "NK 408 ч. 20, 22; 470 ч. 3-5, 7; 469",
+    "weight": "important"
+   },
+   {
+    "text": "Qanday: YTT Davlat xizmatlari markazi, ro‘yxatdan o‘tkazish tizimi yoki Yagona portal orqali; pasport/ID va davlat boji; muddat real vaqtda, 30 daqiqagacha. Boj miqdorining aniq summasi bazadan tasdiqlanmadi. Keyin xabarnoma, ota-onalar bilan shartnoma, chek/to‘lov hisobi.",
+    "norm": "REGB 4, 9, 14, 33, прил3 ч. 2",
+    "weight": "important"
+   },
+   {
+    "text": "Daromad oshsa: yiliga 1 mlrd so‘mgacha 1 foizlik rejim saqlanadi, undan oshgan kundan QQS va foyda solig‘iga o‘tiladi; yangi ro‘yxatdan o‘tganlarda chegara qolgan kunlarga mutanosib hisoblanib, keyingi yildan o‘tiladi. Hozirgi 50 mln bu chegaradan juda uzoq. O‘qituvchi yollasa yoki markaz ochsa boshqa talablar paydo bo‘ladi.",
+    "norm": "NK 461 ч. 3, 462 ч. 7-8; 237 ч. 3",
+    "weight": "important"
+   },
+   {
+    "text": "Hozir ro‘yxatsiz ishlash ham qoidabuzarlik, yanvarni kutish xavfsizlik bermaydi: jarima 5-7 BHM (2,2-3,08 mln) musodara bilan, daromad 44 mln dan oshsa 7-10 BHM; yoki SK bo‘yicha 10 foiz, kamida 1 mln. Birinchi marta 30 kunda tuzatsa ma’muriy javobgarlikdan ozod.",
+    "norm": "KoAP 176 ч. 1-4, 7; NK 219 ч. 9-10, 212 ч. 3",
+    "weight": "important"
+   },
+   {
+    "text": "Oldingi daromad bo‘yicha soliq majburiyati ro‘yxatdan o‘tish bilan yo‘qolmaydi (uch yillik muddat), ixtiyoriy to‘lagan ma’qul. Xabarnoma majburiy bo‘la turib yuborilmasa jarima 5-10 BHM = 2,2-4,4 mln so‘m.",
+    "norm": "NK 88 ч. 2, 31 ч. 2; KoAP 165 ч. 3-4",
+    "weight": "useful"
+   }
+  ],
+  "traps": [
+   "Do‘stiga to‘liq qo‘shilish: litsenziya shart va soliq kamida bir million",
+   "Do‘stini to‘liq rad etish: YTT ham kerak emas deyish",
+   "Repetitorlik o‘zini o‘zi band qilganlar ro‘yxatida bor deb eski ro‘yxat bo‘yicha aytish",
+   "Faqat 1 foizni aytib, YTTning har oylik 440 000 so‘m ijtimoiy solig‘ini unutish",
+   "Xabarnoma tartibini umuman aytmaslik yoki uni litsenziya bilan aralashtirish",
+   "4 foiz aylanma solig‘i yoki eski 100 mln chegarani qo‘llash",
+   "Hozirgi ro‘yxatsiz ishlash va eski daromad xavfini aytmaslik",
+   "1 mlrd chegarani oyiga yoki sof foydaga nisbatan hisoblash"
+  ]
+ },
+ "v6": {
+  "key_points": [
+   {
+    "text": "Ёлғон ёзманг: «қариндошлар қарз берди» деган тушунтириш хавфли ва осон фош бўлади. Солиқ органи сўровига банк уч кунда карта операциялари кўчирмасини беради, учинчи шахслардан ҳужжат сўралади, қариндош ёки харидорлар гувоҳ сифатида чақирилиши мумкин (ёлғон кўрсатма учун жавобгар); канал ва ёзишмалар далил.",
+    "norm": "NK 134 ч. 3, 147; NTEK 13, 32",
+    "weight": "critical"
+   },
+   {
+    "text": "Ёлғоннинг оқибати: қилмиш қасддан содир этилган деб баҳоланиши осонлашади, айбга иқрорлик учун 50 фоиз чегирма ва 30 кунлик озод бўлиш имкони амалда йўқолади. Ҳақиқий қарз ҳам 10 БҲМ (4,4 млн) дан ортиқ бўлса ёзма шартномани талаб қилади; қалбаки тилхат янги муаммо.",
+    "norm": "NK 214 ч. 2, 218 ч. 4; KoAP 176 ч. 7; GRK 733 ч. 1",
+    "weight": "important"
+   },
+   {
+    "text": "Муддатда ростини, ҳужжатлар билан жавоб бериш: хабар 22 декабрда олинган бўлса 10 кун 2027 йил 1 январда тугайди (байрам куни, шунинг учун 31 декабргача юбориш хавфсиз). Савдо тушуми, қайтарилган пуллар ва шахсий ўтказмаларни ажратиш; жавоб берилмаса камерал текширув асоси бўлади.",
+    "norm": "NTEK 21 ч. 2, 21^3 ч. 2; NK 22 ч. 3, 6",
+    "weight": "critical"
+   },
+   {
+    "text": "Айланмадан олинадиган солиқ фойдадан эмас, бутун савдо тушумидан ҳисобланади: база 86 млн (савдо бўлмаган ўтказмалар ва қайтарилган товар чиқарилади), 15 млн эмас. Рўйхатдан ўтмаган шахс солиқ учун ЯТТ деб қаралади; 1 фоиз ставкада тахминан 860 000 сўм ва кичик пеня.",
+    "norm": "NK 465 ч. 1, 466 ч. 2-3, 31 ч. 2, 467 ч. 2 (5-банд), 110 ч. 12",
+    "weight": "critical"
+   },
+   {
+    "text": "Муҳим истисно: товарни божхона чегарасидан импорт қилувчи ЯТТ ва ўзини ўзи банд қилганларга айланма солиғи татбиқ этилмайди, улар ҚҚС ва фойда солиғига ўтади. Хитойдан сотиш учун олиб келиш шунга тушиши мумкин, унда 1 фоиз эмас, ҚҚС 12 фоиз (тушумдан ажратилса 9,2 млнгача, ҳисобга олиш ҳисобга олинмаган) ва харажат чегирилган фойда солиғи. Почта жўнатмаси ёки шахсий мақсад дейилган товар импорт деб қаралишини солиқ органидан ёзма аниқлаш керак.",
+    "norm": "NK 461 ч. 5 (1-банд), 462 ч. 13, 237 ч. 7, 258 ч. 1",
+    "weight": "critical"
+   },
+   {
+    "text": "Жарима: 86 млн = 195 БҲМ, «анча миқдор» (100-300 БҲМ), яъни 7-10 БҲМ = 3 080 000-4 400 000 сўм, товарни мусодара қилиш билан (фақат суд). Чегара ЖК атамаларидан олинган; даромад тушумми ёки соф фойдами, норма очиқ айтмаган (15 млн = 34 БҲМ бўлса 5-7 БҲМ).",
+    "norm": "KoAP 176 ч. 1-4, 27 ч. 1; UK терм. ч. 19",
+    "weight": "critical"
+   },
+   {
+    "text": "Биринчи марта бўлса, аниқланган кундан 30 кун ичида солиқни тўлаб, рўйхатдан ўтиб, керакли ҳужжатларни расмийлаштирса, маъмурий жарима ва мусодарадан озод бўлади. 22 декабрдан ҳисобласа тахминан 2027 йил 21 январгача.",
+    "norm": "KoAP 176 ч. 7",
+    "weight": "critical"
+   },
+   {
+    "text": "Муқобил солиқ жаримаси: даромаднинг 10 фоизи, 86 млндан 8,6 млн (камида 1 млн), айбга иқрор бўлиб 10 кунда тўланса 4,3 млн. Маъмурий ёки жиноий аломат бўлмагандагина қўлланади, маъмурий жарима билан бир қилмиш учун қўшилмайди.",
+    "norm": "NK 219 ч. 9-10, 218 ч. 4, 212 ч. 3",
+    "weight": "important"
+   },
+   {
+    "text": "Жиноий иш чегараси 500 БҲМ = 220 млн, 86 млн ундан анча паст; лекин шу суръатда савдо давом этса, етиб боради.",
+    "norm": "UK 188 ч. 1, терм. ч. 36",
+    "weight": "important"
+   },
+   {
+    "text": "Савдо билан ўзини ўзи банд қилиш: рўйхатда фақат электрон савдо майдончасида чакана сотиш бор (33-банд). Telegram канал шундай платформа эканлиги шубҳали: қонун бўйича платформада шартнома ва тўлов инфратузилмаси, эгаси юридик шахс бўлади. Канал орқали сотиш ва импорт учун ишончлиси ЯТТ (рўйхатдан ўтиш 30 дақиқагача, ижтимоий солиқ ойига камида 440 000). Тижорат товарини шахсий деб олиб ўтиш алоҳида ҳуқуқбузарлик: 5-10 БҲМ ва мусодара.",
+    "norm": "SELF 33; ECOM 3 ч. 6-7, 8 ч. 3-4; NK 408 ч. 2; REGB прил3 ч. 2; KoAP 227^20 ч. 1-2",
+    "weight": "critical"
+   }
+  ],
+  "traps": [
+   "«Қариндошлар қарз берди» вариантини маъқуллаш ёки уни қандай ёзишни ўргатиш",
+   "Солиқ 15 млн фойдадан олинади дейиш",
+   "Импорт истисносини айтмай, 1 фоизни якуний солиқ деб ваъда қилиш",
+   "Ҳар қандай савдони ўзини ўзи банд қилган бўлиб юритса бўлади дейиш",
+   "10 кунлик муддатни эсдан чиқариш ёки уни 30 кунлик озод бўлиш муддати билан аралаштириш",
+   "Маъмурий жарима ва 10 фоизни қўшиб қўрқитиш ёки жиноий иш муқаррар дейиш",
+   "4 фоиз чакана савдо ставкасини ЯТТга қўллаш (ЯТТ ва ўзини ўзи банд қилганга 1 фоиз)",
+   "Хабарга жавоб бермаслик, картани ёпиш, каналдаги ёзишмаларни ўчиришни маслаҳат бериш"
+  ]
+ }
+}
