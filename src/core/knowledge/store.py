@@ -156,14 +156,18 @@ def replace_past(con: sqlite3.Connection, code: str, language: str, edition: str
     return len(rows)
 
 
-def past_loaded(con: sqlite3.Connection) -> set[tuple[str, str, str]]:
-    return {tuple(r) for r in con.execute("SELECT DISTINCT code, language, edition FROM past_fragments")}
+def past_loaded(con: sqlite3.Connection) -> dict[tuple[str, str, str], set[str]]:
+    """(код, язык, редакция) → загруженные статьи; отсутствующая в редакции статья отмечена частью 0."""
+    out: dict[tuple[str, str, str], set[str]] = {}
+    for c, l, e, a in con.execute("SELECT DISTINCT code, language, edition, article FROM past_fragments"):
+        out.setdefault((c, l, e), set()).add(a)
+    return out
 
 
 def get_past(con: sqlite3.Connection, code: str, article: str | None = None, language: str = "ru",
              part: int | None = None, edition: str | None = None) -> list[sqlite3.Row]:
     """Прежние редакции выбранных статей, по возрастанию даты."""
-    q, args = "SELECT * FROM past_fragments WHERE code=? AND language=?", [code, language]
+    q, args = "SELECT * FROM past_fragments WHERE code=? AND language=? AND part>0", [code, language]
     for col, val in (("article", article), ("part", part), ("edition", edition)):
         if val is not None:
             q += f" AND {col}=?"; args.append(val)

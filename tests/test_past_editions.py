@@ -6,7 +6,7 @@ import pytest
 from src import cli
 from src.core.knowledge import store
 from src.core.retrieval.search import search
-from src.core.tools.unregistered import unregistered
+from src.core.tools.unregistered import FIXED, unregistered
 from src.core.verifier.citations import check_answer
 
 TODAY = date(2026, 12, 28)
@@ -16,7 +16,7 @@ YEARS = ("01.01.2023", "01.01.2024", "01.01.2025")
 @pytest.fixture(scope="module")
 def con():
     c = store.connect()
-    if not {("NK", l, y) for l in ("ru", "uz") for y in YEARS} <= store.past_loaded(c) or ("BAND", "ru") not in store.loaded_acts(c):
+    if not all("462" in store.past_loaded(c).get(("NK", l, y), ()) for l in ("ru", "uz") for y in YEARS) or ("BAND", "ru") not in store.loaded_acts(c):
         pytest.skip("прежние редакции НК или закон о занятости не загружены")
     return c
 
@@ -31,18 +31,39 @@ def test_past_rates_match_text(con, year):
     assert "рассматриваются в качестве индивидуальных предпринимателей" in t("31", 2)
     assert "пятнадцатого числа месяца" in t("470", 4)
     assert "не менее одной базовой расчетной величины в месяц" in t("408", 2)
+    # 4% только с превышения 100 млн, молчание ИП значило твёрдую сумму
+    assert "сто миллионов сумов переходят на уплату налога с оборота с суммы превышения" in t("462", 3)
+    assert "согласием уплачивать налог в фиксированном размере" in t("385", 14)
+    assert "ошиб кетган суммасидан" in store.get_past(con, "NK", "462", part=3, edition=year, language="uz")[0]["text"]
 
 
-def test_past_years_four_percent():
+@pytest.mark.parametrize("year", YEARS)
+def test_fixed_sums_match_text(con, year):
+    text = "".join(store.get_past(con, "NK", "383", part=2, edition=year)[0]["text"].split())
+    for cols in FIXED[int(year[-4:])].values():
+        for lo, hi in cols:
+            assert str(lo) in text and str(hi) in text
+
+
+def test_past_years_four_percent_of_excess():
     r = unregistered(1_100_000_000, date(2023, 1, 1), TODAY)
-    assert {y: v[1] for y, v in r.past.items()} == {2023: 11_000_000, 2024: 11_000_000, 2025: 11_000_000}
-    assert r.tax == 35_750_000 and 13_000_000 < r.tax_penya < 14_500_000
+    # (275 - 100) млн * 4% = 7 млн и твёрдая сумма за 5 месяцев
+    assert {y: v[1:3] for y, v in r.past.items()} == {
+        2023: (7_275_000, 8_375_000), 2024: (7_300_000, 8_512_500), 2025: (7_325_000, 8_650_000)}
+    assert r.tax == 28_287_500 and 9_500_000 < r.tax_penya < 10_500_000
+
+
+def test_place_narrows_fixed_sum():
+    r = unregistered(1_100_000_000, date(2023, 1, 1), TODAY, place="tashkent")
+    assert r.past[2024][1:3] == (8_512_500, 8_512_500)
+    with pytest.raises(ValueError):
+        unregistered(10, date(2025, 1, 1), TODAY, place="moon")
 
 
 def test_small_year_is_income_tax_and_retail():
     r = unregistered(96_000_000, date(2025, 1, 1), TODAY)
-    assert r.past[2025][:2] == (48_000_000, 5_760_000) and any("твёрдую" in x for x in r.lines)
-    assert unregistered(480_000_000, date(2025, 1, 1), TODAY, kind="retail_other").past[2025][1] == 4_800_000
+    assert r.past[2025][:3] == (48_000_000, 780_000, 3_960_000) and any("5 760 000" in x for x in r.lines)
+    assert unregistered(480_000_000, date(2025, 1, 1), TODAY, kind="retail_other").past[2025][1:3] == (4_125_000, 7_800_000)
 
 
 def test_before_2023_refused():

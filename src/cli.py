@@ -112,6 +112,8 @@ def main(argv=None) -> int:
     c18.add_argument("--costs", type=int, default=0)
     c18.add_argument("--kind", default="general", choices=["general", "retail_city", "retail_other", "retail_remote"],
                      help="ставка 2023–2025 годов: услуги и производство или розница по месту торговли")
+    c18.add_argument("--place", default=None, choices=["tashkent", "center", "city", "other"],
+                     help="твёрдая сумма 2023–2025 годов: Ташкент, областной центр или Нукус, другой город, другой населённый пункт")
     c5 = cs.add_parser("vat"); c5.add_argument("sales_base", type=int); c5.add_argument("--input-vat", type=int, default=0)
     c6 = cs.add_parser("vat-from-gross"); c6.add_argument("gross", type=int)
     c7 = cs.add_parser("profit"); c7.add_argument("profit", type=int)
@@ -173,7 +175,8 @@ def main(argv=None) -> int:
             from .core.tools.unregistered import unregistered
             try:
                 print("\n".join(unregistered(args.income, _d(args.start), _d(args.date) if args.date else date.today(),
-                                             costs=args.costs, kind=args.kind).lines))
+                                             costs=args.costs, kind=args.kind,
+                                             place=args.place).lines))
             except ValueError as e:
                 print(f"Не посчитано: {e}"); return 1
             return 0
