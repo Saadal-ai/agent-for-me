@@ -21,7 +21,7 @@ FIRST = {"police_refuse": ("OVD", "16"), "police_silent": ("UPK", "329"), "force
 def con():
     c = store.connect()
     if not {("OVD", "ru"), ("UPK", "ru"), ("TK", "ru"), ("ZHK", "ru"), ("OBR", "ru"),
-            ("GRK", "ru"), ("SK", "ru"), ("KoAP", "ru"), ("MFO", "ru"), ("BTAYNA", "ru"), ("BPOT", "uz"), ("BNORM", "uz"), ("MPLAT", "uz")} <= store.loaded_acts(c):
+            ("GRK", "ru"), ("SK", "ru"), ("KoAP", "ru"), ("MFO", "ru"), ("BTAYNA", "ru"), ("BPOT", "uz"), ("BNORM", "uz"), ("MPLAT", "uz"), ("NTEK", "uz"), ("ARIJ", "uz"), ("NEVZ", "ru")} <= store.loaded_acts(c):
         pytest.skip("законы не загружены")
     return c
 
@@ -34,7 +34,8 @@ def test_table_points_to_real_norms(con):
                 if lang == "ru" and code in topic_norms.UZ_ONLY:
                     continue
                 assert store.get_part(con, code, art, part, language=lang), (t.what, code, art, part, lang)
-        assert t.has in store.get_part(con, *t.norms[0], language="ru")[0]["text"], t.what
+        lang = "uz" if t.norms[0][0] in topic_norms.UZ_ONLY else "ru"
+        assert t.has in store.get_part(con, *t.norms[0], language=lang)[0]["text"], t.what
 
 
 @pytest.mark.parametrize("q", [q for q in QUESTIONS if q["topic"] == "none"], ids=lambda q: q["question"][:30])

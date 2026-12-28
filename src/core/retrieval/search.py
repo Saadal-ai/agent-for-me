@@ -306,7 +306,11 @@ VIOLENCE_PINS = (
     (HARASS_RE, (("KoAP", "41^1", 1),)),
 )
 FLIGHT_RE = re.compile(r"авиа|самол[её]т|аэропорт|багаж|\bрейс|samolyot|самолёт|aviachipta|авиачипта|aeroport|аэропорт|parvoz|парвоз|bagaj", re.I)
+TAX_CHECK_RE = re.compile(r"контрольн\w* закуп|тайн\w* покупател|налогов\w*[^.?!]{0,40}(?:провер|закупк|рейд)|(?:провер|рейд)\w*[^.?!]{0,30}налогов|хронометраж|nazorat xarid|назорат харид|soliq[^.?!]{0,40}tekshir|солиқ[^.?!]{0,40}текшир|sayyor|сайёр|xronometraj", re.I)
+RENT_OUT_RE = re.compile(r"(?:договор|уч[её]т|зарегистр|налог)[\s\S]*(?:аренд|\bнайм|\bсда(?:ю|ва|[её]м|ть|ч))|(?:аренд|\bнайм|\bсда(?:ю|ва|[её]м|ть|ч))\w*[\s\S]*(?:налог|уч[её]т|зарегистр|договор)|ijara\w*[\s\S]*(?:soliq|shartnoma|hisobga)|ижара\w*[\s\S]*(?:солиқ|шартнома|ҳисобга)|(?:soliq|shartnoma)\w*[\s\S]*ijara|(?:солиқ|шартнома)\w*[\s\S]*ижара", re.I)
+SEIZE_RE = re.compile(r"пристав|\bбпи\b|исполнител|опис\w* имуществ|опиш\w*|арест\w* имуществ|взыскани|ijrochi|ижрочи|\bmib\b|\bмиб\b|xatla|хатла|undiruv|ундирув", re.I)
 NARROW_ACTS = {
+    "NTEK": TAX_CHECK_RE, "ARIJ": RENT_OUT_RE, "NEVZ": SEIZE_RE,
     "VOZD": FLIGHT_RE, "AVIAP": FLIGHT_RE,
     "PLAT": re.compile(r"банковск\w* карт|\bкарт[аыуе]\b|\bкартой|с карт|плат[её]жн\w* (?:систем|терминал|организац)|электронн\w* (?:деньг|кошел)|несанкционир|bank karta|банк карта|\bkarta(?:m|si|dan|ga)?\b|to.?lov tizim|тўлов тизим|elektron pul|электрон пул", re.I),
     "ZDOR": re.compile(r"врач|больниц|поликлиник|клиник|медицин|пациент|лечен|вылечи|операци[яию] (?:на|по)|стоматолог|истори\w* болезн|shifokor|шифокор|kasalxona|касалхона|klinika|tibbiy|тиббий|davola|давола|bemor|бемор", re.I),
@@ -379,7 +383,7 @@ NARROW_ACTS = {
 }
 NARROW_WEIGHT = 0.5
 NARROW_WEIGHT_OF = {"NPL": 0.3}  # закон о неплатёжеспособности: 1 700 частей о долгах, вытеснял ГК о давности
-NARROW_POOL_CODES = ("VOZD", "AVIAP", "PLAT", "ZDOR", "ECOM", "ELEK", "GAZP", "PES", "BTAYNA", "BPOT", "BNORM", "MPLAT", "ZHEN", "ORDER", "DETNAS", "OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "SOTR", "SOTRP", "REGB", "LIKV", "LICP", "LICT", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH")
+NARROW_POOL_CODES = ("NTEK", "ARIJ", "NEVZ", "VOZD", "AVIAP", "PLAT", "ZDOR", "ECOM", "ELEK", "GAZP", "PES", "BTAYNA", "BPOT", "BNORM", "MPLAT", "ZHEN", "ORDER", "DETNAS", "OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "SOTR", "SOTRP", "REGB", "LIKV", "LICP", "LICT", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH")
 NARROW_POOL = 10
 NARROW_BOOST = 2.0  # вопрос прямо про пошлину или баллы: свой акт выше процессуальных кодексов
 COURT_RE = re.compile(r"суд|иск|конституц|апелляц|кассац|sud|da.?vo|даъво|konstitutsiya|конституция", re.I)
@@ -407,7 +411,8 @@ def expand_query(q: str, language: str) -> str:
 
 # Акты только на узбекском (перечень самозанятых ПФ-50): на русский вопрос с ключевым словом ищем ещё и в них
 # по узбекскому переводу слов вопроса и ставим лучшее совпадение в начало выдачи (17.12.2026, подбор по train и dev).
-UZ_ONLY_TRIGGERS = {"SELF": re.compile(r"самозанят", re.I),
+UZ_ONLY_TRIGGERS = {"NTEK": TAX_CHECK_RE, "ARIJ": RENT_OUT_RE,
+                    "SELF": re.compile(r"самозанят", re.I),
                     # разрешение на работу иностранцу: ПКМ № 86, прил. 20 (23.12.2026)
                     "RAZR": re.compile(r"иностран\w* (?:работник|рабоч|сотрудник|специалист|граждан|повар)|работник\w*[- ]иностран|нанять иностран", re.I),
                     # ПКМ № 505 от 22.09.2026: русского текста на lex.uz нет
@@ -416,7 +421,8 @@ UZ_ONLY_TRIGGERS = {"SELF": re.compile(r"самозанят", re.I),
                     "ORDER": ORDER_RE, "AVIAP": FLIGHT_RE,
                     "MPLAT": re.compile(r"долгов\w* нагруз", re.I), "BNORM": re.compile(r"долгов\w* нагруз", re.I),
                     "LIKV": BIZ_CLOSE_RE}  # ПКМ № 704: русского текста нет
-UZ_ONLY_BASE = {"AVIAP": "yo'lovchi tashuvchi parvoz", "MPLAT": "nobank kredit tashkiloti qarz yuki ko'rsatkichi 50 foizdan oshmasligi kerak", "BNORM": "qarz yuki ko'rsatkichi 50 foizdan oshmasligi lozim",
+UZ_ONLY_BASE = {"NTEK": "sayyor soliq tekshiruvi nazorat xaridi bayonnoma", "ARIJ": "ko'chmas mulk ijara shartnomasi soliq organida hisobga qo'yish",
+                "AVIAP": "yo'lovchi tashuvchi parvoz", "MPLAT": "nobank kredit tashkiloti qarz yuki ko'rsatkichi 50 foizdan oshmasligi kerak", "BNORM": "qarz yuki ko'rsatkichi 50 foizdan oshmasligi lozim",
                 "ORDER": "himoya orderini berish uchun asos murojaat profilaktika inspektori", "LICT": "yo'lovchilarni tashish faoliyati litsenziya varaqalari", "NSCH": "baxtsiz hodisa tekshirish dalolatnoma ish beruvchi", "NSCH2": "sog'lig'iga yetkazilgan ziyon o'rnini qoplash",
                 "LIKV": "ixtiyoriy tugatish to'g'risida qaror ro'yxatdan o'tkazuvchi organ"}
 # Слова русского вопроса → название паспорта лицензии (ПКМ № 80). Без вида деятельности паспорт не ищем.
