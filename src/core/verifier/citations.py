@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from ..knowledge import criminal_norms
+from ..knowledge import criminal_norms, first_offence
 from ..knowledge.normalize import normalize_quote
 from ..knowledge.ru_lag import describe, ru_lag
 from ..knowledge.special_norms import missing_in_answer
@@ -235,6 +235,7 @@ def check_answer(con, answer: str, *, quote_language: str = "ru") -> CheckResult
     res.warnings.extend(missing_in_answer(answer, {c["article"] for c in res.citations if c["code"] == "KoAP"}))
     res.warnings.extend(criminal_norms.missing_in_answer(answer, _cited_fines(con, res.citations),
                                                          {c["article"] for c in res.citations if c["code"] == "UK"}))
+    res.warnings.extend(first_offence.missing_in_answer(con, answer, [(c["code"], c["article"], c["part"]) for c in res.citations]))
     res.errors.extend(lazy_unknowns(answer))
     if not res.citations:
         res.errors.append("в ответе нет ни одной ссылки на норму")
