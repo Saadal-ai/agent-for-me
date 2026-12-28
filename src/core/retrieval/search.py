@@ -310,6 +310,9 @@ TAX_CHECK_RE = re.compile(r"контрольн\w* закуп|тайн\w* пок�
 RENT_OUT_RE = re.compile(r"(?:договор|уч[её]т|зарегистр|налог)[\s\S]*(?:аренд|\bнайм|\bсда(?:ю|ва|[её]м|ть|ч))|(?:аренд|\bнайм|\bсда(?:ю|ва|[её]м|ть|ч))\w*[\s\S]*(?:налог|уч[её]т|зарегистр|договор)|ijara\w*[\s\S]*(?:soliq|shartnoma|hisobga)|ижара\w*[\s\S]*(?:солиқ|шартнома|ҳисобга)|(?:soliq|shartnoma)\w*[\s\S]*ijara|(?:солиқ|шартнома)\w*[\s\S]*ижара", re.I)
 SEIZE_RE = re.compile(r"пристав|\bбпи\b|исполнител|опис\w* имуществ|опиш\w*|арест\w* имуществ|взыскани|ijrochi|ижрочи|\bmib\b|\bмиб\b|xatla|хатла|undiruv|ундирув", re.I)
 NARROW_ACTS = {
+    # закон о занятости и ПП-4742 (28.12.2026): регистрация самозанятых, статус безработного
+    "BAND": re.compile(r"самозанят|безработ|бирж\w* труда|центр\w* занятости|фриланс|o.?zini o.?zi band|ўзини ўзи банд|ishsiz|ишсиз|bandlik|бандлик", re.I),
+    "SAMZ": re.compile(r"самозанят|фриланс|o.?zini o.?zi band|ўзини ўзи банд", re.I),
     "NTEK": TAX_CHECK_RE, "ARIJ": RENT_OUT_RE, "NEVZ": SEIZE_RE,
     "VOZD": FLIGHT_RE, "AVIAP": FLIGHT_RE,
     "PLAT": re.compile(r"банковск\w* карт|\bкарт[аыуе]\b|\bкартой|с карт|плат[её]жн\w* (?:систем|терминал|организац)|электронн\w* (?:деньг|кошел)|несанкционир|bank karta|банк карта|\bkarta(?:m|si|dan|ga)?\b|to.?lov tizim|тўлов тизим|elektron pul|электрон пул", re.I),
@@ -383,7 +386,7 @@ NARROW_ACTS = {
 }
 NARROW_WEIGHT = 0.5
 NARROW_WEIGHT_OF = {"NPL": 0.3}  # закон о неплатёжеспособности: 1 700 частей о долгах, вытеснял ГК о давности
-NARROW_POOL_CODES = ("NTEK", "ARIJ", "NEVZ", "VOZD", "AVIAP", "PLAT", "ZDOR", "ECOM", "ELEK", "GAZP", "PES", "BTAYNA", "BPOT", "BNORM", "MPLAT", "ZHEN", "ORDER", "DETNAS", "OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "SOTR", "SOTRP", "REGB", "LIKV", "LICP", "LICT", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH")
+NARROW_POOL_CODES = ("BAND", "SAMZ", "NTEK", "ARIJ", "NEVZ", "VOZD", "AVIAP", "PLAT", "ZDOR", "ECOM", "ELEK", "GAZP", "PES", "BTAYNA", "BPOT", "BNORM", "MPLAT", "ZHEN", "ORDER", "DETNAS", "OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "SOTR", "SOTRP", "REGB", "LIKV", "LICP", "LICT", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH")
 NARROW_POOL = 10
 NARROW_BOOST = 2.0  # вопрос прямо про пошлину или баллы: свой акт выше процессуальных кодексов
 COURT_RE = re.compile(r"суд|иск|конституц|апелляц|кассац|sud|da.?vo|даъво|konstitutsiya|конституция", re.I)
@@ -566,7 +569,7 @@ def search(con, query: str, *, language: str = "ru", code: str | None = None, k:
     stoy_damp = not STOY_RE.search(query)
     narrow_damp = {c for c, rx in NARROW_ACTS.items() if not rx.search(asked)}
     # LICP без усиления: положение повторяет закон ЗРУ-701 и вытесняло его статьи (23.12.2026)
-    narrow_boost = {c for c in ("VOZD", "AVIAP", "PLAT", "ZDOR", "ECOM", "ELEK", "GAZP", "PES", "ZHEN", "ORDER", "DETNAS", "OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "SOTR", "SOTRP", "REGB", "LIKV", "LICT", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "GOSP", "BALL", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "NPL", "KRED", "MFO", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH") if c not in narrow_damp}
+    narrow_boost = {c for c in ("BAND", "SAMZ", "VOZD", "AVIAP", "PLAT", "ZDOR", "ECOM", "ELEK", "GAZP", "PES", "ZHEN", "ORDER", "DETNAS", "OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "SOTR", "SOTRP", "REGB", "LIKV", "LICT", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "GOSP", "BALL", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "NPL", "KRED", "MFO", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH") if c not in narrow_damp}
     factor = lambda r: (SECONDARY_WEIGHT if damp and r["code"] in SECONDARY_CODES else 1.0) * \
         (CIVIL_WEIGHT if civil_damp and r["code"] in CIVIL_CODES else 1.0) * \
         (STOY_WEIGHT if stoy_damp and r["code"] in STOY_CODES else 1.0) * \

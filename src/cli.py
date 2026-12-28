@@ -51,6 +51,9 @@ def main(argv=None) -> int:
     a = sub.add_parser("article"); a.add_argument("code"); a.add_argument("article"); a.add_argument("--lang", default="ru")
     fu = sub.add_parser("future", help="статьи принятых, но ещё не вступивших редакций акта")
     fu.add_argument("code"); fu.add_argument("--lang", default="ru"); fu.add_argument("--grep", default="")
+    pa = sub.add_parser("past", help="прежние редакции статей (ставки за прошлые годы)")
+    pa.add_argument("code"); pa.add_argument("article", nargs="?"); pa.add_argument("date", nargs="?")
+    pa.add_argument("--lang", default="ru")
     tc = sub.add_parser("toc"); tc.add_argument("code"); tc.add_argument("--lang", default="ru")
     tc.add_argument("--grep", default=None, help="регулярное выражение по заголовку или главе")
     c = sub.add_parser("check"); c.add_argument("file"); c.add_argument("--lang", default=None)
@@ -107,6 +110,8 @@ def main(argv=None) -> int:
     c18 = cs.add_parser("unregistered", help="работа без регистрации: налог, пеня, штрафы, уголовный порог")
     c18.add_argument("income", type=int); c18.add_argument("start"); c18.add_argument("--date", default=None)
     c18.add_argument("--costs", type=int, default=0)
+    c18.add_argument("--kind", default="general", choices=["general", "retail_city", "retail_other", "retail_remote"],
+                     help="ставка 2023–2025 годов: услуги и производство или розница по месту торговли")
     c5 = cs.add_parser("vat"); c5.add_argument("sales_base", type=int); c5.add_argument("--input-vat", type=int, default=0)
     c6 = cs.add_parser("vat-from-gross"); c6.add_argument("gross", type=int)
     c7 = cs.add_parser("profit"); c7.add_argument("profit", type=int)
@@ -168,7 +173,7 @@ def main(argv=None) -> int:
             from .core.tools.unregistered import unregistered
             try:
                 print("\n".join(unregistered(args.income, _d(args.start), _d(args.date) if args.date else date.today(),
-                                             costs=args.costs).lines))
+                                             costs=args.costs, kind=args.kind).lines))
             except ValueError as e:
                 print(f"Не посчитано: {e}"); return 1
             return 0
@@ -284,7 +289,7 @@ def main(argv=None) -> int:
         return 0
 
     con = store.connect()
-    if getattr(args, "code", None) and args.cmd in ("article", "toc", "future"):
+    if getattr(args, "code", None) and args.cmd in ("article", "toc", "future", "past"):
         # Код акта можно дать и как в ссылке ответа (ЗОП, ЖилК, ГК): агенты путали `article ZOP 7` и PROK (23.12.2026)
         import re as _re2
         from .core.verifier.citations import CODE_ALIASES
@@ -362,6 +367,20 @@ def main(argv=None) -> int:
             print(f"с {r['effective_from']}: ст. {r['article']} ({kind}) {r['article_title'] or ''}")
         print("Текст: src.cli article <КОД> <статья>; ссылка на будущую редакцию: [КоАП ст. N ч. M ред. ДД.ММ.ГГГГ]")
         return 0
+    if args.cmd == "past":
+        rows = store.get_past(con, args.code, args.article, language=args.lang, edition=args.date)
+        if not rows:
+            print(f"Прежних редакций {args.code} {args.article or ''} {args.date or ''} в базе нет.".replace("  ", " ")); return 1
+        last = None
+        for r in rows:
+            if (r["edition"], r["article"]) != last:
+                last = (r["edition"], r["article"])
+                print(f"на {r['edition']}: ст. {r['article']} {r['article_title'] or ''}"
+                      + (f"  ({r['source_url']})" if args.article else ""))
+            if args.article:
+                print(f"  ч. {r['part']}: {r['text']}")
+        print(f"ПРЕЖНИЕ редакции: только для событий тех лет. Ссылка: [НК ст. 467 ч. 2 ред. {rows[-1]['edition']}]")
+        return 0
     if args.cmd == "article":
         rows = store.get_part(con, args.code, args.article, language=args.lang)
         future = store.get_future(con, args.code, args.article, language=args.lang)
@@ -383,6 +402,10 @@ def main(argv=None) -> int:
         if rows and args.code == "KoAP":
             for line in _criminal_lines(args.article):
                 print(line)
+        past = sorted({r["edition"] for r in store.get_past(con, args.code, args.article, language=args.lang)},
+                      key=lambda d: d[6:])
+        if past:
+            print(f"  Для прошлых лет есть прежние редакции на {', '.join(past)}: src.cli past {args.code} {args.article} [дата]")
         last = None
         for r in future:
             if r["effective_from"] != last:

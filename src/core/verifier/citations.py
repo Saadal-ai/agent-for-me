@@ -107,6 +107,8 @@ CODE_ALIASES = {
     "пкм318": "KM318", "pkm318": "KM318", "вмқ318": "KM318", "vmq318": "KM318", "km318": "KM318",
     # 25.12.2026: защита женщин (ЗРУ-561) и детей (ЗРУ-996) от насилия, выдача охранного ордера (ПКМ № 3, только uz)
     "ззжн": "ZHEN", "zzjn": "ZHEN", "хқтз": "ZHEN", "xqtz": "ZHEN", "zhen": "ZHEN",
+    "ззан": "BAND", "zzan": "BAND", "абтқ": "BAND", "abtq": "BAND", "band": "BAND",
+    "пп4742": "SAMZ", "pp4742": "SAMZ", "пқ4742": "SAMZ", "pq4742": "SAMZ", "samz": "SAMZ",
     "ззднас": "DETNAS", "zzdnas": "DETNAS", "бзҳқ": "DETNAS", "bzhq": "DETNAS", "detnas": "DETNAS",
     # 28.12.2026: налоговые проверки и контрольная закупка (ПКМ № 1, прил. 2, только uz), учёт договоров аренды
     # (ПКМ № 150, прил. 1, только uz), вещи, которые нельзя забрать за долг (ПКМ № 110)
@@ -117,14 +119,14 @@ CODE_ALIASES = {
 }
 _APPL_ALIASES = {"прил": "прил", "ilova": "прил", "илова": "прил", "пост": "пост", "qaror": "пост", "қарор": "пост"}
 def _unit(code: str) -> str:
-    return "п." if code in ("PDD", "LICP", "LICT", "NSBU5", "NSBU4", "POSOB", "POSOB2", "TORG", "TORG2", "TORG3", "SELF", "BALL", "PROP", "MKDR", "PODV", "SHNK", "KOMU1", "KOMU2", "KM318", "ALKO", "AVTO", "VSLU", "PERV", "VYEZD", "ENST", "NSCH", "NSCH2", "SOTRP", "REGB", "LIKV", "RAZR", "PENSP", "STOYT", "SHKOLA", "ORDER", "BPOT", "BNORM", "MPLAT", "AVIAP", "ELEK", "GAZP", "PES", "NTEK", "ARIJ", "NEVZ") else ("сч." if code == "NSBU21" else "ст.")
+    return "п." if code in ("PDD", "LICP", "LICT", "NSBU5", "NSBU4", "POSOB", "POSOB2", "TORG", "TORG2", "TORG3", "SELF", "BALL", "PROP", "MKDR", "PODV", "SHNK", "KOMU1", "KOMU2", "KM318", "ALKO", "AVTO", "VSLU", "PERV", "VYEZD", "ENST", "NSCH", "NSCH2", "SOTRP", "REGB", "LIKV", "RAZR", "PENSP", "STOYT", "SHKOLA", "ORDER", "BPOT", "BNORM", "MPLAT", "AVIAP", "ELEK", "GAZP", "PES", "NTEK", "ARIJ", "NEVZ", "SAMZ") else ("сч." if code == "NSBU21" else "ст.")
 
 
 TERMS_ALIASES = {"терм", "atama", "атама"}
 
 
 CITE_RE = re.compile(
-    r"\[(?P<code>(?:ЦБ|CB|МБ|MB)(?:3030|3618|3205)|BPOT|BNORM|MPLAT|ВозК|VozK|ҲавоК|HavoK|VOZD|ПВП|PVP|ҲЙТҚ|HYTQ|AVIAP|ЗПлат|ZPlat|ТТТҚ|TTTQ|PLAT|ЗОЗ|ZOZ|ФССТҚ|FSSTQ|ZDOR|ЗЭК|ZEK|ЭТТҚ|ETTQ|ECOM|ППЭ|PPE|ЭЭФҚ|EEFQ|ELEK|ППГ|PPG|ТГФҚ|TGFQ|GAZP|ПСС|PSS|ИМСҚ|IMSQ|PES|BTAYNA|ЗБТ|ZBT|БСТҚ|BSTQ|ЗЗЖН|ZZJN|ХҚТЗ|XQTZ|ЗЗДНас|ZZDNas|БЗҲҚ|BZHQ|ЗСОР|ZSOR|ИБСҚ|IBSQ|ЗООО|ZOOO|МЧЖҚ|MCHJQ|ЗЛРУ|ZLRU|ЛРТҚ|LRTQ|ЗОР|ZOR|РТҚ|RTQ|ЗОК(?!И)|ZOK(?!I)|РАҚТҚ|RAQTQ|ЗКТ|ZKT|ТСТҚ|TSTQ|ЗЭЦП|ZECP|ЭРИТҚ|ERITQ|ЗДПБ|ZDPB|ШҲБТҚ|SHHBTQ|ПНП|PNP|ПОСО|POSO|ЗПК|ZPK|ИКТҚ|IKTQ|ППП|PPP|(?:УП|UP|ПФ|PF)-?\s?5156(?!\d)|ЗГПО|ZGPO|ДПТҚ|DPTQ|ЗОН|ZON|НТҚ|NTQ|ПАО|PAO|ПРТС|PRTS|ППВС|PPVS|ЗВО|ZVO|ҲМТҚ|HMTQ|ЗОбр|ZObr|ТТҚ|TTQ|(?:ПКУ|PKU|КХҚ|KXQ)\s?[12](?!\d)|ЗОПП|ZOPP|ҲПТҚ|HPTQ|ЗПД|ZPD|ШМТҚ|ShMTQ|ГрадК|GradK|ШаҳК|ShahK|ЗЗР|ZZR|ГРТҚ|GRTQ|ЗПБП|ZPBP|ПБҲТҚ|PBHTQ|ЗОиП|ZOiP|ВҲТҚ|VHTQ|ЗОД|ZOD|ҚФТҚ|QFTQ|ЗПБ|ZPB|ЁХТҚ|YXTQ|ШНҚ|SHNQ|ШНК|SHNK|МКДҚ|MKDQ|МКДП|MKDP|ЗУМД|ZUMD|КУБТҚ|KUBTQ|ЖилК|JilK|УЖК|UJK|ЗемК|ZemK|ЕрК|YerK|ЗИСА|ZISA|СҲИТҚ|SHITQ|(?:ПФ|PF|УП|UP)-?\s?50(?!\d)|(?:ПРТ|PRT|ЧСҚ|CHSQ)\s?[23]?(?!\d)|ЗЗПП|ZZPP|ZPP|ИҲҲҚ|IHHQ|ОСАГО|OSAGO|КоАП|KoAP|MJtK|МЖтК|УПК|УК|ЖПК|JPK|ЖК|JK|КАС|KAS|МСИЮТК|MSIYuTK|ЗОО|ZOO(?!O)|OBR|ЗОП|ZOP|PROK|ПТҚ|PTQ|ПДД|PDD|YHQ|ЙҲҚ|ОВД|OVD|IIO|ИИО|НК|NK|Конст|Konst|ГПК|GPK|ФПК|FPK|ГК|GRK|ФК|FK|СК|SK|ОК|OK|ЭПК|EPK|ИПК|IPK|ТК|TK|МК|MK|ЗБУ|BUX|БҲТҚ|BHTQ|(?:НСБУ|NSBU|БҲМС|BHMS)\s?(?:21|5|4)(?!\d)|(?:ПКМ|PKM|ВМҚ|VMQ)\s?(?:314(?:-2)?|505(?:-2)?|177|66|80|636|704|971|86|975|149|296|224|648|318|508|150|110|1|3)(?!\d)|POSOB2?|ЗДД|ZDD|ЙҲТҚ|YHTQ|ЗГПР|ZGPR|БҲКТҚ|BHKTQ|ЗГП|ZGP|ДБТҚ|DBTQ|ЗОБ|ZOB|ББФТҚ|BBFTQ|ЗНКО|ZNKO|НКТҚ|NKTQ|ЗОКИ|ZOKI|КААТҚ|KAATQ|ЗН|ZN|ТҚТҚ|TQTQ)\s*"
+    r"\[(?P<code>ЗЗан|ZZan|АБТҚ|ABTQ|BAND|(?:ПП|PP|ПҚ|PQ)4742|SAMZ|(?:ЦБ|CB|МБ|MB)(?:3030|3618|3205)|BPOT|BNORM|MPLAT|ВозК|VozK|ҲавоК|HavoK|VOZD|ПВП|PVP|ҲЙТҚ|HYTQ|AVIAP|ЗПлат|ZPlat|ТТТҚ|TTTQ|PLAT|ЗОЗ|ZOZ|ФССТҚ|FSSTQ|ZDOR|ЗЭК|ZEK|ЭТТҚ|ETTQ|ECOM|ППЭ|PPE|ЭЭФҚ|EEFQ|ELEK|ППГ|PPG|ТГФҚ|TGFQ|GAZP|ПСС|PSS|ИМСҚ|IMSQ|PES|BTAYNA|ЗБТ|ZBT|БСТҚ|BSTQ|ЗЗЖН|ZZJN|ХҚТЗ|XQTZ|ЗЗДНас|ZZDNas|БЗҲҚ|BZHQ|ЗСОР|ZSOR|ИБСҚ|IBSQ|ЗООО|ZOOO|МЧЖҚ|MCHJQ|ЗЛРУ|ZLRU|ЛРТҚ|LRTQ|ЗОР|ZOR|РТҚ|RTQ|ЗОК(?!И)|ZOK(?!I)|РАҚТҚ|RAQTQ|ЗКТ|ZKT|ТСТҚ|TSTQ|ЗЭЦП|ZECP|ЭРИТҚ|ERITQ|ЗДПБ|ZDPB|ШҲБТҚ|SHHBTQ|ПНП|PNP|ПОСО|POSO|ЗПК|ZPK|ИКТҚ|IKTQ|ППП|PPP|(?:УП|UP|ПФ|PF)-?\s?5156(?!\d)|ЗГПО|ZGPO|ДПТҚ|DPTQ|ЗОН|ZON|НТҚ|NTQ|ПАО|PAO|ПРТС|PRTS|ППВС|PPVS|ЗВО|ZVO|ҲМТҚ|HMTQ|ЗОбр|ZObr|ТТҚ|TTQ|(?:ПКУ|PKU|КХҚ|KXQ)\s?[12](?!\d)|ЗОПП|ZOPP|ҲПТҚ|HPTQ|ЗПД|ZPD|ШМТҚ|ShMTQ|ГрадК|GradK|ШаҳК|ShahK|ЗЗР|ZZR|ГРТҚ|GRTQ|ЗПБП|ZPBP|ПБҲТҚ|PBHTQ|ЗОиП|ZOiP|ВҲТҚ|VHTQ|ЗОД|ZOD|ҚФТҚ|QFTQ|ЗПБ|ZPB|ЁХТҚ|YXTQ|ШНҚ|SHNQ|ШНК|SHNK|МКДҚ|MKDQ|МКДП|MKDP|ЗУМД|ZUMD|КУБТҚ|KUBTQ|ЖилК|JilK|УЖК|UJK|ЗемК|ZemK|ЕрК|YerK|ЗИСА|ZISA|СҲИТҚ|SHITQ|(?:ПФ|PF|УП|UP)-?\s?50(?!\d)|(?:ПРТ|PRT|ЧСҚ|CHSQ)\s?[23]?(?!\d)|ЗЗПП|ZZPP|ZPP|ИҲҲҚ|IHHQ|ОСАГО|OSAGO|КоАП|KoAP|MJtK|МЖтК|УПК|УК|ЖПК|JPK|ЖК|JK|КАС|KAS|МСИЮТК|MSIYuTK|ЗОО|ZOO(?!O)|OBR|ЗОП|ZOP|PROK|ПТҚ|PTQ|ПДД|PDD|YHQ|ЙҲҚ|ОВД|OVD|IIO|ИИО|НК|NK|Конст|Konst|ГПК|GPK|ФПК|FPK|ГК|GRK|ФК|FK|СК|SK|ОК|OK|ЭПК|EPK|ИПК|IPK|ТК|TK|МК|MK|ЗБУ|BUX|БҲТҚ|BHTQ|(?:НСБУ|NSBU|БҲМС|BHMS)\s?(?:21|5|4)(?!\d)|(?:ПКМ|PKM|ВМҚ|VMQ)\s?(?:314(?:-2)?|505(?:-2)?|177|66|80|636|704|971|86|975|149|296|224|648|318|508|150|110|1|3)(?!\d)|POSOB2?|ЗДД|ZDD|ЙҲТҚ|YHTQ|ЗГПР|ZGPR|БҲКТҚ|BHKTQ|ЗГП|ZGP|ДБТҚ|DBTQ|ЗОБ|ZOB|ББФТҚ|BBFTQ|ЗНКО|ZNKO|НКТҚ|NKTQ|ЗОКИ|ZOKI|КААТҚ|KAATQ|ЗН|ZN|ТҚТҚ|TQTQ)\s*"
     r"(?:ст\.|art\.|п\.|сч\.|сч[её]т|hisobv\.|ҳисобв\.)?\s*(?:(?P<appl>прил|ilova|илова|пост|qaror|қарор)\.?\s*)?"
     r"(?P<art>\d+(?:\^\d+)?|терм|atama|атама)\.?(?:-modda|-модда|-band|-банд)?"
     r"(?:\s*(?:ч\.|p\.|:)\s*(?P<part>\d+)|\s*,?\s*(?P<part2>\d+)-(?:qism|қисм))?"
@@ -205,10 +207,13 @@ def check_answer(con, answer: str, *, quote_language: str = "ru") -> CheckResult
             fut = m.group("fut")
             if fut:
                 # Принятая, но ещё не вступившая редакция (23.12.2026): сверяем с её текстом
-                from ..knowledge.store import get_future
+                from ..knowledge.store import get_future, get_past
                 rows = [dict(r, unofficial_translation=0, status="действует") for r in
                         get_future(con, code, art, language=lang, part=int(part) if part else None, effective_from=fut)
                         if r["kind"] != "repealed"]
+                # Прежняя редакция за прошлые годы (28.12.2026): тот же вид ссылки, дата в прошлом
+                rows = rows or [dict(r, unofficial_translation=0, status="действует") for r in
+                                get_past(con, code, art, language=lang, part=int(part) if part else None, edition=fut)]
             else:
                 rows = get_part(con, code, art, int(part) if part else None, language=lang)
             entry = {"line": ln, "code": code, "article": art, "part": part, "language": lang, "found": bool(rows),
@@ -216,7 +221,7 @@ def check_answer(con, answer: str, *, quote_language: str = "ru") -> CheckResult
             res.citations.append(entry)
             if not rows:
                 res.errors.append(f"строка {ln}: нет в базе {code} {_unit(code)} {art}" + (f" ч. {part}" if part else "")
-                                  + (f" в будущей редакции с {fut} (src.cli future {code})" if fut else "") + f" ({lang})")
+                                  + (f" в редакции {fut} (src.cli future {code}, src.cli past {code})" if fut else "") + f" ({lang})")
                 continue
             if lang == "ru" and not fut:
                 lag = ru_lag(con, code, art).get(art)
