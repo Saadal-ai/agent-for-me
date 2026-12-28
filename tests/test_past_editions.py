@@ -6,6 +6,8 @@ import pytest
 from src import cli
 from src.core.knowledge import store
 from src.core.retrieval.search import search
+from src.core.tools.brv import brv_on
+from src.core.tools.personal_tax import penya
 from src.core.tools.unregistered import FIXED, unregistered
 from src.core.verifier.citations import check_answer
 
@@ -64,6 +66,24 @@ def test_small_year_is_income_tax_and_retail():
     r = unregistered(96_000_000, date(2025, 1, 1), TODAY)
     assert r.past[2025][:3] == (48_000_000, 780_000, 3_960_000) and any("5 760 000" in x for x in r.lines)
     assert unregistered(480_000_000, date(2025, 1, 1), TODAY, kind="retail_other").past[2025][1:3] == (4_125_000, 7_800_000)
+
+
+def test_social_tax_by_year():
+    r = unregistered(1_100_000_000, date(2023, 1, 1), TODAY)
+    # 2023: 4 × 300 000 + 7 × 330 000 + 340 000; 2024: 9 × 340 000 + 3 × 375 000; 2025: 7 × 375 000 + 5 × 412 000
+    assert r.social == 3_850_000 + 4_185_000 + 4_685_000 + 5_056_000
+    assert any("2023: 3 850 000; 2024: 4 185 000; 2025: 4 685 000" in x for x in r.lines)
+
+
+def test_brv_history():
+    got = [brv_on(d).value for d in (date(2023, 4, 30), date(2023, 5, 1), date(2023, 12, 1), date(2024, 9, 30), date(2024, 10, 1), date(2025, 8, 1))]
+    assert got == [300_000, 330_000, 340_000, 340_000, 375_000, 412_000]
+
+
+def test_penya_uses_old_rates():
+    # один день при 14% и один при 13,5%: 26.07.2024 ставка сменилась
+    r = penya(300_000_000, date(2024, 7, 24), date(2024, 7, 26))
+    assert r.amount == 140_000 + 135_000 and any("не сверена" in w for w in r.warnings)
 
 
 def test_before_2023_refused():
