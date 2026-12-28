@@ -207,7 +207,11 @@ def main() -> int:
                 "SELECT * FROM fragments WHERE code=? AND language=? ORDER BY id", (act["code"], lang))]
             load_future(con, act, lang, frags, dates, from_raw=a.from_raw)
     from src.core.knowledge.xref import build as build_xrefs
-    print(f"связи между актами: {build_xrefs(con)}")  # 23.12.2026: блок «Ссылаются на эту норму» в article
+    print(f"связи между актами: {build_xrefs(con)}")
+    from src.core.retrieval import semantic
+    if semantic.available():  # 26.12.2026: векторы для поиска по смыслу, только для новых фрагментов
+        import subprocess
+        subprocess.run([sys.executable, "-X", "utf8", str(Path(__file__).with_name("build_embeddings.py"))], check=False)  # 23.12.2026: блок «Ссылаются на эту норму» в article
     return 0
 
 
