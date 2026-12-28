@@ -6,6 +6,9 @@
 # need   ещё одно выражение, которое тоже должно совпасть (необязательно)
 # also   другие способы сказать то же (необязательно): список вариантов, вариант подходит, когда в вопросе
 #        нашлись все его выражения; topic и need тогда не нужны, not действует
+# uz     список выражений для узбекского вопроса (необязательно), должны совпасть все; пишутся латиницей без
+#        апострофов (royxat, qoshni): вопрос в любой графике сначала приводится к такому виду
+# uz_not то же для слов, при которых узбекский вариант не подходит (необязательно)
 # not    при совпадении тема не подходит (необязательно)
 # norms  [код, статья, часть], не больше четырёх
 # has    слово, которое есть в русском тексте первой нормы (проверяет тест)
@@ -462,3 +465,18 @@
   not: "посуточн|субаренд|земл|магазин|склад|не (?:платит|съезжа|освобожда)|to.?lamay|тўламай"
   norms: [[ARIJ, "7", 1], [ARIJ, "10", 1], [KoAP, "159^1", 2], [NK, "398", 3]]
   has: "уч кундан кечиктирмай"
+
+- what: торгую или работаю на себя без ИП и самозанятости, боюсь налоговой или хочу оформиться
+  topic: "\\b(?:пеку|печ[её]т|шью|шь[её]т|вяжу|вяжет|монтирую|вожу|прода(?:ю|[её]т|[её]м)|торгу\\w*|перепрода\\w*|готовлю|варю|чиню|чинит|ремонтиру\\w*|стригу|репетитор\\w*|препода[юё]\\w*|сантехник|электрик|плиточник|сварщик|кондитер|маникюр\\w*|(?:дела[юе]т?|наращива[юе]т?) ресниц\\w*|фриланс\\w*|клиенток|подрабатыва\\w*|шабаш\\w*|калым\\w*)|стою на (?:базаре|рынке)|на базаре с|на заказ\\b"
+  need: "штраф|налогов|инспек|наказани|оформл|оформит|легализ|стать белым|в белую|без бумаг|как\\w* бумаг|открывать|открыть|регистрир|зарегистр|банки вс[её]|по карте|поступлени|пояснит|ловят|что[ -]?то будет|что мне будет|прошлые годы|проверк|удостоверени|узнают|сообщит|прид[её]т"
+  also:
+    - - "клиент|заказчик|заказ\\w*|доход|выруч|прода[юё]|зарабатыва|беру деньги|плат(?:ят|ный|ная)|подружкам|знакомым|соседям|вызов|езжу по домам|на дому|один, без вывески|курс\\w* "
+      - "нигде не|никуда не|не оформл|не числ|числит|втихую|неофициальн|левый|неучт[её]нн|без вывески|мо[её] личное дело|разрешени|узакон|без регистрац|ничего не (?:оформ|плач|плат)"
+      - "штраф|налог|нуж(?:ен|но)|сня[тл]|снимут|боюсь|кончит|попал|нарушени|серь[её]зно|оформ|узакон|грозит|заяв|отвечать|помочь"
+  uz:
+    - "sotaman|sotib|sotadi|qilaman|beraman|olaman|yuvaman|boqaman|yopishtiraman|yetkazaman|tayyorlab|tozalash|qaraydi uy|ulaydi|chalamiz|chizib|dasturchi|togarak|bezab|sotadi|sotamiz|savdo qil|sotib tur|tikaman|tikadi|tikib|pishir|yop(?:ib|aman)|\\bustaman|yotqizaman|tuzat(?:aman|adi)|dars beraman|repetitor|sartarosh(?!xona)|tirnoq|manikyur|santexnik|elektrik|payvand|bezatadi|bezatiman|bezataman|ozim ishla"
+    - "noqonuniy|qonunsiz|qonun boyicha|pul qa[ty]dan|hech qa(?:yer|chon)|hech kim bilm|bilib qol|reyd|organlar|akt tuz|maqom|hisob-faktura|davlatga|inspeksiya|inspektsiya|maglag|mablag|qamal|jarima|soli(?:q|g)|tekshir|inspektor|ushla|qonuniy|hujjat|royxat|yozil|patent|ruxsat|jazo|undir|sorab qol|qolga tush|tadbirkor|rasmiy|yashirin|jinoyat|deklaratsiya|kartam|tolat|togrilab|organ"
+  uz_not: "ijarada|shifokor|ginekolog|qavatli|qavat qur|propiska|(?:qildirgan|yasattir|tiktirgan|buyurtma bergan)|(?:yatt|ytt|korxona|firma|mchj|guvohnoma)\\w* bor|onlayn kassa|kassa|chek ber|sifatida royxatda|ijaraga berganman|xojayin|meros|mol-?mulk soli|sotib oldim|oldim,|sotmoqchi|nikoh"
+  not: "у меня (?:есть )?ип\\b|\\bя ип\\b|я самозанят|как самозанят\\w* (?:плачу|стою)|сда(?:ю|[её]м) (?:\\w+ )?(?:квартир|комнат|однуш|двуш|дом)|хозяин|работодател|наследств|касс[ау] завис|мо[йию] стар\\w+|через олх|olx|прописк|заказал[аи]? "
+  norms: [[KoAP, "176", 7], [NK, "219", 10], [NK, "144", 4], [KoAP, "176", 2]]
+  has: "Лицо, впервые совершившее правонарушение"

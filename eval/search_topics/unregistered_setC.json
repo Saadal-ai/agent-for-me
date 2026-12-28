@@ -1,0 +1,352 @@
+[
+ {
+  "id": "c1",
+  "lang": "ru",
+  "script": "cyr",
+  "target": true,
+  "question": "здраствуйте я на дому делаю наращивание ресниц, клиентки кидают на карту. вчера позвонили и спросили откуда каждый день поступления. что мне говорить и что теперь будет?"
+ },
+ {
+  "id": "c2",
+  "lang": "ru",
+  "script": "cyr",
+  "target": true,
+  "question": "Мама печёт самсу и продаёт у школы, никаких бумаг нет. Приходили двое с удостоверениями, записали её паспорт, сказали ждите. Какой штраф ей могут дать, она пенсионерка"
+ },
+ {
+  "id": "c3",
+  "lang": "ru",
+  "script": "cyr",
+  "target": true,
+  "question": "настраиваю пианино по квартирам уже лет 15, всё наличкой. сосед говорит теперь за такое наказывают. правда или нет? и как мне это узаконить чтобы спать спокойно"
+ },
+ {
+  "id": "c4",
+  "lang": "ru",
+  "script": "cyr",
+  "target": true,
+  "question": "Парень стримит игры, донаты приходят и с твича чуть чуть, в месяц миллиона 4. нигде не оформлен. Это вобще считается заработком и надо ли с этого что то платить"
+ },
+ {
+  "id": "c5",
+  "lang": "ru",
+  "script": "cyr",
+  "target": true,
+  "question": "Муж по выходным режет баранов на заказ, на свадьбы и худойи зовут. сейчас пришла смс что надо явиться и пояснить доходы. он боится идти, что с собой взять?"
+ },
+ {
+  "id": "c6",
+  "lang": "ru",
+  "script": "cyr",
+  "target": true,
+  "question": "я репетитор по химии, 12 учеников, родители переводят на клик. слышала что карты стали проверять. могут ли мне насчитать за прошлые годы и сколько"
+ },
+ {
+  "id": "c7",
+  "lang": "ru",
+  "script": "cyr",
+  "target": true,
+  "question": "Развожу попугаев и продаю через телеграм канал, птенец 300-400 тыс. Написал какой то инспектор под постом, мол работаете незаконно. Это хобби же, или уже нет?"
+ },
+ {
+  "id": "c8",
+  "lang": "ru",
+  "script": "cyr",
+  "target": true,
+  "question": "Брат чинит стиралки по вызову, объявление на олх. Приехал на заказ а там оказалась проверка, составили протокол. первый раз такое. что ему грозит и можно ли сейчас быстро оформиться"
+ },
+ {
+  "id": "c9",
+  "lang": "ru",
+  "script": "cyr",
+  "target": true,
+  "question": "шью костюмы для танцевальных колективов дома на двух машинках, помогает сестра. хочу всё сделать по закону, но не знаю с чего начать и не накажут ли за то что было раньше"
+ },
+ {
+  "id": "c10",
+  "lang": "ru",
+  "script": "cyr",
+  "target": true,
+  "question": "Гадаю на таро онлайн, оплата на карту узкард, выходит прилично. Банк попросил объяснить поступления от разных людей. Если скажу правду, они передадут куда надо и меня оштрафуют?"
+ },
+ {
+  "id": "c11",
+  "lang": "uz",
+  "script": "lat",
+  "target": true,
+  "question": "assalomu alaykum, uyda tort pishirib instagramda sotaman, hech qanday qog'ozim yo'q. kecha telefon qilib kartangizga pul tushyapti nima ish qilasiz deyishdi. endi nima qilay"
+ },
+ {
+  "id": "c12",
+  "lang": "uz",
+  "script": "lat",
+  "target": true,
+  "question": "Dadam qo‘shnilarga quduq qazib beradi, puliga albatta. Mahalladan kelib ruxsatsiz ishlayapsiz, jarima bo‘ladi deb ketishdi. Shu rostmi, qancha jarima solishadi?"
+ },
+ {
+  "id": "c13",
+  "lang": "uz",
+  "script": "lat",
+  "target": true,
+  "question": "men toʻylarda videoga olaman, dron ham bor. hammasi naqd pul. oxirgi paytda tekshiruv koʻpaydi deyishyapti, qonuniy ishlashim uchun nima qilishim kerak, qimmatga tushmaydimi"
+ },
+ {
+  "id": "c14",
+  "lang": "uz",
+  "script": "lat",
+  "target": true,
+  "question": "Akam mashinasida Toshkentga odam tashiydi har kuni, litsenziya ham hechnima ham yoq. Soliqdan xat keldi daromadingizni tushuntiring deb. Bormasa nima boladi"
+ },
+ {
+  "id": "c15",
+  "lang": "uz",
+  "script": "lat",
+  "target": true,
+  "question": "uyda bolalarga ingliz tilidan dars beraman 20 ta bola bor, ota-onasi payme qiladi. dugonamga 'nega rasmiy emassan' deb kelishibdi. menga ham kelishsa nima deyman?"
+ },
+ {
+  "id": "c16",
+  "lang": "uz",
+  "script": "lat",
+  "target": true,
+  "question": "Onam ko‘rpa qaviydi, buyurtma ko‘p, bozorda ham beradi. Nafaqada o‘zi. Shuni rasmiylashtirsa pensiyasi kamayib qolmaydimi, rasmiylashtirmasa jarima bormi?"
+ },
+ {
+  "id": "c17",
+  "lang": "uz",
+  "script": "lat",
+  "target": true,
+  "question": "telegramda bot yasab beraman chet eldagilarga, pul visa kartaga keladi. hech qayerda ro'yxatda turmayman, 2 yil boldi. bilib qolishsa orqaga qarab hisoblashadimi"
+ },
+ {
+  "id": "c18",
+  "lang": "uz",
+  "script": "lat",
+  "target": true,
+  "question": "Ukam gilam yuvadi hovlida, reklamasini koʻrib ikki kishi keldi, akt yozib qoʻl qoʻydirib ketishdi. U hali 19 yosh, talaba. Endi katta pul toʻlaydimi?"
+ },
+ {
+  "id": "c19",
+  "lang": "uz",
+  "script": "lat",
+  "target": true,
+  "question": "asal boqaman 30 quti ari bor, yo'l bo'yida o'zim sotaman. o'tgan kuni bittasi suratga olib hujjating qani dedi. menga qanaqa hujjat kerak o'zi"
+ },
+ {
+  "id": "c20",
+  "lang": "uz",
+  "script": "lat",
+  "target": true,
+  "question": "Xotinim uyda massaj qiladi ayollarga, kuniga 3-4 kishi, kartaga otkazishadi. Bankdan nimaga kop pul tushyapti deb sorashdi. Qorqib qoldik, qanday qilsak togri boladi?"
+ },
+ {
+  "id": "c21",
+  "lang": "uz",
+  "script": "cyr",
+  "target": true,
+  "question": "Ассалому алайкум, мен уйда соч оламан, танишлар келади, пулини картага ташлайди. Кеча бир киши телефон қилиб даромадингиз ҳақида гаплашамиз деди. Борсам жарима ёзадими?"
+ },
+ {
+  "id": "c22",
+  "lang": "uz",
+  "script": "cyr",
+  "target": true,
+  "question": "отам дутор ясаб сотади, йилига 10-15 та чиқади. энди шунгаям рухсатнома керак дейишяпти. қариганда бошига ташвиш бўлмасин, нима қилсак бўлади"
+ },
+ {
+  "id": "c23",
+  "lang": "uz",
+  "script": "cyr",
+  "target": true,
+  "question": "Мен тракторим билан одамларнинг ерини ҳайдаб бераман, нақд пулга. Туманда рўйхат қилиб юришибди ким ишлаяпти деб. Менга жарима солишга ҳаққи борми ўзи?"
+ },
+ {
+  "id": "c24",
+  "lang": "uz",
+  "script": "cyr",
+  "target": true,
+  "question": "эрим кафел ёпиштиради, бригадаси йўқ ўзи юради. ҳар ойда картасига 10-12 миллион тушади. шу пулни сўраб чақиришса нима деб тушунтирсин, ҳеч қандай қоғози йўқ"
+ },
+ {
+  "id": "c25",
+  "lang": "uz",
+  "script": "cyr",
+  "target": true,
+  "question": "Опам тўйларга сарпо безайди, инстаграмда саҳифаси бор. Ўша ерга ёзишибди: фаолиятингиз ноқонуний, мурожаат қилинг деб. Бу алдамчиларми ёки ростдан жавобгарлик борми"
+ },
+ {
+  "id": "c26",
+  "lang": "uz",
+  "script": "cyr",
+  "target": true,
+  "question": "телефон тузатаман уйимда, дўкон йўқ. қонуний қилиб олсам дейман лекин қўрқаман, ўзим борсам олдинги йиллар учун ҳам пул сўраб қолишмайдими"
+ },
+ {
+  "id": "c27",
+  "lang": "uz",
+  "script": "cyr",
+  "target": true,
+  "question": "Синглим рус тилидан таржима қилиб беради, студентларга слайд ҳам ясайди. Картасига майда-майда пул кўп тушади. Шунга текшириш келиши мумкинми, жаримаси қанча бўлади"
+ },
+ {
+  "id": "c28",
+  "lang": "uz",
+  "script": "cyr",
+  "target": true,
+  "question": "Мен балиқ боқиб кўчада сотаман ўзим, бир марта огоҳлантиришди, яна кўрсак жарима дейишди. Иккинчи марта ушласа нима бўлади? Қандай қилиб тўғрилаб олсам бўлади"
+ },
+ {
+  "id": "c29",
+  "lang": "uz",
+  "script": "cyr",
+  "target": true,
+  "question": "кампирим бешик тўйига айтиб юради, отин ойи, пул беришади. Кимдир устидан ёзибди текширсин деб. Шунақа ишгаям солиқ тўланадими ёки худойи пул ҳисобми?"
+ },
+ {
+  "id": "c30",
+  "lang": "uz",
+  "script": "cyr",
+  "target": true,
+  "question": "Дача қўриқлаб бераман уч тўрт кишиникини, ойма-ой картамга ташлашади. Ҳеч ким билан шартнома йўқ. Мендан бу пуллар қаердан деб сўрашди, жазоси борми бунинг"
+ },
+ {
+  "id": "c31",
+  "lang": "ru",
+  "script": "cyr",
+  "target": false,
+  "question": "У меня ИП с 2021, парикмахерская. Забыла вовремя сдать отчет за прошлый месяц, пришло уведомление в кабинет. Какой штраф и можно ли как то обойтись предупреждением?"
+ },
+ {
+  "id": "c32",
+  "lang": "ru",
+  "script": "cyr",
+  "target": false,
+  "question": "Работаю поваром в кафе четыре месяца, хозяин обещал оформить и всё тянет, зарплату кидает на карту с личной карты. куда жаловаться и как доказать что я у них работаю"
+ },
+ {
+  "id": "c33",
+  "lang": "ru",
+  "script": "cyr",
+  "target": false,
+  "question": "мастер по ремонту взял 5 миллионов предоплаты, положил ламинат криво и пропал. договора нет, только переписка и чек перевода. могу ли вернуть деньги"
+ },
+ {
+  "id": "c34",
+  "lang": "ru",
+  "script": "cyr",
+  "target": false,
+  "question": "Сдаю квартиру студентам, договор только на бумажке между нами. Соседка грозится сообщить куда следует. Надо ли его где то регистрировать и что будет если нет"
+ },
+ {
+  "id": "c35",
+  "lang": "ru",
+  "script": "cyr",
+  "target": false,
+  "question": "я уже самозанятый, зарегистрирован в приложении, занимаюсь переводами. фирма хочет заключить со мной договор на год, нужно ли им что то платить за меня и какой чек давать?"
+ },
+ {
+  "id": "c36",
+  "lang": "ru",
+  "script": "cyr",
+  "target": false,
+  "question": "Продал свой старый холодильник и диван через олх, получил на карту 3 миллиона. это личные вещи, один раз. с этого надо что то платить государству?"
+ },
+ {
+  "id": "c37",
+  "lang": "ru",
+  "script": "cyr",
+  "target": false,
+  "question": "Не платил кредит полгода, карту заблокировали, зарплата туда падает и сразу списывают всё. имеют ли право забирать целиком, у меня двое детей"
+ },
+ {
+  "id": "c38",
+  "lang": "ru",
+  "script": "cyr",
+  "target": false,
+  "question": "Купил машину по доверенности, на себя не переоформил, остановил гаишник и говорит не на учёте вовремя. сколько штраф и сколько дней дается на оформление"
+ },
+ {
+  "id": "c39",
+  "lang": "uz",
+  "script": "lat",
+  "target": false,
+  "question": "Toshkentda ijarada turaman, propiskam Qashqadaryoda. Uchastkavoy kelib ro'yxatdan o'tmagansiz, jarima yozaman dedi. Necha kun ichida qilish kerak edi, jarima qancha?"
+ },
+ {
+  "id": "c40",
+  "lang": "uz",
+  "script": "lat",
+  "target": false,
+  "question": "YTT ochganman, do‘konim bor, kassa apparati buzilib uch kun cheksiz savdo qildim. Kelib dalolatnoma tuzishdi. Shunga qancha jarima bo‘ladi, e’tiroz bildirsam bo‘ladimi"
+ },
+ {
+  "id": "c41",
+  "lang": "uz",
+  "script": "lat",
+  "target": false,
+  "question": "tikuvchiga koʻylak tiktirdim, buzib qoʻydi matoni, pulini ham qaytarmayapti. uyda ishlaydi, cheki yoʻq. qanday qilib pulimni undirib olsam boladi"
+ },
+ {
+  "id": "c42",
+  "lang": "uz",
+  "script": "lat",
+  "target": false,
+  "question": "Qurilishda ishladim ikki oy, prorab shartnoma qilmagan edi, endi pulingni bermayman deyapti. Guvohlar bor, kartaga avans tushgan. Qayerga borsam yordam berishadi?"
+ },
+ {
+  "id": "c43",
+  "lang": "uz",
+  "script": "lat",
+  "target": false,
+  "question": "kartam bloklandi, MIB qarzing bor deb yozibdi. men hech kimdan qarz olmaganman, nima uchun ekanini qayerdan bilaman va qanday ochtiraman"
+ },
+ {
+  "id": "c44",
+  "lang": "uz",
+  "script": "lat",
+  "target": false,
+  "question": "Oʻzini oʻzi band qilgan sifatida roʻyxatdan oʻtganman, repetitorman. Endi boshqa ishga oʻtdim, shuni qanday yopaman, yopmasam qarz yigʻilib qolmaydimi?"
+ },
+ {
+  "id": "c45",
+  "lang": "uz",
+  "script": "cyr",
+  "target": false,
+  "question": "Уйимни ижарага бердим, ижарачи уч ойдан бери пул тўламаяпти, чиқиб ҳам кетмаяпти. Шартномамиз рўйхатдан ўтган. Уни қандай қилиб қонуний чиқарсам бўлади?"
+ },
+ {
+  "id": "c46",
+  "lang": "uz",
+  "script": "cyr",
+  "target": false,
+  "question": "Мен дўконда сотувчиман, хўжайин меҳнат дафтарча очмаган, расмий эмассан дейди. Ҳомиладорман, декрет пули оламанми ёки ҳеч нарса беришмайдими"
+ },
+ {
+  "id": "c47",
+  "lang": "uz",
+  "script": "cyr",
+  "target": false,
+  "question": "эски мотоциклимни қўшнимга сотдим, у ўзининг номига ўтказмаган. энди менга жарималар келяпти. мен тўлашим керакми, қандай қилиб устимдан олдираман"
+ },
+ {
+  "id": "c48",
+  "lang": "uz",
+  "script": "cyr",
+  "target": false,
+  "question": "Акам чет элда ишлайди, ҳар ойда менинг картамга пул юборади рўзғорга. Мен ўзим ишламайман. Шу пулдан солиқ ушлаб қолишмайдими, ҳужжат керакми?"
+ },
+ {
+  "id": "c49",
+  "lang": "uz",
+  "script": "cyr",
+  "target": false,
+  "question": "Якка тартибдаги тадбиркорман, нонвойхонам бор. Иккита шогирд олмоқчиман, уларни қандай расмийлаштираман ва ҳар бири учун ойига қанча тўлайман"
+ },
+ {
+  "id": "c50",
+  "lang": "uz",
+  "script": "cyr",
+  "target": false,
+  "question": "уста чақириб кондиционер ўрнаттирдим, бир ҳафтада сув оқиб девор бузилди. телефонини кўтармаяпти, фирмаси йўқ экан. зарарни кимдан ундираман, қаерга ёзаман"
+ }
+]

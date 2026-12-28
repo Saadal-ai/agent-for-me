@@ -1,0 +1,352 @@
+[
+ {
+  "id": "b1",
+  "lang": "ru",
+  "script": "cyr",
+  "target": true,
+  "question": "Стригу собак и кошек на дому, объявление висит на олх. Написал какой то человек из налоговой, просит паспортные данные и сколько я получаю. Обязана ли я ему отвечать?"
+ },
+ {
+  "id": "b2",
+  "lang": "ru",
+  "script": "cyr",
+  "target": true,
+  "question": "брат чинит стиралки, нигде не числится, в день по 3-4 вызова. говорит \"да кому я нужен\". а если нужен? чем это может кончиться по деньгам"
+ },
+ {
+  "id": "b3",
+  "lang": "ru",
+  "script": "cyr",
+  "target": true,
+  "question": "Продаю рассаду и цветы прямо с тротуара у дома весной. В этом году участковый с кем то в штатском переписали мои данные. Ждать теперь штрафа? и можно ли как то успеть всё оформить"
+ },
+ {
+  "id": "b4",
+  "lang": "ru",
+  "script": "cyr",
+  "target": true,
+  "question": "Веду платный курс рисования для детей у себя в зале, пять семей. Скажите честно, нужно ли мне для этого где-то числиться, или это моё личное дело?"
+ },
+ {
+  "id": "b5",
+  "lang": "ru",
+  "script": "cyr",
+  "target": true,
+  "question": "Здравствуйте, перепродаю кроссовки через инсту, оборот за год миллионов 80 по карте. Банк заблокировал карту и просит источник средств. Если скажу правду, меня сдадут?"
+ },
+ {
+  "id": "b6",
+  "lang": "ru",
+  "script": "cyr",
+  "target": true,
+  "question": "Снимаю свадьбы на камеру, по субботам, основная работа в школе учителем. Доход с съёмок никуда не показывал. Теперь боюсь что всплывёт, как исправить пока сам не попался"
+ },
+ {
+  "id": "b7",
+  "lang": "ru",
+  "script": "cyr",
+  "target": true,
+  "question": "получила в личном кабинете уведомление о каких то неучтённых доходах, а я просто ресницы наращиваю подружкам и их знакомым. это уже нарушение? что писать в ответ"
+ },
+ {
+  "id": "b8",
+  "lang": "ru",
+  "script": "cyr",
+  "target": true,
+  "question": "Собираю мебель и делаю кухни в гараже, один, без вывески. Заказчик поругался со мной и грозит заявить что я левый. Насколько это серьёзно и что лучше выбрать для оформления"
+ },
+ {
+  "id": "b9",
+  "lang": "ru",
+  "script": "cyr",
+  "target": true,
+  "question": "Мама печёт лепёшки в тандыре и продаёт соседям и в чайхану. Спрашивают у неё какое-то разрешение и книжку. Ей 58, она в интернете ничего не понимает, как ей помочь всё узаконить?"
+ },
+ {
+  "id": "b10",
+  "lang": "ru",
+  "script": "cyr",
+  "target": true,
+  "question": "Массажист, езжу по домам. Сам хочу платить, честно, но боюсь прийти и сказать, что пять лет работал втихую. С меня за все пять лет снимут?"
+ },
+ {
+  "id": "b11",
+  "lang": "uz",
+  "script": "lat",
+  "target": true,
+  "question": "Bozorda ikkinchi qo‘l telefonlar olib sotaman, joyim ham yo‘q, qo‘lda yuraman. Kecha reyd bo‘ldi, ismimni yozib ketishdi. Endi uyga nima keladi, qancha to‘layman?"
+ },
+ {
+  "id": "b12",
+  "lang": "uz",
+  "script": "lat",
+  "target": true,
+  "question": "tushlik tayyorlab ofislarga yetkazaman, 20 ta porsiya har kuni. bularni hammasini kartaga olaman. bir kun kelib shu pul qatdan deb sorashsa nima deyman, jazosi bormi"
+ },
+ {
+  "id": "b13",
+  "lang": "uz",
+  "script": "lat",
+  "target": true,
+  "question": "Kelinim kiprik ulaydi uyda, reklamasini Instagramga qo'yadi. Reklamani ko'rib organlardan yozishibdi, hujjatingizni ko'rsating deb. Hujjat yo'q-da, endi qanday yo'l tutsin?"
+ },
+ {
+  "id": "b14",
+  "lang": "uz",
+  "script": "lat",
+  "target": true,
+  "question": "Payvandchiman, darvoza va panjara yasayman, hovlimda. Oʻzimni qanday qilib rasmiy qilsam boʻladi, soligʻi koʻpmi, oylik toʻlov bormi, yoki shunday ishlayveraymi?"
+ },
+ {
+  "id": "b15",
+  "lang": "uz",
+  "script": "lat",
+  "target": true,
+  "question": "Maktabda oʻqituvchiman, kechqurun uyda pullik toʻgarak qilaman. Direktor bilib qolsa yoki tepadan tekshirsa, shu qoʻshimcha daromad uchun javobgar boʻlamanmi?"
+ },
+ {
+  "id": "b16",
+  "lang": "uz",
+  "script": "lat",
+  "target": true,
+  "question": "Asal olib kelib tanishlarga sotaman, arilarim ham bor. Kartamga bu yil 60 million tushibdi. Soliqdagilar buni korib turadimi, ozim borib aytsam yengilroq boladimi"
+ },
+ {
+  "id": "b17",
+  "lang": "uz",
+  "script": "lat",
+  "target": true,
+  "question": "Men dasturchiman, chet eldagi mijozlardan kartamga dollar keladi, hech qayerda ro'yxatdan o'tmaganman. Bankdan so'rashyapti. Buni qonuniy qilishning eng arzon yo'li qanaqa?"
+ },
+ {
+  "id": "b18",
+  "lang": "uz",
+  "script": "lat",
+  "target": true,
+  "question": "to‘ylarda karnay-surnay chalamiz uch kishi, puli qo‘lma-qo‘l. Hokimiyatdan kimdir kelib sizlar noqonuniy xizmat ko‘rsatyapsizlar dedi, jarima solaman dedi. Haqqi bormi?"
+ },
+ {
+  "id": "b19",
+  "lang": "uz",
+  "script": "lat",
+  "target": true,
+  "question": "Opam eski kiyimlarni Rossiyadan opkelib uyida sotadi, dokoni yoq. Endi qoshnisi arz qilmoqchi emish. Qamalib ketmaydimi mabodo, nima maslahat berasiz?"
+ },
+ {
+  "id": "b20",
+  "lang": "uz",
+  "script": "lat",
+  "target": true,
+  "question": "Uy tozalash xizmati qilaman, o'zim yakka. Bir mijoz tashkilot ekan, shartnoma va hisob-faktura so'rayapti, menda esa hech vaqo yo'q. Qanday maqom olsam to'g'ri bo'ladi?"
+ },
+ {
+  "id": "b21",
+  "lang": "uz",
+  "script": "cyr",
+  "target": true,
+  "question": "Хонадонларда обой ёпиштираман, шеригим билан. Кеча битта объектда солиқ ходимлари кириб келди ва тушунтириш хати ёздирди. Энди суд бўладими ёки жарима билан тугайдими?"
+ },
+ {
+  "id": "b22",
+  "lang": "uz",
+  "script": "cyr",
+  "target": true,
+  "question": "Мол ва қўй терисидан поябзал тикаман, тўғридан-тўғри одамларга сотаман. Гувоҳнома, патент деган нарсам йўқ. Менга қайси бири керак, қайси идорага борай?"
+ },
+ {
+  "id": "b23",
+  "lang": "uz",
+  "script": "cyr",
+  "target": true,
+  "question": "телефонимга смс келди, картангизга тушган маблағлар бўйича маълумот беринг деб. мен бор-йўғи уйда манту, чучвара қилиб сотаман. қўрқиб кетдим, жавоб берсамми"
+ },
+ {
+  "id": "b24",
+  "lang": "uz",
+  "script": "cyr",
+  "target": true,
+  "question": "Янгам болаларга қарайди уйида, худди кичкина боғчадек, олти бола, ҳар бирининг пулини олади. Ҳеч ким билмайди. Билиб қолишса нима қилишади унга?"
+ },
+ {
+  "id": "b25",
+  "lang": "uz",
+  "script": "cyr",
+  "target": true,
+  "question": "Дрон билан видео оламан буюртмага, пулини кликка ташлашади. Ойда бир-икки марта холос. Шундай кам бўлса ҳам рўйхатдан ўтишим шартми, ўтмасам нима?"
+ },
+ {
+  "id": "b26",
+  "lang": "uz",
+  "script": "cyr",
+  "target": true,
+  "question": "Йўл бўйида қовун-тарвуз сотиб ўтирибман, водийдан олиб келаман. Ҳар куни биттаси келиб ҳақ сўрайди, бўлмаса акт тузаман дейди. Қонун бўйича мен нима қилишим керак ўзи?"
+ },
+ {
+  "id": "b27",
+  "lang": "uz",
+  "script": "cyr",
+  "target": true,
+  "question": "Гилам юваман ҳовлида, машинкам бор, эълон ёпиштирганман. Энди эълондаги рақамимга инспекция телефон қилди. Бормай қўя қолсам бўладими ёки ўзимга қийин бўладими?"
+ },
+ {
+  "id": "b28",
+  "lang": "uz",
+  "script": "cyr",
+  "target": true,
+  "question": "Укам компьютерда логотип чизиб пул топади, 19 ёшда, ўқийди. Отам қонунсиз иш қиляпсан деб урушяпти. Ҳақиқатан шундайми, қандай қилса отам тинчийди?"
+ },
+ {
+  "id": "b29",
+  "lang": "uz",
+  "script": "cyr",
+  "target": true,
+  "question": "Парранда боқаман, тухумини магазинларга бераман. Магазин энди ҳужжатсиз олмаймиз деяпти, солиқ бизга ҳам жарима солади деб. Менга нима очиш керак, қанчага тушади?"
+ },
+ {
+  "id": "b30",
+  "lang": "uz",
+  "script": "cyr",
+  "target": true,
+  "question": "Яширмайман, уч йилдан бери тўйхоналарга гул безаб даромад қиламан, давлатга бир сўм бермаганман. Виждоним қийналяпти. Ихтиёрий келсам кечиришадими ёки ҳаммасини ҳисоблаб чиқишадими?"
+ },
+ {
+  "id": "b31",
+  "lang": "ru",
+  "script": "cyr",
+  "target": false,
+  "question": "Закрыла ИП в марте, а мне до сих пор приходят начисления и долг растёт. Как доказать что я уже не предприниматель?"
+ },
+ {
+  "id": "b32",
+  "lang": "ru",
+  "script": "cyr",
+  "target": false,
+  "question": "Дочь работает в салоне красоты продавцом, без договора, хозяйка удержала с неё за недостачу миллион. Законно ли это вообще?"
+ },
+ {
+  "id": "b33",
+  "lang": "ru",
+  "script": "cyr",
+  "target": false,
+  "question": "Продаю свою квартиру, в собственности меньше трёх лет. Покупатель спрашивает про налог, кто его платит и какой он?"
+ },
+ {
+  "id": "b34",
+  "lang": "ru",
+  "script": "cyr",
+  "target": false,
+  "question": "Живём с мужчиной шесть лет, не расписаны, двое детей. Он не хочет помогать деньгами. Могу ли я подать на алименты без штампа?"
+ },
+ {
+  "id": "b35",
+  "lang": "ru",
+  "script": "cyr",
+  "target": false,
+  "question": "Сдаю гараж соседу под склад, он там что-то хранит и не платит уже полгода. Можно ли мне вскрыть замок и вынести вещи?"
+ },
+ {
+  "id": "b36",
+  "lang": "ru",
+  "script": "cyr",
+  "target": false,
+  "question": "Нанял мастера сделать ремонт в ванной, а он взял аванс и пропал. Документов никаких, только переписка в телеграме. Как вернуть деньги?"
+ },
+ {
+  "id": "b37",
+  "lang": "ru",
+  "script": "cyr",
+  "target": false,
+  "question": "Пришла квитанция на земельный налог за дачу которую мы ещё в прошлом году продали. Нам её платить или новым хозяевам?"
+ },
+ {
+  "id": "b38",
+  "lang": "ru",
+  "script": "cyr",
+  "target": false,
+  "question": "Оформлен как самозанятый, делаю сайты. Хочу поехать на год в Корею, надо ли закрывать статус и будет ли копиться долг?"
+ },
+ {
+  "id": "b39",
+  "lang": "uz",
+  "script": "lat",
+  "target": false,
+  "question": "O‘zim YATTman, novvoyxonam bor. Ikkita shogird olmoqchiman, ularni qanday rasmiylashtiraman, har biri uchun qancha soliq to‘layman?"
+ },
+ {
+  "id": "b40",
+  "lang": "uz",
+  "script": "lat",
+  "target": false,
+  "question": "Opam farrosh bo'lib ishlaydi xususiy klinikada, buyruq ham shartnoma ham yo'q. Kasal bo'lib qoldi, varaqa puli berishmayapti. Nima qilsin?"
+ },
+ {
+  "id": "b41",
+  "lang": "uz",
+  "script": "lat",
+  "target": false,
+  "question": "Ukamga 40 million kartaga qarz tashlagan edim, tilxat yoq. Endi bermayman deyapti. Otkazma cheki bilan sudga bersam boladimi?"
+ },
+ {
+  "id": "b42",
+  "lang": "uz",
+  "script": "lat",
+  "target": false,
+  "question": "Moshinamni sotdim, lekin yangi egasi oʻziga oʻtkazmayapti. Uning jarimalari menga kelyapti. Bundan qanday qutulsam boʻladi?"
+ },
+ {
+  "id": "b43",
+  "lang": "uz",
+  "script": "lat",
+  "target": false,
+  "question": "Uyda manikyur qildirgandim, barmog'im yiringlab ketdi, davolanishga ancha pul ketdi. Ustadan shu xarajatni undirsam bo'ladimi?"
+ },
+ {
+  "id": "b44",
+  "lang": "uz",
+  "script": "lat",
+  "target": false,
+  "question": "Ijarada turamiz, uy egasi vaqtincha propiskaga qo‘ymayapti, soliqqa tushib qolaman deydi. Bolamni maktabga olishmayapti shu sababli. Qanday qilay?"
+ },
+ {
+  "id": "b45",
+  "lang": "uz",
+  "script": "cyr",
+  "target": false,
+  "question": "Дўконим ЯТТ номига очилган, солиқ текшируви келиб китоб юритмагансиз деди. Текширув буйруғини кўрсатмади ҳам. Шундай қилишга ҳаққи борми?"
+ },
+ {
+  "id": "b46",
+  "lang": "uz",
+  "script": "cyr",
+  "target": false,
+  "question": "Ўғлим автомойкада ишлаган, расмий эмас, бўшатиб юборишди ойлигини бермасдан. Гувоҳлари бор. Меҳнат инспекциясига борсак ёрдам берадими?"
+ },
+ {
+  "id": "b47",
+  "lang": "uz",
+  "script": "cyr",
+  "target": false,
+  "question": "Ўзимни ўзим банд қилганман, икки йил бўлди, гувоҳномам ҳам бор. Пенсияга чиқишимда шу йиллар ҳисобга кирадими?"
+ },
+ {
+  "id": "b48",
+  "lang": "uz",
+  "script": "cyr",
+  "target": false,
+  "question": "Бувимнинг ҳовлиси кадастрда йўқ, ҳужжатсиз қурилган. Энди солиқ қоғози келмаяпти, лекин бузиб ташлаймиз дейишяпти. Қандай қонунийлаштирамиз?"
+ },
+ {
+  "id": "b49",
+  "lang": "uz",
+  "script": "cyr",
+  "target": false,
+  "question": "Туғилган кунга торт буюртма қилгандим, ичидан соч чиқди, меҳмонлар олдида уят бўлдим. Қандолатчи узр ҳам сўрамади. Пулни қайтариб олсам бўладими?"
+ },
+ {
+  "id": "b50",
+  "lang": "uz",
+  "script": "cyr",
+  "target": false,
+  "question": "Эски ноутбукимни телеграмда сотдим, олган одам энди бузуқ экан деб пулини қайтаришни талаб қиляпти. Қайтаришга мажбурманми?"
+ }
+]
