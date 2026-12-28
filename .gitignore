@@ -22,3 +22,7 @@ knowledge/books/*/
 work/cards/
 work/drafts/
 work/matters/
+
+# модель для поиска по смыслу (качается отдельно)
+models/
+knowledge/laws/emb_*.npy
