@@ -27,9 +27,9 @@ def test_topics_found_and_traps_silent(name, min_found, max_traps):
     assert traps <= max_traps
 
 
-def test_menu_only_when_no_topic_is_recognised():
+def test_menu_shows_guess_and_list():
     known = "Соседи сверху затопили квартиру, кто заплатит за ремонт?"
-    assert topic_norms.menu(known) == ""
+    assert "Тема угадана по словам: 12 «" in topic_norms.menu(known)
     assert topic_norms.menu("пересмотр решения суда") == ""  # короткий запрос словами закона
     menu = topic_norms.menu("Скажите пожалуйста какие документы нужны чтобы усыновить ребёнка?")
     assert f"{len(topic_norms.load())}. " in menu and "topics НОМЕР" in menu
