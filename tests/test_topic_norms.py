@@ -113,3 +113,13 @@ def test_topics_of_twelfth_check(con, q, lang, want):
     if want[0] not in {c for c, _ in store.loaded_acts(con)}:
         pytest.skip("акт не загружен")
     assert want in {(r["code"], r["article"]) for r in search(con, q, language=lang, k=15)}
+
+
+@pytest.mark.parametrize("q, hit", [
+    ("Пристав прислал извещение за неоплаченный штраф ГАИ, закроют ли выезд?", True),
+    ("MIB kommunal qarz uchun xabar yubordi, mashinamni oladimi?", True),
+    ("Ижрочи солиқ қарзи учун уйга келадими?", True),
+    ("Муж не платит алименты, пристав молчит, штраф ему будет?", False),
+])
+def test_simplified_enforcement_topic(q, hit):
+    assert (("ISP", "43^1", 2) in topic_norms.for_question(q)) is hit
