@@ -25,6 +25,9 @@ def test_citations(con, cite, code):
 
 @pytest.mark.parametrize("q, norm", [
     ("пристав снял с карты детское пособие за долг", ("DETPOS", "29")),
+    ("банк снял детское пособие за просроченный кредит", ("BPOT", "33")),
+    ("bank bolalar nafaqasini kredit qarziga yechib oldi", ("BPOT", "33")),
+    ("оплатил штраф, а его сняли второй раз, как вернуть", ("NK", "105")),
     ("оплатил штраф, а его сняли второй раз, как вернуть", ("KASB", "34")),
     ("jarimani ikki marta yechib olishdi, qaytarishadimi", ("KASB", "34")),
 ])
