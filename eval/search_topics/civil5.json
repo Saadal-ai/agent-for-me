@@ -1,0 +1,242 @@
+[
+ {
+  "id": "dry1",
+  "topic": "dry",
+  "lang": "ru",
+  "question": "Сдал пуховик в химчистку, вернули с жёлтыми пятнами и говорят, что так и было. Что мне теперь делать?"
+ },
+ {
+  "id": "dry2",
+  "topic": "dry",
+  "lang": "ru",
+  "question": "Отнесла свадебное платье в ателье на подгонку, а его там раскроили так, что надеть невозможно. Можно с них деньги стрясти?"
+ },
+ {
+  "id": "dry3",
+  "topic": "dry",
+  "lang": "ru",
+  "question": "Мастер взял телефон поменять экран, а теперь говорит, что его украли из мастерской. Квитанции у меня нет, только переписка."
+ },
+ {
+  "id": "dry4",
+  "topic": "dry",
+  "lang": "ru",
+  "question": "Отдал холодильник в ремонт, после этого он вообще перестал включаться, а они требуют ещё доплату. Кто за это отвечает?"
+ },
+ {
+  "id": "dry5",
+  "topic": "dry",
+  "lang": "uz_latn",
+  "question": "Kimyoviy tozalashga kostyum bergandim, yo'qotib qo'yishibdi va atigi ozgina pul taklif qilishyapti. To'liq narxini talab qila olamanmi?"
+ },
+ {
+  "id": "dry6",
+  "topic": "dry",
+  "lang": "uz_cyrl",
+  "question": "Этикдўзга янги туфлимни берган эдим, таъмирлаб бутунлай расво қилиб қўйибди. Зарарни қандай ундирсам бўлади?"
+ },
+ {
+  "id": "surety1",
+  "topic": "surety",
+  "lang": "ru",
+  "question": "Три года назад подписался кафилом за друга по кредиту, он пропал, а банк теперь списывает деньги с моей зарплаты. Это законно?"
+ },
+ {
+  "id": "surety2",
+  "topic": "surety",
+  "lang": "ru",
+  "question": "Я была поручителем за брата по микрозайму, он перестал платить, и мне звонят с угрозами. Обязана ли я всё выплачивать, включая пени?"
+ },
+ {
+  "id": "surety3",
+  "topic": "surety",
+  "lang": "ru",
+  "question": "Пришла повестка в суд: с меня требуют чужой долг, потому что я поручитель. Можно ли как-то отбиться, если срок кредита давно прошёл?"
+ },
+ {
+  "id": "surety4",
+  "topic": "surety",
+  "lang": "ru",
+  "question": "Я закрыл за соседа весь его кредит как поручитель. Как теперь эти деньги с него вернуть?"
+ },
+ {
+  "id": "surety5",
+  "topic": "surety",
+  "lang": "uz_latn",
+  "question": "Qarindoshimning kreditiga kafil bo'lgandim, u to'lamayapti va bank endi mendan talab qilyapti. Kafillikdan chiqsam bo'ladimi?"
+ },
+ {
+  "id": "surety6",
+  "topic": "surety",
+  "lang": "uz_cyrl",
+  "question": "Ўртоғимнинг қарзига кафил бўлганман, ҳозир суд ижрочилари менинг машинамни хатлашмоқчи. Нима қилишим керак?"
+ },
+ {
+  "id": "transfer1",
+  "topic": "transfer",
+  "lang": "ru",
+  "question": "Переводил маме на карту, ошибся в одной цифре, и три миллиона ушли незнакомому человеку. Как их вернуть?"
+ },
+ {
+  "id": "transfer2",
+  "topic": "transfer",
+  "lang": "ru",
+  "question": "Пополнил через Click не тот номер, там приличная сумма. Оператор говорит, что ничего сделать не может, это правда?"
+ },
+ {
+  "id": "transfer3",
+  "topic": "transfer",
+  "lang": "ru",
+  "question": "Отправил через Payme оплату не тому человеку, он трубку взял, сказал «деньги уже потратил» и отключился. Можно в суд?"
+ },
+ {
+  "id": "transfer4",
+  "topic": "transfer",
+  "lang": "ru",
+  "question": "Бухгалтер по ошибке дважды перевела мне одну и ту же сумму, но не мне, а моему бывшему коллеге, и он не отдаёт. Куда писать?"
+ },
+ {
+  "id": "transfer5",
+  "topic": "transfer",
+  "lang": "uz_latn",
+  "question": "Kartadan kartaga pul o'tkazayotganda raqamni adashtirib yubordim, pul begona odamga ketdi. Bank egasining kimligini aytmayapti, endi nima qilaman?"
+ },
+ {
+  "id": "transfer6",
+  "topic": "transfer",
+  "lang": "uz_cyrl",
+  "question": "Payme орқали бошқа одамнинг телефон рақамига пул ташлаб юборибман, у қайтармаяпти. Қонун бўйича қандай қайтариб оламан?"
+ },
+ {
+  "id": "pledge1",
+  "topic": "pledge",
+  "lang": "ru",
+  "question": "Купил машину с рук, а при переоформлении выяснилось, что она в залоге у банка. Продавец не отвечает, я останусь и без денег, и без машины?"
+ },
+ {
+  "id": "pledge2",
+  "topic": "pledge",
+  "lang": "ru",
+  "question": "Мы купили квартиру, а через месяц пришли судебные исполнители: на неё арест за долги прежнего хозяина. Что нам делать?"
+ },
+ {
+  "id": "pledge3",
+  "topic": "pledge",
+  "lang": "ru",
+  "question": "Взял бэушный грузовик, а теперь мне говорят, что за ним висят долги и его могут забрать. Как расторгнуть сделку?"
+ },
+ {
+  "id": "pledge4",
+  "topic": "pledge",
+  "lang": "ru",
+  "question": "Купил на OLX ноутбук, а он оказался в рассрочке и заложенный, магазин его требует назад. Имеют право?"
+ },
+ {
+  "id": "pledge5",
+  "topic": "pledge",
+  "lang": "uz_latn",
+  "question": "Uy sotib oldim, keyin u bankka garovda ekani chiqib qoldi. Pulimni sotuvchidan qaytarib olsam bo'ladimi?"
+ },
+ {
+  "id": "pledge6",
+  "topic": "pledge",
+  "lang": "uz_cyrl",
+  "question": "Машина сотиб олгандим, ГАИда уни хатлов остида деб рўйхатдан ўтказишмаяпти. Энди нима қилсам бўлади?"
+ },
+ {
+  "id": "medical1",
+  "topic": "medical",
+  "lang": "ru",
+  "question": "В платной стоматологии поставили имплант, он воспалился и выпал, а клиника говорит, что я сам виноват. Как вернуть деньги?"
+ },
+ {
+  "id": "medical2",
+  "topic": "medical",
+  "lang": "ru",
+  "question": "После операции в частной клинике начались осложнения, прошу выписку и карту, а мне не дают. Могу я их потребовать?"
+ },
+ {
+  "id": "medical3",
+  "topic": "medical",
+  "lang": "ru",
+  "question": "Сделали коронку в платной клинике, через две недели откололась, переделывать хотят снова за деньги. Это нормально?"
+ },
+ {
+  "id": "medical4",
+  "topic": "medical",
+  "lang": "ru",
+  "question": "После уколов у платного косметолога в клинике пошёл абсцесс, лечилась потом в другом месте. Можно взыскать с них и лечение, и моральный вред?"
+ },
+ {
+  "id": "medical5",
+  "topic": "medical",
+  "lang": "uz_latn",
+  "question": "Xususiy klinikada tishimni davolatgandim, endi yiring yig'ilib qoldi. To'lagan pulimni qaytarib olsam bo'ladimi?"
+ },
+ {
+  "id": "medical6",
+  "topic": "medical",
+  "lang": "uz_cyrl",
+  "question": "Пуллик клиникада даволанганимдан кейин аҳволим ёмонлашди, тиббий картамни эса беришмаяпти. Қандай талаб қиламан?"
+ },
+ {
+  "id": "trap1",
+  "topic": "none",
+  "lang": "ru",
+  "question": "Взял кредит на ремонт, потерял работу и платить нечем. Банк может забрать квартиру?"
+ },
+ {
+  "id": "trap2",
+  "topic": "none",
+  "lang": "ru",
+  "question": "Хочу одолжить знакомому крупную сумму под расписку. Как её правильно составить?"
+ },
+ {
+  "id": "trap3",
+  "topic": "none",
+  "lang": "ru",
+  "question": "Купил новый телефон в магазине, через три дня он стал выключаться, а менять отказываются. Что делать?"
+ },
+ {
+  "id": "trap4",
+  "topic": "none",
+  "lang": "ru",
+  "question": "Врач в нашей госполиклинике хамит и отказывается принимать без очереди. Куда на неё пожаловаться?"
+ },
+ {
+  "id": "trap5",
+  "topic": "none",
+  "lang": "ru",
+  "question": "Банк списал с карты непонятную комиссию за обслуживание, я такого не подписывал. Можно вернуть?"
+ },
+ {
+  "id": "trap6",
+  "topic": "none",
+  "lang": "ru",
+  "question": "Хочу заложить машину в ломбард, но боюсь остаться без неё. На что смотреть в договоре?"
+ },
+ {
+  "id": "trap7",
+  "topic": "none",
+  "lang": "ru",
+  "question": "Хочу открыть свою химчистку на первом этаже дома. Какие документы и разрешения нужны?"
+ },
+ {
+  "id": "trap8",
+  "topic": "none",
+  "lang": "ru",
+  "question": "Мошенники позвонили «из банка», выманили код из смс и увели деньги с карты. Что делать прямо сейчас?"
+ },
+ {
+  "id": "trap9",
+  "topic": "none",
+  "lang": "uz_latn",
+  "question": "Do'stimga qarz bergandim, muddati o'tib ketdi, qaytarmayapti. Tilxat bor, sudga qanday beraman?"
+ },
+ {
+  "id": "trap10",
+  "topic": "none",
+  "lang": "uz_cyrl",
+  "question": "Ижарадаги квартирам эгаси гаров пулини қайтармаяпти. Қандай ундириб оламан?"
+ }
+]

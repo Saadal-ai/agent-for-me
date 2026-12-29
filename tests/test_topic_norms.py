@@ -123,3 +123,18 @@ def test_topics_of_twelfth_check(con, q, lang, want):
 ])
 def test_simplified_enforcement_topic(q, hit):
     assert (("ISP", "43^1", 2) in topic_norms.for_question(q)) is hit
+
+
+def test_civil_topics_29_12():
+    """Химчистка, поручительство, ошибочный перевод, покупка вещи в залоге (29.12.2026).
+    Набор civil5.json написал отдельный агент: до настройки 20/30, после 29/30, ловушек 0."""
+    items = json.loads((Path(__file__).resolve().parents[1] / "eval/search_topics/civil5.json").read_text("utf-8"))
+    first = {"dry": ("ZPP", "19", 13), "surety": ("GRK", "293", 1), "transfer": ("GRK", "1023", 1),
+             "pledge": ("GRK", "393", 1), "medical": ("ZPP", "20", 5)}
+    mine = [t for t in topic_norms.load() if t.what.startswith(("химчистка, ателье", "был поручителем", "деньги по ошибке", "купил машину, квартиру"))]
+    assert len(mine) == 4
+    found = sum(first[q["topic"]] in topic_norms.for_question(q["question"]) or
+                (q["topic"] == "medical" and bool(topic_norms.for_question(q["question"])))
+                for q in items if q["topic"] != "none")
+    traps = sum(any(t.matches(q["question"]) for t in mine) for q in items if q["topic"] == "none")
+    assert found >= 27 and traps == 0
