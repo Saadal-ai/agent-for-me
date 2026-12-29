@@ -361,6 +361,10 @@ NARROW_ACTS = {
     "VUZ": re.compile(r"студент|отчисл|восстановлени. в (?:вуз|университет|институт)|академ.{0,10}(?:отпуск|задолж)|перевод.{0,15}(?:курс|вуз)|\bGPA\b|кредит.{0,5}модул|talaba|o.qishdan chetlat|oliy ta.lim", re.I),
     "NASL": re.compile(r"памятник (?:архит|истор|культур)|культурн.{0,5}наслед|объект.{0,10}наслед|историческ.{0,10}(?:здани|объект|памятн)|махалл.{0,20}старин|madaniy meros|tarixiy obida", re.I),
     "ARXEO": re.compile(r"(?<![сa-zа-я])клад(?:а|ом|е|у)?\b|археолог|раскоп|древн.{0,10}(?:монет|наход|предмет)|xazina|arxeolog|qazishma", re.I),
+    "TAMK": re.compile(r"таможн|растамож|пошлин.{0,20}(?:ввоз|посылк|товар)|посылк.{0,40}(?:задерж|из-за границ|из китая|из турц|ozon|aliexpress|temu)|бож(?:хона|сиз)|bojxona|boj to.la|bojsiz", re.I),
+    "AVTP": re.compile(r"авторск|смежн.{0,5}прав|плагиат|пират|музык.{0,40}(?:кафе|ресторан|магазин|заведен)|фонограм|mualliflik|muallif huquq", re.I),
+    "KM244": re.compile(r"беспошлин|без пошлин|лимит.{0,20}(?:ввоз|посылк|пошлин)|норм.{0,10}ввоз|bojsiz|божсиз|boj.{0,10}limit", re.I),
+    "POCHT": re.compile(r"посылк.{0,60}(?:таможн|задерж|пошлин)|(?:таможн|пошлин).{0,60}посылк|почтов.{0,20}отправлен|курьерск.{0,20}отправлен|pochta.{0,30}boj|jo.natma", re.I),
     "DOLS": re.compile(r"долев|новостро|застройщ|дольщик|qurilish ulush|ulushli|quruvchi|yangi uy|котлован", re.I),
     "PENSP": re.compile(r"пенси|стаж|pensiya|пенсия|ish staj|иш стаж", re.I),
     "STOYT": re.compile(r"штрафстоянк|штрафн\w* (?:стоянк|площадк)|эвакуат|jarima maydon|жарима майдон|evakuator|эвакуатор", re.I),
@@ -435,10 +439,14 @@ UZ_ONLY_TRIGGERS = {"DETPOS": re.compile(r"детск\w* пособи|пособ
                     "LICP": LICENSE_RE, "LICT": CARRIER_RE,
                     "ORDER": ORDER_RE, "AVIAP": FLIGHT_RE,
                     "MPLAT": re.compile(r"долгов\w* нагруз", re.I), "BNORM": re.compile(r"долгов\w* нагруз", re.I),
-                    "LIKV": BIZ_CLOSE_RE}  # ПКМ № 704: русского текста нет
+                    "LIKV": BIZ_CLOSE_RE,
+                    # ПКМ № 244 и № 700: русского текста нет (29.12.2026)
+                    "KM244": re.compile(r"беспошлин|без пошлин|посылк\w*[^.?!]{0,60}(?:таможн|пошлин)|(?:таможн|пошлин)\w*[^.?!]{0,60}посылк|норм\w* ввоз", re.I),
+                    "POCHT": re.compile(r"посылк\w*[^.?!]{0,60}(?:таможн|задерж)|почтов\w* отправлен|курьерск\w* отправлен", re.I)}  # ПКМ № 704: русского текста нет
 UZ_ONLY_BASE = {"DETPOS": "bolalar nafaqasi yoki moddiy yordam", "NTEK": "sayyor soliq tekshiruvi nazorat xaridi bayonnoma", "ARIJ": "ko'chmas mulk ijara shartnomasi soliq organida hisobga qo'yish",
                 "AVIAP": "yo'lovchi tashuvchi parvoz", "MPLAT": "nobank kredit tashkiloti qarz yuki ko'rsatkichi 50 foizdan oshmasligi kerak", "BNORM": "qarz yuki ko'rsatkichi 50 foizdan oshmasligi lozim",
                 "ORDER": "himoya orderini berish uchun asos murojaat profilaktika inspektori", "LICT": "yo'lovchilarni tashish faoliyati litsenziya varaqalari", "NSCH": "baxtsiz hodisa tekshirish dalolatnoma ish beruvchi", "NSCH2": "sog'lig'iga yetkazilgan ziyon o'rnini qoplash",
+                "KM244": "bojsiz olib kirish normalari xalqaro pochta jo'natmalari orqali AQSh dollari", "POCHT": "xalqaro pochta va kuryerlik jo'natmalari bojxona nazorati",
                 "LIKV": "ixtiyoriy tugatish to'g'risida qaror ro'yxatdan o'tkazuvchi organ"}
 # Слова русского вопроса → название паспорта лицензии (ПКМ № 80). Без вида деятельности паспорт не ищем.
 LICENSE_UZ = {
@@ -581,7 +589,7 @@ def search(con, query: str, *, language: str = "ru", code: str | None = None, k:
     stoy_damp = not STOY_RE.search(query)
     narrow_damp = {c for c, rx in NARROW_ACTS.items() if not rx.search(asked)}
     # LICP без усиления: положение повторяет закон ЗРУ-701 и вытесняло его статьи (23.12.2026)
-    narrow_boost = {c for c in ("TURIZM", "DONOR", "POGR", "POGRP", "POGRZ", "VUZ", "NASL", "ARXEO", "DOLS", "BAND", "SAMZ", "VOZD", "AVIAP", "PLAT", "ZDOR", "ECOM", "ELEK", "GAZP", "PES", "ZHEN", "ORDER", "DETNAS", "OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "SOTR", "SOTRP", "REGB", "LIKV", "LICT", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "GOSP", "BALL", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "NPL", "KRED", "MFO", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH") if c not in narrow_damp}
+    narrow_boost = {c for c in ("TAMK", "AVTP", "KM244", "POCHT", "TURIZM", "DONOR", "POGR", "POGRP", "POGRZ", "VUZ", "NASL", "ARXEO", "DOLS", "BAND", "SAMZ", "VOZD", "AVIAP", "PLAT", "ZDOR", "ECOM", "ELEK", "GAZP", "PES", "ZHEN", "ORDER", "DETNAS", "OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "SOTR", "SOTRP", "REGB", "LIKV", "LICT", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "GOSP", "BALL", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "NPL", "KRED", "MFO", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH") if c not in narrow_damp}
     factor = lambda r: (SECONDARY_WEIGHT if damp and r["code"] in SECONDARY_CODES else 1.0) * \
         (CIVIL_WEIGHT if civil_damp and r["code"] in CIVIL_CODES else 1.0) * \
         (STOY_WEIGHT if stoy_damp and r["code"] in STOY_CODES else 1.0) * \
