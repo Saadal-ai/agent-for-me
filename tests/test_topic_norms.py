@@ -14,7 +14,8 @@ FIRST = {"police_refuse": ("OVD", "16"), "police_silent": ("UPK", "329"), "force
          "tenant_out": ("GRK", "615"), "noise": ("KoAP", "192"), "no_alimony": ("SK", "99"),
          "child_access": ("SK", "76"), "divorce_refuse": ("SK", "41"), "split_property": ("SK", "23"),
          "inherit_late": ("GRK", "1145"),
-         "neighbor_builds": ("GRK", "212"), "dog": ("GRK", "1002")}  # с 26.12.2026, раньше темы для них не было
+         "neighbor_builds": ("GRK", "212"), "dog": ("GRK", "1002"),  # с 26.12.2026, раньше темы для них не было
+         "police_call": ("OVD", "17")}  # с 29.12.2026
 
 
 @pytest.fixture(scope="module")
