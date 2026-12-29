@@ -486,3 +486,20 @@
   not: "алимент|aliment"
   norms: [[ISP, "43^1", 2], [ISP, "43^1", 1], [ISP, "43^1", 6], [ISP, "43^1", 11]]
   has: "административных штрафов, налоговой задолженности"
+
+- what: вызвали в милицию на беседу без повестки, по звонку
+  topic: "милици|полици|ОВД|участков|инспектор профилакт|IIB|ИИБ|militsiya|милиция|politsiya"
+  need: "вызва|вызыва|на беседу|поговорить|повестк|явит|зайти|прийти к ним"
+  not: "военкомат|призыв|суд вызыва|талон|заявлени|украл"
+  uz:
+    - "militsiya|politsiya|iib|profilaktika inspektor|uchastkovoy"
+    - "suhbat|chaqir(?!ma)\\w*(?: ?(?:ishdi|yapti|di|ilgan|ilyapman|ildim))|kelishimni|chaqiruv"
+  uz_not: "talon|ariza|ogirla|qoriqchi"
+  norms: [[OVD, "17", 9], [UPK, "97", 1], [PROFL, "30", 4], [KoAP, "194", 1]]
+  has: "вызывать в органы внутренних дел граждан"
+
+- what: застройщик задерживает сдачу квартиры в новостройке, долевое строительство
+  topic: "застройщ|новостро|долев|дольщик|quruvchi|qurilish kompaniya|yangi bino|yangi uy"
+  need: "задерж|сдач|сда[её]т|не сда|срок|верн|деньги|расторг|проблемн|топшир|kechik|muddat|pulim"
+  norms: [[DOLS, "41", 3], [DOLS, "18", 8], [DOLS, "45", 1], [DOLS, "31", 1]]
+  has: "необоснованной задержки ввода"

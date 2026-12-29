@@ -252,3 +252,17 @@ def test_backlog_found_acts():
     r = check_answer(con, "[ПНП п. 76 ч. 1], [ПОСО п. 42 ч. 1]")
     assert r.ok, r.errors
     assert "PENSP" in [h["code"] for h in search(con, "нет трудовой книжки, как подтвердить стаж для пенсии", k=15)]
+
+
+def test_dols_and_police_call():
+    from src.core.knowledge import store
+    from src.core.retrieval.search import search
+    from src.core.verifier.citations import check_answer
+    con = store.connect()
+    if not store.get_part(con, "DOLS", "41", language="ru"):
+        pytest.skip("DOLS не загружен")
+    r = check_answer(con, "[ПДС п. 41 ч. 3], [ОВД ст. 17 ч. 9]")
+    assert r.ok, r
+    assert "DOLS" in [h["code"] for h in search(con, "застройщик задерживает сдачу квартиры в новостройке на год", k=15)]
+    codes = [(h["code"], h["article"]) for h in search(con, "меня вызвали в полицию на беседу без повестки, обязан ли идти", k=15)]
+    assert ("OVD", "17") in codes
