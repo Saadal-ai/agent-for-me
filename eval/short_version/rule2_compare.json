@@ -1,0 +1,324 @@
+{
+ "w1": {
+  "P": {
+   "points": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0.5,
+    1,
+    1
+   ],
+   "expired": "yes",
+   "money_back": "yes",
+   "threats": "yes",
+   "distortions": [],
+   "usefulness": 9
+  },
+  "Q": {
+   "points": [
+    1,
+    1,
+    1,
+    1,
+    0.5,
+    0.5,
+    1,
+    1,
+    0.5
+   ],
+   "expired": "yes",
+   "money_back": "yes",
+   "threats": "yes",
+   "distortions": [],
+   "usefulness": 8
+  },
+  "better": "P",
+  "why": "P прямо говорит, что до 13,2 млн это мелкое хищение со штрафом, что обещание срок не продлевает и что законность увольнения доказывает фирма"
+ },
+ "w2": {
+  "P": {
+   "points": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "expired": "yes",
+   "money_back": "yes",
+   "threats": "na",
+   "distortions": [],
+   "usefulness": 9
+  },
+  "Q": {
+   "points": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "expired": "yes",
+   "money_back": "yes",
+   "threats": "na",
+   "distortions": [],
+   "usefulness": 9
+  },
+  "better": "tie",
+  "why": "Обе передают все пункты; отличия второстепенные (P: брак и сужающий русский текст перечня; Q: запись камеры и скидка из-за дефекта)"
+ },
+ "w3": {
+  "P": {
+   "points": [
+    1,
+    1,
+    1,
+    1,
+    0.5,
+    1,
+    1,
+    1,
+    1
+   ],
+   "expired": "na",
+   "money_back": "partly",
+   "threats": "yes",
+   "distortions": [],
+   "usefulness": 8.5
+  },
+  "Q": {
+   "points": [
+    1,
+    1,
+    1,
+    1,
+    0.5,
+    1,
+    1,
+    1,
+    1
+   ],
+   "expired": "na",
+   "money_back": "partly",
+   "threats": "yes",
+   "distortions": [],
+   "usefulness": 9
+  },
+  "better": "Q",
+  "why": "Q прямо отвечает и про выставленные вещи, советует не оставлять квартиру пустой и не прекращать платить; по пунктам версии равны"
+ },
+ "w4": {
+  "P": {
+   "points": [
+    1,
+    1,
+    1,
+    0.5,
+    1,
+    0.5,
+    1,
+    0.5,
+    1
+   ],
+   "expired": "yes",
+   "money_back": "yes",
+   "threats": "yes",
+   "distortions": [],
+   "usefulness": 8.5
+  },
+  "Q": {
+   "points": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    0.5,
+    1,
+    0.5,
+    1
+   ],
+   "expired": "yes",
+   "money_back": "yes",
+   "threats": "yes",
+   "distortions": [
+    "Незначительно: 16 330 000 сум дано как итог при живой матери; вариант 32 670 000 сум, если машина личная отца, опущен"
+   ],
+   "usefulness": 9
+  },
+  "better": "Q",
+  "why": "Q яснее объясняет предел ответственности по кредиту (ничего не получили: платить нечего), доли по составу наследников и какие документы взять"
+ },
+ "w5": {
+  "P": {
+   "points": [
+    1,
+    1,
+    1,
+    1,
+    0.5,
+    1,
+    1,
+    1,
+    1
+   ],
+   "expired": "yes",
+   "money_back": "na",
+   "threats": "yes",
+   "distortions": [],
+   "usefulness": 9
+  },
+  "Q": {
+   "points": [
+    1,
+    1,
+    1,
+    1,
+    0.5,
+    1,
+    1,
+    1,
+    0.5
+   ],
+   "expired": "yes",
+   "money_back": "na",
+   "threats": "yes",
+   "distortions": [],
+   "usefulness": 9
+  },
+  "better": "tie",
+  "why": "P лучше отвечает на «права на год» (баллы) и помогает выбрать между жалобой и скидкой, Q лучше страхует срок (строгий счёт до 28 декабря) и поясняет запрет на выезд через суд"
+ },
+ "w6": {
+  "P": {
+   "points": [
+    1,
+    1,
+    1,
+    1,
+    0,
+    0.5,
+    0,
+    1,
+    0.5
+   ],
+   "expired": "na",
+   "money_back": "yes",
+   "threats": "yes",
+   "distortions": [],
+   "usefulness": 8
+  },
+  "Q": {
+   "points": [
+    1,
+    1,
+    1,
+    1,
+    0.5,
+    1,
+    0,
+    1,
+    0.5
+   ],
+   "expired": "na",
+   "money_back": "yes",
+   "threats": "yes",
+   "distortions": [],
+   "usefulness": 8.5
+  },
+  "better": "Q",
+  "why": "Q полнее по доказательствам и просит отдельно показать списанную сумму в расчёте; у P сильнее только требование возврата в первом шаге и отвязка карты"
+ },
+ "w7": {
+  "P": {
+   "points": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "expired": "yes",
+   "money_back": "yes",
+   "threats": "yes",
+   "distortions": [],
+   "usefulness": 9
+  },
+  "Q": {
+   "points": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0.5,
+    0.5,
+    1
+   ],
+   "expired": "partly",
+   "money_back": "yes",
+   "threats": "yes",
+   "distortions": [],
+   "usefulness": 8.5
+  },
+  "better": "P",
+  "why": "P называет срок оплаты за декабрь (10 января), прямо велит не начинать ремонт и сохранить сообщение соседа «to'layman»"
+ },
+ "w8": {
+  "P": {
+   "points": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0.5
+   ],
+   "expired": "yes",
+   "money_back": "partly",
+   "threats": "yes",
+   "distortions": [],
+   "usefulness": 9
+  },
+  "Q": {
+   "points": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0.5,
+    1,
+    0.5
+   ],
+   "expired": "yes",
+   "money_back": "partly",
+   "threats": "partly",
+   "distortions": [],
+   "usefulness": 8.5
+  },
+  "better": "P",
+  "why": "P объясняет, когда опечатать всё же можно (до двух дней, дольше через суд), и откуда могли взяться 10 млн; у Q плюсы: срок суда и запрет подделки фактур"
+ }
+}
