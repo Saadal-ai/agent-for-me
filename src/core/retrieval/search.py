@@ -351,6 +351,14 @@ NARROW_ACTS = {
     "ZALR": re.compile(r"залог|garov|гаров", re.I),
     "PROF": re.compile(r"несовершеннолет|подрост|комисси\w* по (?:вопросам|делам) (?:детей|несовершеннолет)|voyaga yetmagan|вояга етмаган", re.I),
     "SBOR": re.compile(r"исполнительск\w* сбор|(?:сбор|процент)\w* (?:мжб|миб|пристав|исполнител|бюро)|(?:мжб|миб|пристав|исполнител)\w*[^.?!]{0,40}\bсбор|ijro yig.?im|ижро йиғим|yig.?im\w* (?:qancha|necha)|(?:mib|ijrochi)\w*[^.?!]{0,40}(?:yig.?im|foiz)|(?:миб|ижрочи)\w*[^.?!]{0,40}(?:йиғим|фоиз)", re.I),
+    "TURIZM": re.compile(r"турист|турагент|туроператор|туристическ|путёвк|путевк|тур\b|turist|turoperator|sayyoh|yo.llanma", re.I),
+    "DONOR": re.compile(r"донор|сдать кровь|сдал кровь|сдача крови|кровь сда|donor|qon top", re.I),
+    "POGR": re.compile(r"похорон|погреб|захорон|кладбищ|могил|умерш|тело |dafn|qabriston|mozor|marhum|janoza", re.I),
+    "POGRP": re.compile(r"кладбищ|могил|захорон|памятник на могил|надгроб|qabriston|qabr|mozor", re.I),
+    "POGRZ": re.compile(r"умер(?:ш|л).{0,40}(?:за границ|за рубеж|в росси|в казах|в турц|в коре)|тело .{0,30}(?:из|с) (?:росс|казах|турц|кор|за границ)|репатриац|груз 200|перевоз.{0,15}тел|jasad|chet elda vafot", re.I),
+    "VUZ": re.compile(r"студент|отчисл|восстановлени. в (?:вуз|университет|институт)|академ.{0,10}(?:отпуск|задолж)|перевод.{0,15}(?:курс|вуз)|\bGPA\b|кредит.{0,5}модул|talaba|o.qishdan chetlat|oliy ta.lim", re.I),
+    "NASL": re.compile(r"памятник (?:архит|истор|культур)|культурн.{0,5}наслед|объект.{0,10}наслед|историческ.{0,10}(?:здани|объект|памятн)|махалл.{0,20}старин|madaniy meros|tarixiy obida", re.I),
+    "ARXEO": re.compile(r"(?<![сa-zа-я])клад(?:а|ом|е|у)?\b|археолог|раскоп|древн.{0,10}(?:монет|наход|предмет)|xazina|arxeolog|qazishma", re.I),
     "DOLS": re.compile(r"долев|новостро|застройщ|дольщик|qurilish ulush|ulushli|quruvchi|yangi uy|котлован", re.I),
     "PENSP": re.compile(r"пенси|стаж|pensiya|пенсия|ish staj|иш стаж", re.I),
     "STOYT": re.compile(r"штрафстоянк|штрафн\w* (?:стоянк|площадк)|эвакуат|jarima maydon|жарима майдон|evakuator|эвакуатор", re.I),
@@ -388,7 +396,7 @@ NARROW_ACTS = {
 }
 NARROW_WEIGHT = 0.5
 NARROW_WEIGHT_OF = {"NPL": 0.3}  # закон о неплатёжеспособности: 1 700 частей о долгах, вытеснял ГК о давности
-NARROW_POOL_CODES = ("SBOR", "DOLS", "BAND", "SAMZ", "NTEK", "ARIJ", "NEVZ", "VOZD", "AVIAP", "PLAT", "ZDOR", "ECOM", "ELEK", "GAZP", "PES", "BTAYNA", "BPOT", "BNORM", "MPLAT", "ZHEN", "ORDER", "DETNAS", "OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "SOTR", "SOTRP", "REGB", "LIKV", "LICP", "LICT", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH")
+NARROW_POOL_CODES = ("SBOR", "TURIZM", "DONOR", "POGR", "POGRP", "POGRZ", "VUZ", "NASL", "ARXEO", "DOLS", "BAND", "SAMZ", "NTEK", "ARIJ", "NEVZ", "VOZD", "AVIAP", "PLAT", "ZDOR", "ECOM", "ELEK", "GAZP", "PES", "BTAYNA", "BPOT", "BNORM", "MPLAT", "ZHEN", "ORDER", "DETNAS", "OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "SOTR", "SOTRP", "REGB", "LIKV", "LICP", "LICT", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH")
 NARROW_POOL = 10
 NARROW_BOOST = 2.0  # вопрос прямо про пошлину или баллы: свой акт выше процессуальных кодексов
 COURT_RE = re.compile(r"суд|иск|конституц|апелляц|кассац|sud|da.?vo|даъво|konstitutsiya|конституция", re.I)
@@ -571,7 +579,7 @@ def search(con, query: str, *, language: str = "ru", code: str | None = None, k:
     stoy_damp = not STOY_RE.search(query)
     narrow_damp = {c for c, rx in NARROW_ACTS.items() if not rx.search(asked)}
     # LICP без усиления: положение повторяет закон ЗРУ-701 и вытесняло его статьи (23.12.2026)
-    narrow_boost = {c for c in ("DOLS", "BAND", "SAMZ", "VOZD", "AVIAP", "PLAT", "ZDOR", "ECOM", "ELEK", "GAZP", "PES", "ZHEN", "ORDER", "DETNAS", "OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "SOTR", "SOTRP", "REGB", "LIKV", "LICT", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "GOSP", "BALL", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "NPL", "KRED", "MFO", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH") if c not in narrow_damp}
+    narrow_boost = {c for c in ("TURIZM", "DONOR", "POGR", "POGRP", "POGRZ", "VUZ", "NASL", "ARXEO", "DOLS", "BAND", "SAMZ", "VOZD", "AVIAP", "PLAT", "ZDOR", "ECOM", "ELEK", "GAZP", "PES", "ZHEN", "ORDER", "DETNAS", "OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "SOTR", "SOTRP", "REGB", "LIKV", "LICT", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "GOSP", "BALL", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "NPL", "KRED", "MFO", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH") if c not in narrow_damp}
     factor = lambda r: (SECONDARY_WEIGHT if damp and r["code"] in SECONDARY_CODES else 1.0) * \
         (CIVIL_WEIGHT if civil_damp and r["code"] in CIVIL_CODES else 1.0) * \
         (STOY_WEIGHT if stoy_damp and r["code"] in STOY_CODES else 1.0) * \

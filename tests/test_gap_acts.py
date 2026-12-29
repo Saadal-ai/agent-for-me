@@ -266,3 +266,19 @@ def test_dols_and_police_call():
     assert "DOLS" in [h["code"] for h in search(con, "застройщик задерживает сдачу квартиры в новостройке на год", k=15)]
     codes = [(h["code"], h["article"]) for h in search(con, "меня вызвали в полицию на беседу без повестки, обязан ли идти", k=15)]
     assert ("OVD", "17") in codes
+
+
+def test_fr19_gap_acts():
+    from src.core.knowledge import store
+    from src.core.retrieval.search import search
+    from src.core.verifier.citations import check_answer
+    con = store.connect()
+    if not store.get_part(con, "POGRZ", "5", language="ru") or not store.get_part(con, "VUZ", "43", language="ru"):
+        pytest.skip("акты fr19 не загружены")
+    r = check_answer(con, "[ЗТур ст. 1 ч. 1], [ЗДК ст. 1 ч. 1], [ЗПХД ст. 1 ч. 1], [ПМП п. 35 ч. 1], "
+                          "[ППЗ п. 25 ч. 1], [ПОВУЗ п. 43 ч. 1], [ЗОКН ст. 1 ч. 1], [ЗОАН ст. 1 ч. 1]")
+    assert r.ok, r.errors
+    assert "TURIZM" in [h["code"] for h in search(con, "турагентство отменило тур, а деньги не возвращает", k=15)]
+    assert "VUZ" in [h["code"] for h in search(con, "меня отчислили из университета, можно восстановиться", k=15)]
+    assert "POGRZ" in [h["code"] for h in search(con, "брат умер в России, как перевезти тело домой", k=15)]
+    assert "ARXEO" not in [h["code"] for h in search(con, "на складе испортили мой товар", k=15)]
