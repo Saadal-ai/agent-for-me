@@ -573,7 +573,7 @@ def parse_std_points(page_html: str, *, code: str, act_id: str, language: str, s
     form = ""
     table_art, table_title = "", ""
     n_rows: dict[str, int] = {}
-    unofficial_doc = False
+    unofficial_doc = own_rules = False
     for cls, elem_id, text in iter_blocks(page_html):
         if not text:
             continue
@@ -593,6 +593,9 @@ def parse_std_points(page_html: str, *, code: str, act_id: str, language: str, s
                 table_art = ""  # приложение к паспорту документа (схемы, формы): пропускаем, приложения Положения идут дальше
                 continue
             if appl > appendix and frags:
+                if tables and not n_rows and re.match(r"ПРИЛОЖЕНИЕ\s*к Правилам|.*қоидалари\w*\s*ИЛОВА$", text):
+                    own_rules, table_art = True, "прил1"  # единственное приложение к Правилам, без номера (ПКМ № 194)
+                    continue
                 own = re.search(r"(\d+)\s*-?\s*(?:ИЛОВА|илова|ilova|ILOVA|приложение|ПРИЛОЖЕНИЕ)", text)
                 if not (tables and own and ("низом" in text.lower() or "nizom" in text.lower() or "положени" in text.lower())):
                     break
@@ -627,9 +630,13 @@ def parse_std_points(page_html: str, *, code: str, act_id: str, language: str, s
         if tables and appl > appendix:
             if cls == "ACT_TITLE_APPL":
                 table_title = text
-            if cls == "TABLE_STD":
-                rows = _html_table_rows(page_html, elem_id)
-                for i, row in enumerate(rows, 1):
+            # приложение «к Правилам» (ПКМ № 194): таблица размечена как BY_DEFAULT, сноски под ней тоже нужны
+            rules = own_rules and cls in ("BY_DEFAULT", "FOOTNOTE")
+            if cls == "TABLE_STD" or rules:
+                rows = [text] if cls == "FOOTNOTE" else _html_table_rows(page_html, elem_id)
+                for i, row in enumerate(rows, n_rows.get(table_art, 0) + 1):
+                    if own_rules:
+                        n_rows[table_art] = i
                     f = Fragment(code=code, act_id=act_id, article=table_art, article_title=f"Приложение. {table_title}",
                                  part=i, text=row, language=language, source_url=source_url, fetched_at=fetched_at,
                                  chapter=f"Приложение. {table_title}", elem_id=elem_id, edition_from=edition_date,

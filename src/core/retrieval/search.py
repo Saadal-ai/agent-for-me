@@ -350,6 +350,11 @@ NARROW_ACTS = {
     "GRADK": re.compile(r"стро(?:ю|ит|ил|ен|йк|ительст)|градостро|разрешени\w* на строит|qurilish|қурилиш|shaharsozlik|шаҳарсозлик", re.I),
     "ZALR": re.compile(r"залог|garov|гаров", re.I),
     "PROF": re.compile(r"несовершеннолет|подрост|комисси\w* по (?:вопросам|делам) (?:детей|несовершеннолет)|voyaga yetmagan|вояга етмаган", re.I),
+    "MPOT": re.compile(r"\bмфо\b|микроза|микрокред|микрофин|ломбард|mikroqarz|mikromoliya|lombard|микроқарз|микромолия", re.I),
+    "OSAGP": re.compile(r"осаго|автостраховк|страхов\w* (?:сумм|полис|выплат)[\s\S]{0,80}(?:дтп|авари|машин)|(?:дтп|авари)\w*[\s\S]{0,120}страхов|osago|avtosug.?urta|осаго", re.I),
+    "ZAGS": re.compile(r"\bзагс|свидетельств\w* о (?:рожден|брак|смерт|развод)|(?:смен|помен|измен)\w*[^.?!]{0,30}(?:фамили|отчеств|\bимя\b)|регистрац\w* (?:брака|рожден|смерт)|fhdyo|фҳдё|familiya\w*[^.?!]{0,30}(?:o.?zgart|almasht)|фамилия\w*[^.?!]{0,30}(?:ўзгарт|алмашт)", re.I),
+    "SHNG": re.compile(r"(?:забор|границ\w* участк|сосед)\w*[^.?!]{0,80}(?:стро|метр|отступ|впритык|вплотную)|(?:стро|отступ|впритык|вплотную)\w*[^.?!]{0,80}(?:забор|границ\w* участк|к сосед)|(?:devor|chegara)\w*[^.?!]{0,60}(?:qur|metr)|(?:девор|чегара)\w*[^.?!]{0,60}(?:қур|метр)", re.I),
+    "VALR": re.compile(r"валют|доллар|\bевро\b|обмен\w* денег|valyuta|dollar|валюта", re.I),
     "DETPOS": re.compile(r"детск\w* пособи|пособи\w* на (?:реб|дет)|социальн\w* реестр|материальн\w* помощ\w* (?:семь|малообесп)|bolalar? (?:nafaqa|pul)|болалар? (?:нафақа|пул)|ijtimoiy reestr|ижтимоий реестр", re.I),
     "KASB": re.compile(r"(?:верн|возвра)\w*[^.?!]{0,60}(?:штраф|пошлин|бюджет)|(?:штраф|пошлин|бюджет)\w*[^.?!]{0,60}(?:верн|возвра)|(?:два раза|дважды|второй раз|лишн\w*)[^.?!]{0,60}(?:штраф|пошлин)|(?:jarima|boj|budjet)\w*[^.?!]{0,60}qayt|(?:жарима|бож|бюджет)\w*[^.?!]{0,60}қайт|qaytar\w*[^.?!]{0,60}(?:jarima|boj)", re.I),
     "SBOR": re.compile(r"исполнительск\w* сбор|(?:сбор|процент)\w* (?:мжб|миб|пристав|исполнител|бюро)|(?:мжб|миб|пристав|исполнител)\w*[^.?!]{0,40}\bсбор|ijro yig.?im|ижро йиғим|yig.?im\w* (?:qancha|necha)|(?:mib|ijrochi)\w*[^.?!]{0,40}(?:yig.?im|foiz)|(?:миб|ижрочи)\w*[^.?!]{0,40}(?:йиғим|фоиз)", re.I),
@@ -398,7 +403,7 @@ NARROW_ACTS = {
 }
 NARROW_WEIGHT = 0.5
 NARROW_WEIGHT_OF = {"NPL": 0.3}  # закон о неплатёжеспособности: 1 700 частей о долгах, вытеснял ГК о давности
-NARROW_POOL_CODES = ("DETPOS", "KASB", "SBOR", "TURIZM", "DONOR", "POGR", "POGRP", "POGRZ", "VUZ", "NASL", "ARXEO", "DOLS", "BAND", "SAMZ", "NTEK", "ARIJ", "NEVZ", "VOZD", "AVIAP", "PLAT", "ZDOR", "ECOM", "ELEK", "GAZP", "PES", "BTAYNA", "BPOT", "BNORM", "MPLAT", "ZHEN", "ORDER", "DETNAS", "OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "SOTR", "SOTRP", "REGB", "LIKV", "LICP", "LICT", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH")
+NARROW_POOL_CODES = ("MPOT", "OSAGP", "ZAGS", "SHNG", "VALR", "DETPOS", "KASB", "SBOR", "TURIZM", "DONOR", "POGR", "POGRP", "POGRZ", "VUZ", "NASL", "ARXEO", "DOLS", "BAND", "SAMZ", "NTEK", "ARIJ", "NEVZ", "VOZD", "AVIAP", "PLAT", "ZDOR", "ECOM", "ELEK", "GAZP", "PES", "BTAYNA", "BPOT", "BNORM", "MPLAT", "ZHEN", "ORDER", "DETNAS", "OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "SOTR", "SOTRP", "REGB", "LIKV", "LICP", "LICT", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH")
 NARROW_POOL = 10
 NARROW_BOOST = 2.0  # вопрос прямо про пошлину или баллы: свой акт выше процессуальных кодексов
 COURT_RE = re.compile(r"суд|иск|конституц|апелляц|кассац|sud|da.?vo|даъво|konstitutsiya|конституция", re.I)
@@ -426,7 +431,7 @@ def expand_query(q: str, language: str) -> str:
 
 # Акты только на узбекском (перечень самозанятых ПФ-50): на русский вопрос с ключевым словом ищем ещё и в них
 # по узбекскому переводу слов вопроса и ставим лучшее совпадение в начало выдачи (17.12.2026, подбор по train и dev).
-UZ_ONLY_TRIGGERS = {"DETPOS": re.compile(r"детск\w* пособи|пособи\w* на (?:реб|дет)|социальн\w* реестр", re.I), "NTEK": TAX_CHECK_RE, "ARIJ": RENT_OUT_RE,
+UZ_ONLY_TRIGGERS = {"MPOT": NARROW_ACTS["MPOT"], "SHNG": NARROW_ACTS["SHNG"], "DETPOS": re.compile(r"детск\w* пособи|пособи\w* на (?:реб|дет)|социальн\w* реестр", re.I), "NTEK": TAX_CHECK_RE, "ARIJ": RENT_OUT_RE,
                     "SELF": re.compile(r"самозанят", re.I),
                     # разрешение на работу иностранцу: ПКМ № 86, прил. 20 (23.12.2026)
                     "RAZR": re.compile(r"иностран\w* (?:работник|рабоч|сотрудник|специалист|граждан|повар)|работник\w*[- ]иностран|нанять иностран", re.I),
@@ -436,7 +441,8 @@ UZ_ONLY_TRIGGERS = {"DETPOS": re.compile(r"детск\w* пособи|пособ
                     "ORDER": ORDER_RE, "AVIAP": FLIGHT_RE,
                     "MPLAT": re.compile(r"долгов\w* нагруз", re.I), "BNORM": re.compile(r"долгов\w* нагруз", re.I),
                     "LIKV": BIZ_CLOSE_RE}  # ПКМ № 704: русского текста нет
-UZ_ONLY_BASE = {"DETPOS": "bolalar nafaqasi yoki moddiy yordam", "NTEK": "sayyor soliq tekshiruvi nazorat xaridi bayonnoma", "ARIJ": "ko'chmas mulk ijara shartnomasi soliq organida hisobga qo'yish",
+UZ_ONLY_BASE = {"MPOT": "muddati o'tgan qarzdorlik talabnoma telefon orqali og'zaki eslatma", "SHNG": "yer uchastkasi chegarasidan turar joy binosi devorigacha masofa",
+                "DETPOS": "bolalar nafaqasi yoki moddiy yordam", "NTEK": "sayyor soliq tekshiruvi nazorat xaridi bayonnoma", "ARIJ": "ko'chmas mulk ijara shartnomasi soliq organida hisobga qo'yish",
                 "AVIAP": "yo'lovchi tashuvchi parvoz", "MPLAT": "nobank kredit tashkiloti qarz yuki ko'rsatkichi 50 foizdan oshmasligi kerak", "BNORM": "qarz yuki ko'rsatkichi 50 foizdan oshmasligi lozim",
                 "ORDER": "himoya orderini berish uchun asos murojaat profilaktika inspektori", "LICT": "yo'lovchilarni tashish faoliyati litsenziya varaqalari", "NSCH": "baxtsiz hodisa tekshirish dalolatnoma ish beruvchi", "NSCH2": "sog'lig'iga yetkazilgan ziyon o'rnini qoplash",
                 "LIKV": "ixtiyoriy tugatish to'g'risida qaror ro'yxatdan o'tkazuvchi organ"}
