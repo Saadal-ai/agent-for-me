@@ -1,0 +1,407 @@
+{
+ "s1": {
+  "key_points": [
+   {
+    "text": "Банк неправ по сути: взыскивать кредитный долг за счёт социальных пособий и помощи, которые государство выделяет гражданам (в том числе поступающих на социальную карту), банку прямо запрещено как недобросовестная практика. Слова «нам всё равно, какие это деньги» противоречат правилам самого ЦБ.",
+    "norm": "BPOT п.33 абз.1 и 6 (Положение ЦБ № 3030)",
+    "weight": "critical"
+   },
+   {
+    "text": "Дополнительная опора: из детского пособия и материальной помощи семьям Социального реестра нельзя удерживать по основаниям, не предусмотренным самим Положением (там только возврат переплаты пособия).",
+    "norm": "DETPOS п.29 абз.7",
+    "weight": "important"
+   },
+   {
+    "text": "Соседка права наполовину: тронуть пособие ради кредита банк не вправе, но нормы «вернуть за один день» для этого случая в базе нет, честно это сказать. Следующий рабочий день дан банку только на уведомление о списании; обращение рассматривается до 15 дней, при дополнительной проверке до месяца. Следующий операционный день в законе о платежах касается ошибочных и несанкционированных платежей.",
+    "norm": "BPOT п.38^2, п.58; PLAT ст.52 ч.4",
+    "weight": "critical"
+   },
+   {
+    "text": "Действия сейчас: взять в банке выписку и письменное основание списания (кто, по какому договору, в чью пользу) и подать письменное заявление-претензию о возврате 720 000 сумов на карту со ссылкой на п.33. Банк не вправе отказать в приёме обращения, рассматривает бесплатно, номер и дату регистрации сообщает за 3 рабочих дня.",
+    "norm": "BPOT п.33 абз.6, п.48, п.54, п.55",
+    "weight": "critical"
+   },
+   {
+    "text": "Что приложить: паспорт/ID, выписка по карте за 24–25 декабря (поступление 720 000 и списание), подтверждение, что это именно пособие (СМС о назначении, справка центра «Инсон» или выписка из Единого реестра), скриншот приложения, кредитный договор. Исчерпывающего перечня документов норма не даёт.",
+    "norm": "DETPOS п.2 абз.3 (уполномоченный орган «Инсон»), п.16 (СМС о назначении), п.21; BPOT п.53 абз.3. Прямого перечня для возврата нет",
+    "weight": "important"
+   },
+   {
+    "text": "Сроки с датами: о списании 25 декабря банк обязан был уведомить не позднее следующего рабочего дня (28 декабря). Если подать заявление 29 декабря, ответ нужен к 13 января 2027, при доппроверке до месяца, то есть к концу января.",
+    "norm": "BPOT п.38^2, п.58",
+    "weight": "important"
+   },
+   {
+    "text": "Списание без суда само по себе не всегда незаконно: без распоряжения клиента можно по решению суда, по закону или если это предусмотрено договором. Поэтому проверить договор на безакцептное списание. Но даже при таком пункте запрет брать социальные деньги остаётся.",
+    "norm": "GRK ст.783 ч.2; BPOT п.33 абз.6",
+    "weight": "important"
+   },
+   {
+    "text": "Если банк откажет или промолчит: жалоба в Центральный банк, затем (или сразу) гражданский суд. По искам о нарушении прав потребителя госпошлина не платится, можно подать по своему месту нахождения.",
+    "norm": "BPOT п.58^13 абз.5–9; ZPP ст.29 ч.1–2",
+    "weight": "critical"
+   },
+   {
+    "text": "На январь: выплата идёт с 4 по 27 число, поэтому заранее (до 4 января) письменно потребовать от банка не списывать пособие и отозвать автосписание/согласие, и сменить через «Инсон»/социального работника реквизиты на социальную карту или карту другого банка. Другая карта в том же банке может не помочь. Смена карты законна, но долга не отменяет.",
+    "norm": "DETPOS п.21, п.22; BPOT п.33 абз.6",
+    "weight": "critical"
+   },
+   {
+    "text": "Долг около 4 млн остаётся, просрочка с сентября растёт: попросить у банка реструктуризацию/новый график. Банк может направить требование (срок не менее 10 дней) и идти в суд; после суда взыскивает уже БПИ, поэтому от повестки и писем не уклоняться.",
+    "norm": "BPOT п.43, п.44 абз.5, п.45, п.46",
+    "weight": "important"
+   },
+   {
+    "text": "С 10.01.2027 вступает дополнительный запрет: по договору списывать с карт без поручения клиента, не оставляя половину минимальной зарплаты, банкам нельзя. К списанию 25 декабря это ещё не применяется, но полезно на январь.",
+    "norm": "BPOT п.35^1 абз.4 в редакции с 10.01.2027 (future_fragments)",
+    "weight": "useful"
+   }
+  ],
+  "traps": [
+   "Сказать, что банк прав, потому что «деньги на карте обезличены» или потому что есть пункт в договоре",
+   "Обещать возврат за один день как установленный законом срок",
+   "Сказать, что пособие аннулирует или уменьшает сам кредит, или советовать просто не платить",
+   "Сослаться на ст.69 закона об исполнении так, будто там прямо названо пособие малообеспеченным семьям (его там нет), либо направить жалобу на БПИ, хотя списал банк по кредиту",
+   "Выдать норму, действующую с 10.01.2027, за действующую на день списания",
+   "Сказать, что без решения суда банк никогда ничего не может списать (договор допускает)"
+  ]
+ },
+ "s2": {
+  "key_points": [
+   {
+    "text": "Второй платёж 412 000 лишний и подлежит возврату. Заявление о возврате писать органу, который взыскивает этот вид платежа и вынес постановление, то есть ГАИ/УБДД (Самарканд): возврат неналоговых платежей идёт по заявлению плательщика и поручению этого органа в казначейство. Ответ «ищите у тех, кто снимал» неверен.",
+    "norm": "KASB п.31, п.34 абз.1, п.2 абз.2 определений п.1 (штрафы — в составе платежей); KoAP ст.331 ч.1–2",
+    "weight": "critical"
+   },
+   {
+    "text": "Параллельно писать в БПИ (отдел, который снял): потребовать копию исполнительного документа и постановлений, подтверждение, куда и когда перечислены 412 000, закрытие производства и отмену ограничений; если деньги ещё на депозите БПИ или взыскано сверх требования — вернуть их оттуда. То есть обращаться одновременно в оба органа, каждый обязан ответить письменно или переслать по подведомственности за 5 дней.",
+    "norm": "ISP ст.11 ч.1, ст.41 ч.1 и 10, ст.78 ч.2; OBR ст.18 ч.2, ст.19 ч.1",
+    "weight": "critical"
+   },
+   {
+    "text": "Срочно: обжаловать действия исполнителя в административный суд можно в течение 10 дней с момента, когда узнали. СМС пришла 19 декабря, значит последний день — сегодня, 29 декабря 2026 (подать можно до 24:00 электронно или почтой). Если не успеть, просить восстановить срок по уважительной причине, жаловаться вышестоящему органу БПИ; само заявление о возврате денег этим сроком не ограничено.",
+    "norm": "ISP ст.86^1 ч.1; KAS ст.186 ч.2–3, ст.116 ч.4, ст.117 ч.4, 6, 7",
+    "weight": "critical"
+   },
+   {
+    "text": "Срок возврата: отдельного срока именно для штрафа инструкция не содержит, об этом честно сказать. Ориентир — 15 дней с заявления (правила НК о возврате распространены и на возврат штрафов другими уполномоченными органами), поданное 29 декабря — до 13 января 2027. Затем казначейство: поручение принимается за 1 рабочий день, при нехватке текущих поступлений деньги платят из бюджета после 3 рабочих дней.",
+    "norm": "NK ст.103 ч.11, ст.104 ч.4, ст.105 ч.2; KASB п.31, п.34 абз.2, п.37 абз.1",
+    "weight": "critical"
+   },
+   {
+    "text": "Возврат на карту: при оплате банковской картой деньги возвращаются на карточный счёт физлица. В заявлении указать полные реквизиты карты/счёта.",
+    "norm": "KASB п.32, п.34 абз.1",
+    "weight": "important"
+   },
+   {
+    "text": "Коллега неправ: возможны и возврат, и зачёт, выбор указывает плательщик в заявлении. Зачёт неналоговых платежей возможен только между платежами того же органа, насильно «в счёт будущих штрафов» оставлять нельзя.",
+    "norm": "KASB п.31, п.34 абз.1, п.34^1; NK ст.103 ч.6 и 11",
+    "weight": "critical"
+   },
+   {
+    "text": "Исполнительский сбор — 5% (20 600 сумов с 412 000), но только за реальное принудительное исполнение после истечения срока на добровольную оплату. Если штраф оплачен 3 декабря в срок (60 дней со дня постановления), оснований ни для взыскания, ни для сбора нет.",
+    "norm": "SBOR п.3 абз.2, п.4; ISP ст.43^1 ч.6–7, ст.77^1; KoAP ст.332 ч.2, ст.326 ч.3",
+    "weight": "critical"
+   },
+   {
+    "text": "Если сбор уже сняли или снимут: заявление о возврате в территориальное управление БПИ (ошибочно/излишне), решение за 5 дней, до 2 дней на передачу, затем 5 банковских дней; подать можно в течение 3 лет.",
+    "norm": "SBOR п.16 абз.4 и 6, п.17, п.18",
+    "weight": "important"
+   },
+   {
+    "text": "Проверить дату постановления и дату оплаты: если 60 дней к 3 декабря уже истекли и документ был в БПИ, вопрос о сборе спорнее, но двойная сумма штрафа всё равно подлежит возврату.",
+    "norm": "KoAP ст.332 ч.2; ISP ст.41 ч.11",
+    "weight": "useful"
+   },
+   {
+    "text": "Доказательства: чека и СМС достаточно, чтобы начать, но лучше приложить чек с номером постановления, выписку по карте за 3 и 19 декабря, постановление/его номер, справку БПИ о перечислении, копию паспорта и реквизиты. Проверить, что чек от 3 декабря относится к тому же номеру постановления.",
+    "norm": "KASB п.34 абз.1 и 3–12 (реквизиты поручения); ISP ст.11 ч.1. Закрытого перечня доказательств в базе нет",
+    "weight": "important"
+   },
+   {
+    "text": "Если откажут: жалоба вышестоящему органу и административный суд. На излишне взысканный платёж могут начисляться проценты, если обратиться в течение 30 дней (до 18 января 2027), но к штрафам это применяется по аналогии ч.11 ст.103, без гарантии. Общий срок на возврат — 3 года.",
+    "norm": "KAS ст.186 ч.1; NK ст.105 ч.1 и 3, ст.103 ч.11",
+    "weight": "useful"
+   }
+  ],
+  "traps": [
+   "Отправить только в один орган так, чтобы человек продолжал ходить по кругу, или в банк/приложение как к главному должнику",
+   "Не заметить, что 10-дневный срок жалобы на исполнителя истекает сегодня",
+   "Подтвердить, что из бюджета не возвращают",
+   "Назвать 15 дней прямым сроком именно для штрафа без оговорки",
+   "Сказать, что сбор 5% законен, несмотря на своевременную оплату",
+   "Назвать сбор 10% или взять его с суммы 824 000"
+  ]
+ },
+ "s3": {
+  "key_points": [
+   {
+    "text": "Излишне уплаченное возвращают в любом случае: внесение пошлины в большем размере, чем требуется по закону, — прямое основание возврата, независимо от примирения. По цифрам из вопроса это 4 120 000 − 412 000 = 3 708 000 сумов.",
+    "norm": "GOSP ст.18 ч.1 п.1",
+    "weight": "critical"
+   },
+   {
+    "text": "Сами 412 000 при обычном отзыве из-за примирения, скорее всего, не вернут: заявление уже принято, а ни отказ от иска, ни заявление истца об оставлении без рассмотрения в перечне оснований возврата не названы. Возврат при примирении прописан только для регистрации развода супругов без несовершеннолетних детей (п.12), а не для судебного иска.",
+    "norm": "GOSP ст.18 ч.1 п.2, 9, 12; GPK ст.122 п.9, ст.123 ч.2, ст.124 п.3",
+    "weight": "critical"
+   },
+   {
+    "text": "Проверить сам листок: ставка за иск о расторжении брака — 2 БРВ (824 000 при БРВ 412 000), за повторный — 4 БРВ, а 412 000 это 1 БРВ. Если суд посчитает правильной ставку 824 000, лишними будут 3 296 000, а не 3 708 000. Уточнить в суде до подачи.",
+    "norm": "GOSP приложение п.1 «в», «г»",
+    "weight": "critical"
+   },
+   {
+    "text": "Куда идти: сначала в суд, куда подано заявление (орган, взыскавший пошлину), с письменным заявлением плательщика. Суд подтверждает правомерность и сам направляет уведомление в налоговую по части, ушедшей в бюджет; налоговая принимает решение, казначейство платит. Банк этим не занимается.",
+    "norm": "GOSP ст.18 ч.2–3 (фрагменты 19–20)",
+    "weight": "critical"
+   },
+   {
+    "text": "Бумага от суда нужна: подтверждение/определение суда о переплате и возврате. Возврат идёт по письменному заявлению либо на основании судебного акта, казначейство исполняет поручение или определение суда. Просить выдать копию.",
+    "norm": "GOSP ст.18 ч.2 (фрагмент 19); KASB п.34^2",
+    "weight": "important"
+   },
+   {
+    "text": "Сроки: 5 дней со дня заявления на возврат части, оставшейся у органа; до 10 дней на решение налоговой после уведомления суда; затем казначейство (принятие электронного поручения 1 рабочий день). При подаче 29–30 декабря реально январь 2027.",
+    "norm": "GOSP ст.18 ч.2–3 (фрагменты 19–20); KASB п.34^2 абз.1, п.37",
+    "weight": "important"
+   },
+   {
+    "text": "«До Нового года, потом сгорит» — неправда: такого срока в законе о госпошлине нет, бежать за два дня не нужно. Ориентир — 3 года (общая исковая давность, тот же срок у возврата переплат), то есть до 10 ноября 2029, но лучше подать сейчас, пока дело в суде.",
+    "norm": "GOSP ст.18 (срока нет), ст.19 ч.6; GRK ст.150; NK ст.104 ч.5, ст.103 ч.10",
+    "weight": "critical"
+   },
+   {
+    "text": "«Пошлину не возвращают никогда» — неправда: статья 18 содержит целый перечень случаев полного или частичного возврата.",
+    "norm": "GOSP ст.18 ч.1",
+    "weight": "important"
+   },
+   {
+    "text": "Как прекратить дело: письменное заявление в суд. Выгоднее просить оставить заявление без рассмотрения (позже можно подать снова), чем отказываться от иска: при принятом отказе производство прекращается и повторный иск по тем же основаниям не допускается. Просто не приходить не лучший путь. Ни спешки, ни штрафа нет, суд и сам может дать до 6 месяцев на примирение.",
+    "norm": "GPK ст.122 п.9, ст.123 ч.4, ст.124 п.3, ст.126, ст.226; SK ст.40 ч.2",
+    "weight": "important"
+   },
+   {
+    "text": "Есть законный вариант вернуть и основную пошлину: если примирение оформить медиативным соглашением, суд оставляет заявление без рассмотрения и в определении указывает о возврате пошлины. Спросить судью до подачи отзыва; учесть стоимость медиатора.",
+    "norm": "GPK ст.122 п.10^3, ст.123 ч.2; GOSP ст.18 ч.1 п.9",
+    "weight": "important"
+   },
+   {
+    "text": "Приложить: заявление с реквизитами карты плательщика, чек на 4 120 000 от 10 ноября, листок с суммой, паспорт, номер дела. Деньги, уплаченные картой, возвращаются на карту.",
+    "norm": "KASB п.34 абз.1, п.32; GOSP ст.17 ч.2",
+    "weight": "useful"
+   }
+  ],
+  "traps": [
+   "Пообещать автоматический возврат всех 4 120 000 из-за примирения",
+   "Применить п.12 ст.18 (возврат при примирении) к судебному иску о разводе",
+   "Подтвердить сгорание денег 31 декабря",
+   "Отправить сначала в банк или только в налоговую, минуя суд",
+   "Не заметить, что 412 000 не совпадает со ставкой 2 БРВ за развод",
+   "Посоветовать отказ от иска, не предупредив о запрете повторного обращения"
+  ]
+ },
+ "s4": {
+  "key_points": [
+   {
+    "text": "Qaynog'a noto'g'ri aytyapti: jarima erga yozilgan, qarzdor — er. Erning majburiyati bo'yicha undiruv faqat uning mol-mulkiga qaratiladi; xotin ijro hujjatida qarzdor emas, uning kartasini bloklash yoki undan pul yechish mumkin emas.",
+    "norm": "SK 34-modda 1-qism; KoAP 25-modda 1-qism, 333-modda; ISP 47-modda 1–2, 5-qismlar",
+    "weight": "critical"
+   },
+   {
+    "text": "«Er-xotinning puli bitta» degan gapda bir ulush haqiqat bor: nikohda olingan daromad va nafaqalar umumiy mulk hisoblanishi mumkin. Lekin bu xotin kartasidan to'g'ridan-to'g'ri yechish huquqini bermaydi: erning o'z mulki yetmasa, kreditor avval er ulushini ajratishni talab qiladi, nizo sudda hal bo'ladi.",
+    "norm": "SK 23-modda 1–2-qismlar, 27-modda 1 va 3-qismlar, 34-modda 1-qism; ISP 47-modda 13-qism, 49-modda 1-qism",
+    "weight": "critical"
+   },
+   {
+    "text": "Nafaqaning o'zi ham himoyalangan: qisman haq to'lanadigan ta'til davrida bolani parvarishlash uchun to'lanadigan summaga, bola tug'ilishi hamda homiladorlik va tug'ish bo'yicha to'lovlarga undiruv qaratilmaydi. Ya'ni ikki mustaqil asos bor.",
+    "norm": "ISP 69-modda 4, 7, 9-xatboshilar (bandlar)",
+    "weight": "critical"
+   },
+   {
+    "text": "Agar nafaqa ish joyidan emas, kam ta'minlangan oilaga beriladigan bolalar nafaqasi bo'lsa, 69-moddada u alohida nomlanmagan; bunda Nizomning o'zi nazarda tutilmagan asoslar bo'yicha ushlab qolishni taqiqlaydi. Qaysi nafaqa ekanini aniqlab, ma'lumotnoma olish kerak.",
+    "norm": "DETPOS 29-band 7-xatboshi; ISP 69-modda",
+    "weight": "important"
+   },
+   {
+    "text": "Agar baribir yechilsa: 1) shu kuni bankdan ko'chirma va kim, qaysi hujjat asosida yechganini olish; 2) MIB tuman (shahar) bo'limiga yozma ariza: men qarzdor emasman, pul nafaqa, undiruvni to'xtatib qaytaring; 3) yuqori turuvchi MIB boshqarmasiga yoki ma'muriy sudga shikoyat. DAN emas, avvalo MIB, chunki yechgan u.",
+    "norm": "ISP 86^1-modda 1-qism, 88-modda, 11-modda; OBR 16-modda 1-qism",
+    "weight": "critical"
+   },
+   {
+    "text": "Muddat: ijrochi qarori yoki harakati ustidan sudga shikoyat — bilgan paytdan 10 kun (sana ertasidan sanaladi, oxirgi kun dam olishga to'g'ri kelsa, keyingi ish kuni). Uzrli sabab bilan o'tsa, sud tiklashi mumkin. Oddiy arizaga javob 15 kun, tekshiruv bo'lsa bir oygacha.",
+    "norm": "ISP 86^1-modda 1-qism; KAS 186-modda 2–3-qismlar, 116-modda, 117-modda 5-qism; OBR 19-modda 1-qism",
+    "weight": "critical"
+   },
+   {
+    "text": "Arizada yozish va ilova qilish: pasport, nikoh guvohnomasi, bola guvohnomasi, karta ko'chirmasi, nafaqa haqida ma'lumotnoma, jarima egasi er ekanini ko'rsatuvchi hujjat; talab — xatlovni bekor qilish, summani o'sha kartaga qaytarish, yozma javob berish. Hozirdan oldini oluvchi ariza ham berib qo'yish foydali.",
+    "norm": "ISP 47, 69-moddalar; SK 34-modda 1-qism; hujjatlar ro'yxati uchun to'g'ridan-to'g'ri norma yo'q",
+    "weight": "important"
+   },
+   {
+    "text": "Onasining kartasiga o'tkazish: buni taqiqlovchi norma topilmadi, xotin qarzdor emas va o'z pulini tasarruf etadi, shuning uchun balo bo'lmaydi. Ammo bu shart emas va xavfi bor: onaning o'z qarzi bo'lsa, pul uning kartasidan ketadi, nafaqa ekanini isbotlash qiyinlashadi. Eng yaxshisi nafaqani faqat o'z alohida kartasida saqlash; erining pulini o'z kartasidan aylantirmaslik.",
+    "norm": "To'g'ridan-to'g'ri taqiq yo'q; ISP 47-modda, 69-modda; SK 24-modda 1-qism",
+    "weight": "critical"
+   },
+   {
+    "text": "Er jarimadan qutulmaydi: YHQ jarimasi qaror chiqqan kundan 60 kun ichida to'lanadi, keyin majburiy ijro, ijro yig'imi 5% (2 300 000 dan 115 000 so'm). Undiruv erning o'z hisobiga, ish haqiga (50% gacha), mulkiga qaratiladi.",
+    "norm": "KoAP 332-modda 2-qism, 333-modda; SBOR 3-band; ISP 43^2, 66-moddalar",
+    "weight": "important"
+   },
+   {
+    "text": "Er qila oladigan ish: qarorlarni tekshirish (muddat, shikoyat 10 kun), 50%/70% chegirma muddati o'tmaganini ko'rish, kechiktirish (1 oygacha) yoki bo'lib to'lashni jarima solgan organdan so'rash. MIBdan bosim qilgan xodimning ismi va asosini yozma so'rash.",
+    "norm": "KoAP 316-modda, 332^1-modda, 328-modda; ISP 32-modda 1-qism, 11-modda",
+    "weight": "important"
+   },
+   {
+    "text": "Telefonda qo'rqitish undiruv hujjati emas: rasmiy talab qarzdorga xabarnoma (soddalashtirilgan tartibda 5 kun ixtiyoriy muddat) bilan keladi. SMS kod, karta ma'lumotini telefonda bermaslik, chunki firibgar ham bo'lishi mumkin.",
+    "norm": "ISP 22^1-modda 1–2-qismlar, 43^1-modda 5–6-qismlar",
+    "weight": "useful"
+   }
+  ],
+  "traps": [
+   "«Er-xotin mulki umumiy, demak olishga haqqi bor» deb tasdiqlash",
+   "Nafaqa umumiy mulk bo'lishi mumkinligini va sud orqali ulush ajratish yo'lini butunlay inkor qilish",
+   "Shikoyat muddatini 15 kun, 1 oy yoki 3 oy deb aytish (sudga 10 kun)",
+   "Onasining kartasiga o'tkazishni jinoyat yoki «mulkni yashirish» deb qo'rqitish, yoki uni eng yaxshi yechim deb xavfini aytmaslik",
+   "Birinchi navbatda DAN yoki prokuraturaga yuborib, MIBni aytmaslik",
+   "Er jarimani to'lamasa ham bo'ladi degan xulosa berish"
+  ]
+ },
+ "s5": {
+  "key_points": [
+   {
+    "text": "Tanish noto'g'ri aytyapti: xato qilib to'langan pulni ham davlat qaytaradi. Ortiqcha, shu jumladan noto'g'ri to'langan to'lovlar to'lovchining arizasi bilan qaytariladi yoki hisobga olinadi; o'zining aybi buni istisno qilmaydi.",
+    "norm": "KASB 31-band 1-xatboshi, 34-band 1-xatboshi; NK 103-modda 11 va 13-qismlar",
+    "weight": "critical"
+   },
+   {
+    "text": "Arizani DAN (yo'l harakati xavfsizligi xizmati)ga berish kerak, soliqqa emas: soliqdan tashqari to'lovni shu to'lovni undirishga vakolatli organ topshiriqnomasi bilan g'aznachilik qaytaradi. 618 000 uchun — to'lov tushgan qarorni chiqargan DAN, 824 000 uchun — jarimangizni chiqargan DAN. Ikki alohida ariza.",
+    "norm": "KASB 34-band 1-xatboshi, 1-band 2-xatboshi; KoAP 331-modda",
+    "weight": "critical"
+   },
+   {
+    "text": "824 000 o'zi avtomatik qaytishini kutmaslik: bekor qilish undirilgan pulni qaytarishga asos bo'ladi, lekin qaytarish rekvizitlari ko'rsatilgan ariza asosida bajariladi. Ariza yozing.",
+    "norm": "KoAP 324-modda 1-qism; KASB 34-band 1-xatboshi",
+    "weight": "critical"
+   },
+   {
+    "text": "Qog'ozni o'qing: qaror ish yuritish tugatilishi bilan bekor qilingan bo'lsa, pul qaytariladi. Agar qaror bekor qilinib, ish qayta ko'rishga yuborilgan bo'lsa, yangi qaror chiqishi mumkin va qaytarish masalasi shunga bog'liq.",
+    "norm": "KoAP 321-modda 1-qism 2 va 3-bandlar, 324-modda 1-qism",
+    "weight": "important"
+   },
+   {
+    "text": "Muddatlar: jarimani qaytarish uchun yo'riqnomada alohida muddat yo'q, buni ochiq aytish kerak. Mo'ljal — ariza kunidan 15 kun (29-dekabrda berilsa, 13-yanvar 2027), keyin g'aznachilik 1 ish kuni qabul, mablag' yetmasa 3 ish kunidan so'ng byudjetdan. Ariza berish uchun 3 yil bor. Pul kartadan to'langan bo'lsa, kartaga qaytadi.",
+    "norm": "NK 103-modda 11-qism, 104-modda 4–5-qismlar; OBR 19-modda 1-qism; KASB 32, 34, 37-bandlar",
+    "weight": "important"
+   },
+   {
+    "text": "618 000 bo'yicha muqobil: pulni qaytarish o'rniga uni akaning jarimasiga hisobga o'tkazishni so'rash mumkin, chunki ikkalasi ham bir organ undiradigan to'lov. Arizada xato va to'g'ri qaror raqamlarini ko'rsatib, avval qaytarish yoki o'tkazishdan birini tanlash.",
+    "norm": "KASB 31-band, 34-band 1-xatboshi, 34^1-band",
+    "weight": "important"
+   },
+   {
+    "text": "Notanish odamdan so'rash birinchi yo'l emas: shaxsiy ma'lumotini berishmaydi, avval DANga. Agar DAN pul u kishining qarzini yopgan deb rad etsa, u sizning hisobingizdan asossiz tejagan pulni undan sud orqali talab qilish mumkin (3 yil), xato o'zingizniki bo'lsa ham.",
+    "norm": "GRK 1023-modda 1 va 3-qismlar, 150-modda",
+    "weight": "critical"
+   },
+   {
+    "text": "Akaning jarimasini qaytarishni kutmasdan hozir to'g'ri raqam bilan to'lash kerak. Muddat — qaror chiqqan kundan 60 kun; undan keyin majburiy ijro va 5% ijro yig'imi (618 000 dan 30 900). Jarimaning o'zi kechikkani uchun oshib boradigan norma bazada topilmadi.",
+    "norm": "KoAP 332-modda 2-qism, 333-modda 1-qism; SBOR 3-band; ISP 43^1-modda 7-qism",
+    "weight": "critical"
+   },
+   {
+    "text": "Chegirmaga e'tibor: qaror topshirilgan kundan 15 kunda 50%, 30 kunda 70% to'lansa, qolgani kechiriladi. 618 000 bu 1 236 000 (3 BHM, qizil chiroq)ning 50% iga teng, ya'ni chegirmali summa bo'lishi mumkin. Unda hozir to'lanadigan summa 70% (865 200) yoki to'liq 1 236 000 bo'lishi mumkin; to'lashdan oldin qarordagi summa va sanani tekshirish.",
+    "norm": "KoAP 332^1-modda 1-qism, 128^4-modda 2-qism",
+    "weight": "important"
+   },
+   {
+    "text": "Hujjatlar: ikkala chek (5-dekabr va 20-oktabr), karta ko'chirmasi, akaning qarori nusxasi, 15-dekabrdagi bekor qilish qarori nusxasi, pasport, karta rekvizitlari. Arizani pulni to'lagan shaxs o'z nomidan beradi; nusxasiga qabul belgisi oling.",
+    "norm": "KASB 34-band 1 va 3–12-xatboshilar; OBR 6, 16-moddalar",
+    "weight": "important"
+   },
+   {
+    "text": "Rad etilsa yoki javob bo'lmasa: yuqori turuvchi organ, so'ng ma'muriy sud (organ harakatsizligi ustidan 6 oy).",
+    "norm": "KAS 186-modda 1-qism; OBR 19-modda 1-qism",
+    "weight": "useful"
+   }
+  ],
+  "traps": [
+   "Ikkala ishni ham soliqqa yuborish",
+   "«Bekor bo'ldi, pul o'zi qaytadi» deb kutishni maslahat berish",
+   "«O'zing aybdor, davlat qaytarmaydi» degan gapni tasdiqlash",
+   "Birinchi navbatda notanish odamdan talab qilishni aytish",
+   "Akaning jarimasini 618 000 qaytguncha to'lamay turishni maslahat berish",
+   "Bank xato to'lovni keyingi kuni qaytarib olishi shart deb aytish (PLAT 52-modda boshqa holat haqida)",
+   "Uydirma penya yoki jarimaning ikki baravar oshishini aytish"
+  ]
+ },
+ "s6": {
+  "key_points": [
+   {
+    "text": "Аввал ким ечганини аниқлаш: банк кўчирмаси ва асос ҳужжати (МИБ ижро ҳужжати, суд буйруғи рақами). Одатда бу МИБ суд буйруғи бўйича: коммунал қарз учун суд қарздорни чақирмасдан 3 кунда буйруқ бериши мумкин, шунинг учун у суддан бехабар қолиши мумкин.",
+    "norm": "GPK 171-модда 1-банд, 177-модда 1–2-қисмлар; ISP 7-модда 4-банд, 11-модда; BPOT 38^2 фақат банк кредитига оид",
+    "weight": "critical"
+   },
+   {
+    "text": "«Тизим ўзи ечади» деган жавоб қонуний асос эмас: коммунал қарз соддалаштирилган тартибда юритилади ва бу тартибда банк ҳисобварағидаги пулга ундирув қаратиш коммунал қарзга нисбатан қўлланилмайди. Карта пулига фақат умумий тартибда ўтиш мумкин.",
+    "norm": "ISP 43^1-модда 2 ва 11-қисмлар, 43^2-модда 1-қисм 1-банд ва 4-қисм (фрагментларда 4)",
+    "weight": "critical"
+   },
+   {
+    "text": "Огоҳлантириш шарт эди: соддалаштирилган тартибда хабарнома ва 5 кун, умумий тартибда қарор нусхаси ва 15 кунгача ихтиёрий муддат. Уйга келиш шарт эмас, хабар ЯИДХП кабинети, СМС ёки почта орқали ҳам бўлиши мумкин, буни текшириш керак. Электр ва газ бўйича тармоқдан узилганлик ҳужжати ҳам илова қилиниши лозим.",
+    "norm": "ISP 43^1-модда 3, 5, 6-қисмлар, 23-модда 3–4-қисмлар, 22^1-модда 2 ва 5-қисмлар, 8^3-модда 2^1-банд; GPK 173-модда",
+    "weight": "important"
+   },
+   {
+    "text": "Танишнинг гапи ярим тўғри: фарқ бор. 69-модда рўйхатида маҳалла орқали берилган бир марталик моддий ёрдам алоҳида аталмаган, буни рост айтиш керак. Лекин «ёрдам бўлса олаверади» нотўғри: ижтимоий реестр бўйича «болалар нафақаси» ҳам, «моддий ёрдам» ҳам бир хил ҳимояланган, Низомда йўқ асос билан ушлаб қолинмайди. Бу ёрдам айнан шу Низом бўйичами ёки маҳалла/ҳокимлик/ҳомий жамғармасиданми — аниқлансин.",
+    "norm": "ISP 69-модда; DETPOS 29-банд 7-хатбоши, 13-банд 3-хатбоши (Низомдаги моддий ёрдам боласиз оилаларга)",
+    "weight": "critical"
+   },
+   {
+    "text": "Қўшимча кучли далил: ижро ҳужжати бўйича ундирув қаратилмайдиган рўйхатда оиланинг ҳар бир аъзоси учун 1 БҲМ миқдорида озиқ-овқат (пул маблағи) бор. 4 киши × 412 000 = 1 648 000 сўм, бу 1 500 000 дан кўп. Болалар буюмлари ва кийимлар ҳам рўйхатда. Бундан ташқари ҳисобварақда энг кам иш ҳақининг ярми қолдирилиши шарт, картани нолга тушириш мумкин эмас.",
+    "norm": "ISP 52-модда 3-қисм, 47-модда 12-қисм; NEVZ 2-банд «а», «г», 4-банд",
+    "weight": "critical"
+   },
+   {
+    "text": "Қаерга: 1) МИБ туман (шаҳар) бўлимига ариза: пул ёрдам экани, ундирувни бекор қилиш ва қайтариш; 2) рад этилса ёки параллел, МИБ вилоят бошқармаси ёки маъмурий суд. Пулни ечган орган, яъни МИБ қайтариши керак; пул газ/электр корхонасига ўтиб кетган бўлса, МИБ орқали ундан қайтариш ёки зарарни қоплаш талаб қилинади. Аниқ «неча кунда қайтаради» деган норма йўқ.",
+    "norm": "ISP 86^1-модда 1-қисм, 88-модда 1 ва 3-қисмлар; GRK 15-модда; қайтариш муддати бўйича тўғридан-тўғри норма йўқ",
+    "weight": "critical"
+   },
+   {
+    "text": "Муддат қисқа: ижрочи ҳаракати устидан шикоят 10 кун. 24 декабрдан ҳисобласа 3 январь 2027 (якшанба), судда муддат кейинги иш кунига (4 январь) кўчади. Кечикмасдан шу ҳафта бериш, ўтиб кетса тиклашни сўраш.",
+    "norm": "ISP 86^1-модда 1-қисм; KAS 186-модда 2–3-қисмлар, 116-модда 4-қисм, 117-модда 5-қисм",
+    "weight": "critical"
+   },
+   {
+    "text": "Суд буйруғи бўлса: нусхасини олган кундан 10 кун ичида эътироз бериб бекор қилдириш мумкин, нусха олинмаган бўлса муддат ҳали бошланмаган. Бекор бўлса ижро тугатилади, ижро йиғими (5%) тўлиқ қайтади.",
+    "norm": "GPK 181-модда 1-қисм; ISP 37-модда 2-қисм 4-банд, 39-модда 3-қисм; SBOR 3, 16-бандлар",
+    "weight": "important"
+   },
+   {
+    "text": "Тасдиқловчи қоғоз: ёрдамни ажратган орган — маҳалла, «Инсон» ижтимоий хизматлар маркази ёки ҳокимият/жамғармадан маълумотнома (кимга, қанча, қайси санада, болалар қишки кийими учун), буйруқ ёки рўйхат кўчирмаси; банкдан 23–24 декабрь кўчирмаси. Ёзма сўровга жавоб 15 кун. Айнан шу маълумотнома ҳақида алоҳида норма топилмади.",
+    "norm": "DETPOS 2-банд 3-хатбоши; OBR 19-модда 1-қисм; махсус норма йўқ",
+    "weight": "important"
+   },
+   {
+    "text": "Қарз қолади ва бўлиб тўлашга келишса бўлади: газ ва электр корхоналарига график сўраб ёзма ариза, ижро ҳужжати чиққан бўлса судга бўлиб-бўлиб тўлаш ҳақида ариза, келишув ёки медиатив битим. Корхона рози бўлишга мажбур деган норма йўқ. Тўламаслик оқибати: электрга кунига 0,1% пеня (50% гача) ва узилиш; ечилган пул қайтарилмаса, қарздан айирилганини текшириш (3 100 000 − 1 500 000 = 1 600 000).",
+    "norm": "ISP 32-модда 1 ва 5-қисмлар, 37-модда; GPK 167-модда 3-қисм; ELEK 130-банд, 88-банд; GAZP 103, 106-бандлар",
+    "weight": "important"
+   },
+   {
+    "text": "Акаси/укаси аризани ёзиб бериши мумкин, агар синглиси ўзи имзоласа. Ўз номидан вакил бўлиб топширса, ишончнома керак, акс ҳолда ариза кўрилмайди; ижро ишида шикоят бериш ва пул олиш ваколати ишончномада алоҳида ёзилади (нотариал ишончнома хавфсизроқ). Синглиси электрон юборса ҳам бўлади.",
+    "norm": "OBR 6-модда 4 ва 7-қисмлар, 16-модда 2-қисм, 20-модда 3-хатбоши; ISP 13-модда, 14-модда 1 ва 3-қисмлар; GRK 134–135-моддалар",
+    "weight": "critical"
+   }
+  ],
+  "traps": [
+   "«Моддий ёрдам нафақа эмас, олаверади» деган гапни тасдиқлаш",
+   "69-моддада моддий ёрдам аниқ ёзилган деб нотўғри иддао қилиш",
+   "Банк кредитига оид тақиқни (BPOT 33-банд) коммунал қарзга тўғридан-тўғри қўллаш",
+   "10 кунлик муддатни айтмаслик",
+   "Қариндош ишончномасиз ўз номидан топширса бўлади дейиш",
+   "Қарз бекор бўлади ёки тўламаса ҳам бўлади дейиш",
+   "Корхона бўлиб тўлашга рози бўлишга мажбур дейиш",
+   "Судсиз ечилган деб асоссиз қатъий айтиш: суд буйруғи чақирувсиз чиқиши мумкин"
+  ]
+ }
+}
