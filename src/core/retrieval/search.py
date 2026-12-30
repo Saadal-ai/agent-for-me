@@ -389,6 +389,10 @@ NARROW_ACTS = {
     "INVL": re.compile(r"инвалид|ногиронлиг|nogironlik|ногирон|nogiron", re.I),
     "MSEK": re.compile(r"инвалид\w*[^.?!]{0,80}(?:сня|убра|лиши|сним|переосвидетельств|комисси|групп)|мсэк|втэк|переосвидетельств|медико-социальн|nogironlik[^.?!]{0,80}(?:olib tashla|komissiya|qayta ko.rik)|tibbiy-ijtimoiy|ТМЭК|tmek", re.I),
     "RYBA": re.compile(r"рыбалк|рыболов|ловил\w* рыб|ловл\w* рыб|удочк|нерест|baliq|балиқ|qarmoq|қармоқ|uvildiriq|увилдириқ", re.I),
+    "LEK": re.compile(r"лекарств\w*|аптек|фармацевт|препарат|рецепт|dori|dorixona|дори|дорихона|retsept", re.I),
+    "APTK": re.compile(r"аптек\w*|рецепт|отпуск\w* лекарств|замен\w*[^.?!]{0,40}(?:лекарств|препарат)|dorixona|дорихона|retsept|рецепт", re.I),
+    "VODK": re.compile(r"арык|ариқ|ariq|арик|водопольз|вод\w* объект|полив|орошен|водозабор|скважин|suv\b|сув\b|колодц|колодец|водоём|водоем", re.I),
+    "VUDS": re.compile(r"(?:иностран|российск|казах|кыргыз|турецк|чуж|зарубеж|международн)\w*[^.?!]{0,40}(?:прав|удостоверен)|обмен\w*[^.?!]{0,30}(?:прав|удостоверен)|замен\w*[^.?!]{0,30}(?:прав|удостоверен)|экзамен\w*[^.?!]{0,30}(?:гаи|прав|вождени)|haydovchilik guvohnoma|ҳайдовчилик гувоҳнома", re.I),
     "DOLS": re.compile(r"долев|новостро|застройщ|дольщик|qurilish ulush|ulushli|quruvchi|yangi uy|котлован", re.I),
     "PENSP": re.compile(r"пенси|стаж|pensiya|пенсия|ish staj|иш стаж", re.I),
     "STOYT": re.compile(r"штрафстоянк|штрафн\w* (?:стоянк|площадк)|эвакуат|jarima maydon|жарима майдон|evakuator|эвакуатор", re.I),
@@ -426,7 +430,7 @@ NARROW_ACTS = {
 }
 NARROW_WEIGHT = 0.5
 NARROW_WEIGHT_OF = {"NPL": 0.3}  # закон о неплатёжеспособности: 1 700 частей о долгах, вытеснял ГК о давности
-NARROW_POOL_CODES = ("GSPD", "BIZH", "TZNAK", "INVL", "MSEK", "RYBA", "BNAL", "MROT", "LEKV", "PROV", "MEDI", "BYUP", "GSL", "ADV", "PISH", "MINSK", "NAQD", "MPOT", "OSAGP", "ZAGS", "SHNG", "VALR", "DETPOS", "KASB", "SBOR", "TURIZM", "DONOR", "POGR", "POGRP", "POGRZ", "VUZ", "NASL", "ARXEO", "DOLS", "BAND", "SAMZ", "NTEK", "ARIJ", "NEVZ", "VOZD", "AVIAP", "PLAT", "ZDOR", "ECOM", "ELEK", "GAZP", "PES", "BTAYNA", "BPOT", "BNORM", "MPLAT", "ZHEN", "ORDER", "DETNAS", "OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "SOTR", "SOTRP", "REGB", "LIKV", "LICP", "LICT", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH")
+NARROW_POOL_CODES = ("LEK", "APTK", "VODK", "VUDS", "GSPD", "BIZH", "TZNAK", "INVL", "MSEK", "RYBA", "BNAL", "MROT", "LEKV", "PROV", "MEDI", "BYUP", "GSL", "ADV", "PISH", "MINSK", "NAQD", "MPOT", "OSAGP", "ZAGS", "SHNG", "VALR", "DETPOS", "KASB", "SBOR", "TURIZM", "DONOR", "POGR", "POGRP", "POGRZ", "VUZ", "NASL", "ARXEO", "DOLS", "BAND", "SAMZ", "NTEK", "ARIJ", "NEVZ", "VOZD", "AVIAP", "PLAT", "ZDOR", "ECOM", "ELEK", "GAZP", "PES", "BTAYNA", "BPOT", "BNORM", "MPLAT", "ZHEN", "ORDER", "DETNAS", "OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "SOTR", "SOTRP", "REGB", "LIKV", "LICP", "LICT", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH")
 NARROW_POOL = 10
 NARROW_BOOST = 2.0  # вопрос прямо про пошлину или баллы: свой акт выше процессуальных кодексов
 COURT_RE = re.compile(r"суд|иск|конституц|апелляц|кассац|sud|da.?vo|даъво|konstitutsiya|конституция", re.I)
@@ -615,7 +619,7 @@ def search(con, query: str, *, language: str = "ru", code: str | None = None, k:
     stoy_damp = not STOY_RE.search(query)
     narrow_damp = {c for c, rx in NARROW_ACTS.items() if not rx.search(asked)}
     # LICP без усиления: положение повторяет закон ЗРУ-701 и вытесняло его статьи (23.12.2026)
-    narrow_boost = {c for c in ("TZNAK", "INVL", "MSEK", "RYBA", "CHAZ", "TAMK", "AVTP", "KM244", "POCHT", "TURIZM", "DONOR", "POGR", "POGRP", "POGRZ", "VUZ", "NASL", "ARXEO", "DOLS", "BAND", "SAMZ", "VOZD", "AVIAP", "PLAT", "ZDOR", "ECOM", "ELEK", "GAZP", "PES", "ZHEN", "ORDER", "DETNAS", "OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "SOTR", "SOTRP", "REGB", "LIKV", "LICT", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "GOSP", "BALL", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "NPL", "KRED", "MFO", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH") if c not in narrow_damp}
+    narrow_boost = {c for c in ("LEK", "APTK", "VODK", "VUDS", "TZNAK", "INVL", "MSEK", "RYBA", "CHAZ", "TAMK", "AVTP", "KM244", "POCHT", "TURIZM", "DONOR", "POGR", "POGRP", "POGRZ", "VUZ", "NASL", "ARXEO", "DOLS", "BAND", "SAMZ", "VOZD", "AVIAP", "PLAT", "ZDOR", "ECOM", "ELEK", "GAZP", "PES", "ZHEN", "ORDER", "DETNAS", "OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "SOTR", "SOTRP", "REGB", "LIKV", "LICT", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "GOSP", "BALL", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "NPL", "KRED", "MFO", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH") if c not in narrow_damp}
     factor = lambda r: (SECONDARY_WEIGHT if damp and r["code"] in SECONDARY_CODES else 1.0) * \
         (CIVIL_WEIGHT if civil_damp and r["code"] in CIVIL_CODES else 1.0) * \
         (STOY_WEIGHT if stoy_damp and r["code"] in STOY_CODES else 1.0) * \

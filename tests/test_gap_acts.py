@@ -321,3 +321,17 @@ def test_fr22_gap_acts():
     assert ("MSEK", "60") in [(h["code"], h["article"]) for h in search(con, "отцу сняли инвалидность на переосвидетельствовании, как обжаловать", k=20)]
     assert ("KoAP", "90") in [(h["code"], h["article"]) for h in search(con, "ловил рыбу удочкой в нерест, инспектор забрал удочку", k=20)]
     assert "TZNAK" in [h["code"] for h in search(con, "другая фирма зарегистрировала моё название как товарный знак", k=20)]
+
+
+def test_fr23_gap_acts():
+    from src.core.knowledge import store
+    from src.core.retrieval.search import search
+    from src.core.verifier.citations import check_answer
+    con = store.connect()
+    if not store.get_part(con, "VUDS", "76", language="ru") or not store.get_part(con, "VODK", "1", language="ru"):
+        pytest.skip("акты fr23 не загружены")
+    r = check_answer(con, "[ЗЛС ст. 13 ч. 1], [ПРЛС п. 27 ч. 1], [ВодК ст. 1 ч. 1], [ПВУ п. 76 ч. 1]")
+    assert r.ok, r.errors
+    assert "VUDS" in [h["code"] for h in search(con, "переехал из России, можно ли ездить по российским правам, как обменять", k=20)]
+    assert "VODK" in [h["code"] for h in search(con, "сосед перекрыл арык, вода не доходит до моего огорода", k=20)]
+    assert {"LEK", "APTK"} & {h["code"] for h in search(con, "в аптеке без спроса заменили лекарство по рецепту на дешёвый аналог", k=20)}
