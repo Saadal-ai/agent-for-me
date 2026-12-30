@@ -99,3 +99,16 @@ def test_apply_reloads_future_editions(tmp_path, monkeypatch):
     meta = {"act_id": "1", "title": "t", "source_url": "u", "fetched_at": "t", "future_changes": "05.02.2027,01.01.2028"}
     cu._apply(con, {"code": "X"}, "ru", [frag], meta, tmp_path)
     assert seen == [["05.02.2027", "01.01.2028"]]
+
+
+def test_drug_law_is_current_edition():
+    """2229 на lex.uz это редакция до 2016 года, там о рознице говорит ст. 13."""
+    import pytest
+    from src.core.knowledge import store
+    db = ROOT / store.DEFAULT_DB
+    if not db.exists():
+        pytest.skip("нет базы законов")
+    rows = store.get_part(store.connect(db), "LEK", "20", 1)
+    if not rows:
+        pytest.skip("LEK не загружен")
+    assert "только аптеками" in rows[0]["text"]
