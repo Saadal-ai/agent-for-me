@@ -101,3 +101,19 @@ def test_business_guarantees_are_current_edition(con):
         pytest.skip("GSPD не загружен")
     text = " ".join(r[0] for r in con.execute("select text from fragments where code='GSPD' and article='39' and language='ru'"))
     assert "Анализ риска" in text and "первых трех лет" not in text
+
+
+def test_loader_rejects_replaced_edition():
+    """lex.uz помечает страницу прежней редакции; действующий текст лежит в законе, который её утвердил."""
+    from scripts.load_lexuz import REPLACED_RE
+    assert REPLACED_RE.search('<div class="act_warning">\n   Акт изложен в новой редакции\n </div>')
+    assert REPLACED_RE.search('<div class="act_warning"> Ҳужжат янги таҳрирда қабул қилинган</div>')
+    assert not REPLACED_RE.search("<p>Акт изложен в новой редакции</p>")
+
+
+def test_appeals_law_is_current_edition(con):
+    if ("OBR", "ru") not in store.loaded_acts(con):
+        pytest.skip("OBR не загружен")
+    row = con.execute("select text from fragments where code='OBR' and article='28' and part=1 and language='ru'").fetchone()
+    assert row and "пятнадцати дней" in row[0]
+    assert check_answer(con, "Срок [ЗОО ст. 28 ч. 1] [T1] и [ЗОО 28-модда 1-қисм (uz)] [T1].").ok
