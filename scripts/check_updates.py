@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import sys
 import time
 import urllib.parse
@@ -28,7 +29,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import yaml  # noqa: E402
 
-from load_lexuz import RAW, export_markdown, load_pages  # noqa: E402
+from load_lexuz import RAW, export_markdown, load_future, load_pages  # noqa: E402
 from src.core.knowledge import store  # noqa: E402
 from src.core.knowledge.normalize import normalize  # noqa: E402
 
@@ -72,12 +73,48 @@ def pending_status(pending: list[dict], texts: dict[tuple[str, str], str]) -> li
     return out
 
 
+def changed_parts(con, code: str, lang: str, frags) -> set[tuple[str, str, str, str]]:
+    """(код, язык, статья, часть), где под тем же номером теперь другой текст: правка или сдвиг нумерации.
+    Часть "" означает статью целиком (для ссылок без номера части)."""
+    old = {(a, str(p)): t for a, p, t in con.execute(
+        "SELECT article, part, text FROM fragments WHERE code=? AND language=?", (code, lang))}
+    new = {(f.article, str(f.part)): f.text for f in frags}
+    diff = {k for k in old if new.get(k) != old[k]}
+    return {(code, lang, a, p) for a, p in diff} | {(code, lang, a, "") for a, _ in diff}
+
+
+def affected_answers(con, changed: set[tuple[str, str, str, str]], root: Path = ROOT) -> list[str]:
+    """Готовые ответы и приёмы, где есть ссылка на изменившуюся часть: их надо сверить с новым текстом."""
+    from src.core.verifier.citations import check_answer
+    out = []
+    for path in sorted([*(root / "outbox").rglob("*.md"), *(root / "agents/legal/playbooks").glob("*.md")]):
+        hits = sorted({f"{c['code']} {c['article']}" + (f" ч. {c['part']}" if c["part"] else "")
+                       for c in check_answer(con, path.read_text("utf-8")).citations
+                       if not c["future"] and (c["code"], c["language"], c["article"], str(c["part"] or "")) in changed})
+        if hits:
+            out.append(f"{path.relative_to(root).as_posix()}: {', '.join(hits)}")
+    return out
+
+
+def _apply(con, act: dict, lang: str, frags, meta: dict, raw_dir: Path) -> None:
+    """Перезагрузить акт: текст, страницы в data/raw и будущие редакции (replace_act стирает прежние)."""
+    store.replace_act(con, act["code"], lang, [f.to_dict() for f in frags], meta)
+    export_markdown(act["code"], lang, frags, act.get("structure", "articles"))
+    if raw_dir != RAW:
+        for src in raw_dir.glob(f"{act['code']}_{lang}*.*"):
+            shutil.copy2(src, RAW / src.name)
+    dates = [d for d in (meta.get("future_changes") or "").split(",") if d]
+    if dates:
+        load_future(con, act, lang, frags, dates)
+
+
 def run(codes: set[str] | None, *, from_raw: bool, apply: bool, raw_dir: Path = CHECK_DIR,
         root: Path = ROOT) -> tuple[str, dict]:
     cfg = yaml.safe_load((root / "agents/legal/sources.yaml").read_text("utf-8"))
     con = store.connect(root / store.DEFAULT_DB)
     lines, summary = [f"# Проверка lex.uz {date.today():%d.%m.%Y}", ""], {"changed": [], "errors": [], "future": []}
     texts: dict[tuple[str, str], str] = {}
+    touched: set[tuple[str, str, str, str]] = set()
     for act in cfg["acts"]:
         if codes and act["code"] not in codes:
             continue
@@ -105,14 +142,14 @@ def run(codes: set[str] | None, *, from_raw: bool, apply: bool, raw_dir: Path = 
                 summary["changed"].append(name)
             elif d["changed"] or d["added"] or d["removed"]:
                 summary["changed"].append(name)
+                touched |= changed_parts(con, act["code"], lang, frags)
                 part = []
                 for key, title in (("changed", "изменены"), ("added", "новые"), ("removed", "исчезли")):
                     if d[key]:
                         part.append(f"{title}: {', '.join(d[key][:30])}" + (" …" if len(d[key]) > 30 else ""))
                 lines.append(f"- {name}: " + "; ".join(part))
                 if apply:
-                    store.replace_act(con, act["code"], lang, [f.to_dict() for f in frags], meta)
-                    export_markdown(act["code"], lang, frags, act.get("structure", "articles"))
+                    _apply(con, act, lang, frags, meta, raw_dir)
                     lines.append(f"  перезагружено в базу ({len(frags)} частей)")
             else:
                 lines.append(f"- {name}: без изменений")
@@ -124,6 +161,8 @@ def run(codes: set[str] | None, *, from_raw: bool, apply: bool, raw_dir: Path = 
     if done:
         lines += ["", "## Ожидаемые изменения уже внесены"] + [f"- {x}" for x in done]
     summary["pending_done"] = done
+    if touched and (hit := affected_answers(con, touched, root)):
+        lines += ["", "## Ответы и приёмы со ссылкой на изменившиеся статьи (сверить с новым текстом)"] + [f"- {x}" for x in hit]
     if summary["changed"] and not apply:
         lines += ["", "Перезагрузить изменившиеся: `python -X utf8 scripts/check_updates.py --apply` "
                       "(или scripts/load_lexuz.py --code КОД), затем прогнать тесты и эталоны."]
@@ -206,6 +245,9 @@ def main() -> int:
     report, summary = run(set(a.code) if a.code else None, from_raw=a.from_raw, apply=a.apply)
     save_report(report, summary)
     print(report)
+    if a.apply and summary["changed"]:  # связи между актами и векторы поиска по новому тексту
+        import subprocess
+        subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts/load_lexuz.py"), "--missing"], check=False)
     if a.notify:
         notify(short_text(summary))
     return 0

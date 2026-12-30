@@ -65,7 +65,8 @@
 - {koap: "77^1", uk: "198^1", part: 1, when: repeat}
 - {koap: "99", parts: [13], uk: "229^3", part: 1, when: repeat}
 - {koap: "99", parts: [17], uk: "229^3", part: 3, when: repeat}
-- {koap: "159", parts: [5], uk: "229^3", part: 5, when: repeat, note: "речь о несущих конструкциях"}
+- {koap: "99", parts: [19], uk: "229^3", part: 5, when: repeat, note: "многоквартирный дом"}
+- {koap: "159", parts: [5], uk: "229^3", part: 7, when: repeat, note: "речь о несущих конструкциях"}
 - {koap: "101", parts: [1], uk: "185^2", part: 1, when: repeat}
 - {koap: "101", parts: [1], uk: "185^2", part: 3, when: other, note: "значительный ущерб, от 100 БРВ (УК терм. ч. 20); прошлое наказание не нужно"}
 - {koap: "111", uk: "202^1", part: 1, when: repeat, note: "животное погибло или изувечено"}
