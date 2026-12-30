@@ -55,3 +55,38 @@ def test_cash_export(con, q):
 
 def test_company_registration_is_not_cash_rules(con):
     assert [c["code"] for c in check_answer(con, "Есть [ПКМ66 п. 1 ч. 1] [T1].").citations] == ["REGB"]
+
+
+NEW_ACTS = [
+    ("BNAL", "2", "можно ли купить квартиру за наличные", "Есть [УП246 п. 2 ч. 7] [T1] и [ПФ246 2-банд 7-қисм (uz)] [T1]."),
+    ("BNAL", "2", "kvartirani naqd pulga sotib olsa bo'ladimi", "Есть [УП246 п. 2 ч. 9] [T1]."),
+    ("MROT", "3", "какая сейчас минимальная зарплата", "Есть [УП115 п. 3 ч. 4] [T1]."),
+    ("LEKV", "5", "сколько таблеток можно взять с собой за границу", "Есть [ПКМ191 п. 5 ч. 2] [T1]."),
+    ("BYUP", "9", "нет денег на адвоката, положен ли бесплатный", "Есть [ЗЮП ст. 9 ч. 2] [T1]."),
+    ("BYUP", "9", "бепул адвокат олиш мумкинми", "Есть [ЮЁҚ 9-модда 2-қисм (uz)] [T1]."),
+    ("PROV", "4", "пришли с проверкой в мой магазин, могу ли не пустить", "Есть [ПП374 п. 4 ч. 9] [T1]."),
+    ("MINSK", "53", "как исполнить решение нашего суда об алиментах в России", "Есть [МК93 ст. 53 ч. 1] [T1]."),
+    ("GSL", "13", "может ли госслужащий открыть бизнес", "Есть [ЗГГС ст. 13 ч. 4] [T1]."),
+    ("ADV", "7^1", "сколько дней дают на ответ на запрос адвоката", "Есть [ЗАдв ст. 7^1 ч. 2] [T1]."),
+    ("MEDI", "29^1", "как исполняется медиативное соглашение", "Есть [ЗМед ст. 29^1 ч. 1] [T1]."),
+    ("PISH", "14", "пеку торты дома на продажу, нужен ли сертификат и какие санитарные требования", "Есть [ЗПищ ст. 14 ч. 4] [T1]."),
+]
+
+
+@pytest.mark.parametrize("code,art,q,cite", NEW_ACTS)
+def test_acts_for_old_answers(con, code, art, q, cite):
+    if (code, "ru") not in store.loaded_acts(con):
+        pytest.skip(f"{code} не загружен")
+    assert (code, art) in {(h["code"], str(h["article"])) for h in search(con, q, k=15)}
+    res = check_answer(con, cite)
+    assert res.ok, res
+    assert {c["code"] for c in res.citations} == {code}
+
+
+def test_minsk_articles_match_in_both_languages(con):
+    """В русском тексте индекс «22^1» потерян, в узбекском ст. 57 подписана как 56."""
+    if ("MINSK", "uz") not in store.loaded_acts(con):
+        pytest.skip("MINSK не загружен")
+    arts = {l: {r[0] for r in con.execute("select distinct article from fragments where code='MINSK' and language=?", (l,))}
+            for l in ("ru", "uz")}
+    assert arts["ru"] == arts["uz"] and {"22^1", "57", "61^2"} <= arts["ru"]

@@ -32,6 +32,9 @@ ARTICLE_RES = [
 # 23.12.2026: в ЗРУ-1137 (ООО) у ст. 5 на lex.uz нет точки: «Статья 5 Фирменное наименование…». Только для блоков
 # класса «заголовок»: в обычном тексте «Статья 5 Закона…» это ссылка, а не начало статьи.
 HEADING_NO_DOT_RE = re.compile(r"^Статья\s+(\d+(?:\^\d+)?)\s+([А-ЯЁ].*)$")
+# 30.12.2026: в Минской конвенции заголовки статей стоят в блоках класса «подзаголовок», номер и название
+# разделены переносом строки, который пропадает: «Статья 5Порядок сношений».
+TREATY_HEADING_RE = re.compile(r"^(?:Статья\s+(\d+(?:\^\d+)?)|(\d+(?:\^\d+)?)\s*-\s*модда)\s*\.?\s*([А-ЯЁЎҚҒҲ].*)$")
 HEADING_LIKE_RE = re.compile(r"^(?:Статья|Article)\s+\d|^\d+(?:\^\d+)?\s*-?\s*(?:модда|modda)", re.I)
 CHAPTER_RE = re.compile(r"^(Глава|Раздел|Боб|Bob|Бўлим|Bo‘lim|Bo'lim|Chapter|Section)\b", re.I)
 
@@ -180,6 +183,13 @@ def parse_act(page_html: str, *, code: str, act_id: str, language: str, source_u
         art = match_article(text) if cls in HEADER_CLASSES | TEXT_CLASSES else None
         if not art and cls in HEADER_CLASSES and (m := HEADING_NO_DOT_RE.match(text)):
             art = m.group(1), m.group(2).strip()
+        if not art and cls == "TEXT_HEADER_DEFAULT" and (m := TREATY_HEADING_RE.match(text)):
+            num = m.group(1) or m.group(2)
+            if re.fullmatch(r"\d{3}", num):
+                num = f"{num[:2]}^{num[2]}"  # ru: «Статья 221» между 22 и 23, индекс потерян при вёрстке
+            elif cur_art is not None and num == cur_art[0]:
+                num = str(int(num) + 1)  # uz: ст. 57 подписана на lex.uz второй раз как 56
+            art = num, m.group(3).strip()
         if art:
             cur_art, part = art, 0
             continue
