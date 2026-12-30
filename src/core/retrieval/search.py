@@ -371,6 +371,7 @@ NARROW_ACTS = {
     "AVTP": re.compile(r"авторск|смежн.{0,5}прав|плагиат|пират|музык.{0,40}(?:кафе|ресторан|магазин|заведен)|фонограм|mualliflik|muallif huquq", re.I),
     "KM244": re.compile(r"беспошлин|без пошлин|лимит.{0,20}(?:ввоз|посылк|пошлин)|норм.{0,10}ввоз|bojsiz|божсиз|boj.{0,10}limit", re.I),
     "POCHT": re.compile(r"посылк.{0,60}(?:таможн|задерж|пошлин)|(?:таможн|пошлин).{0,60}посылк|почтов.{0,20}отправлен|курьерск.{0,20}отправлен|pochta.{0,30}boj|jo.natma", re.I),
+    "CHAZ": re.compile(r"агентств\w* (?:по )?(?:трудоустр|занятост)|частн\w* агентств|(?:работ|трудоустр)\w*[^.?!]{0,40}(?:за границ|за рубеж|в коре|в росси|в польш|в турц|в эмират|в германи|в великобрит)|(?:кор|росси|польш|турц|германи|великобрит)\w*[^.?!]{0,40}(?:на работу|работать|ишга)|ishga yubor|chet elga ishga|bandlik agentlig|xususiy bandlik", re.I),
     "DOLS": re.compile(r"долев|новостро|застройщ|дольщик|qurilish ulush|ulushli|quruvchi|yangi uy|котлован", re.I),
     "PENSP": re.compile(r"пенси|стаж|pensiya|пенсия|ish staj|иш стаж", re.I),
     "STOYT": re.compile(r"штрафстоянк|штрафн\w* (?:стоянк|площадк)|эвакуат|jarima maydon|жарима майдон|evakuator|эвакуатор", re.I),
@@ -596,7 +597,7 @@ def search(con, query: str, *, language: str = "ru", code: str | None = None, k:
     stoy_damp = not STOY_RE.search(query)
     narrow_damp = {c for c, rx in NARROW_ACTS.items() if not rx.search(asked)}
     # LICP без усиления: положение повторяет закон ЗРУ-701 и вытесняло его статьи (23.12.2026)
-    narrow_boost = {c for c in ("TAMK", "AVTP", "KM244", "POCHT", "TURIZM", "DONOR", "POGR", "POGRP", "POGRZ", "VUZ", "NASL", "ARXEO", "DOLS", "BAND", "SAMZ", "VOZD", "AVIAP", "PLAT", "ZDOR", "ECOM", "ELEK", "GAZP", "PES", "ZHEN", "ORDER", "DETNAS", "OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "SOTR", "SOTRP", "REGB", "LIKV", "LICT", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "GOSP", "BALL", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "NPL", "KRED", "MFO", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH") if c not in narrow_damp}
+    narrow_boost = {c for c in ("CHAZ", "TAMK", "AVTP", "KM244", "POCHT", "TURIZM", "DONOR", "POGR", "POGRP", "POGRZ", "VUZ", "NASL", "ARXEO", "DOLS", "BAND", "SAMZ", "VOZD", "AVIAP", "PLAT", "ZDOR", "ECOM", "ELEK", "GAZP", "PES", "ZHEN", "ORDER", "DETNAS", "OOO", "LIC", "REKL", "KONK", "TAYNA", "ECP", "DOGB", "ENST", "NSCH", "NSCH2", "SOTR", "SOTRP", "REGB", "LIKV", "LICT", "RAZR", "PENSP", "SHKOLA", "PKRED", "PERV", "VYEZD", "PENS", "NOTAR", "AVTO", "VSLU", "VOIN", "GOSP", "BALL", "OBRZ", "KOMU1", "KOMU2", "PROFL", "PDN", "GRADK", "ZALR", "PROF", "OPEK", "NPL", "KRED", "MFO", "PROP", "MKD", "MKDR", "PODV", "SHNK", "OHR", "POZH") if c not in narrow_damp}
     factor = lambda r: (SECONDARY_WEIGHT if damp and r["code"] in SECONDARY_CODES else 1.0) * \
         (CIVIL_WEIGHT if civil_damp and r["code"] in CIVIL_CODES else 1.0) * \
         (STOY_WEIGHT if stoy_damp and r["code"] in STOY_CODES else 1.0) * \
