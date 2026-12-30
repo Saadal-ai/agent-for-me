@@ -282,3 +282,16 @@ def test_fr19_gap_acts():
     assert "VUZ" in [h["code"] for h in search(con, "меня отчислили из университета, можно восстановиться", k=15)]
     assert "POGRZ" in [h["code"] for h in search(con, "брат умер в России, как перевезти тело домой", k=15)]
     assert "ARXEO" not in [h["code"] for h in search(con, "на складе испортили мой товар", k=15)]
+
+
+def test_fr20_customs_copyright():
+    from src.core.knowledge import store
+    from src.core.retrieval.search import search
+    from src.core.verifier.citations import check_answer
+    con = store.connect()
+    if not store.get_part(con, "TAMK", "157", language="ru") or not store.get_part(con, "KM244", "1", language="uz"):
+        pytest.skip("TAMK/KM244 не загружены")
+    r = check_answer(con, "[ТамК ст. 157 ч. 2], [ЗААП ст. 1 ч. 1], [ПКМ244 п. 1 ч. 6], [ПКМ700 п. 1 ч. 1]")
+    assert r.ok, r.errors
+    assert "TAMK" in [h["code"] for h in search(con, "посылку из Китая задержали на таможне, какой лимит без пошлины", k=15)]
+    assert "AVTP" in [h["code"] for h in search(con, "в кафе включаю музыку, требуют платить за авторские права", k=15)]
