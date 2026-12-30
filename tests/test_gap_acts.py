@@ -330,7 +330,7 @@ def test_fr23_gap_acts():
     con = store.connect()
     if not store.get_part(con, "VUDS", "76", language="ru") or not store.get_part(con, "VODK", "1", language="ru"):
         pytest.skip("акты fr23 не загружены")
-    r = check_answer(con, "[ЗЛС ст. 13 ч. 1], [ПРЛС п. 27 ч. 1], [ВодК ст. 1 ч. 1], [ПВУ п. 76 ч. 1]")
+    r = check_answer(con, "[ЗЛС ст. 20 ч. 1], [ПРЛС п. 27 ч. 1], [ВодК ст. 1 ч. 1], [ПВУ п. 76 ч. 1]")
     assert r.ok, r.errors
     assert "VUDS" in [h["code"] for h in search(con, "переехал из России, можно ли ездить по российским правам, как обменять", k=20)]
     assert "VODK" in [h["code"] for h in search(con, "сосед перекрыл арык, вода не доходит до моего огорода", k=20)]
