@@ -47,7 +47,7 @@ def _multiple(text: str) -> float:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="src.cli")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    s = sub.add_parser("search"); s.add_argument("query"); s.add_argument("--lang"); s.add_argument("-k", type=int, default=15)
+    s = sub.add_parser("search"); s.add_argument("query"); s.add_argument("--lang"); s.add_argument("-k", type=int, default=20)
     a = sub.add_parser("article"); a.add_argument("code"); a.add_argument("article"); a.add_argument("--lang", default="ru")
     fu = sub.add_parser("future", help="статьи принятых, но ещё не вступивших редакций акта")
     fu.add_argument("code"); fu.add_argument("--lang", default="ru"); fu.add_argument("--grep", default="")
