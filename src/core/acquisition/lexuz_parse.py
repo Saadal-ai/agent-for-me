@@ -114,6 +114,7 @@ def parse_act(page_html: str, *, code: str, act_id: str, language: str, source_u
     а приложение-таблица («Перечень медицинских противопоказаний» к Закону «О дорожном движении»)
     становится псевдостатьёй «прил1» с частями по разделам таблицы. Без флага подпись, реквизиты
     и приложение приписывались последней статье.
+    appendix_table="items": то же, но часть = строка таблицы с номером раздела впереди (ставки госпошлины).
     appendix_table="rows": несколько приложений с номерами («ПРИЛОЖЕНИЕ № 2 к Закону…», ЗРУ-701):
     «прил1»…«прилN», часть = одна запись таблицы (`_table_items`)."""
     if structure == "points":
@@ -171,7 +172,23 @@ def parse_act(page_html: str, *, code: str, act_id: str, language: str, source_u
         if appendix_table and cur_art is not None and cur_art[0] == "прил1" and cls == "ACT_FORM" and len(text) < 20:
             continue  # «ПЕРЕЧЕНЬ» / «РЎЙХАТИ»
         if appendix_table and cur_art is not None and cur_art[0] == "прил1" and cls in TEXT_CLASSES | {"TABLE_STD"}:
-            for sect in _table_sections(text):
+            sects = _table_sections(text)
+            if appendix_table == "items" and (items := _table_items(page_html, elem_id)):
+                # таблица ставок одной строкой в 78 тыс. знаков (ЗРУ-600 о госпошлине): часть = строка
+                # таблицы, к подпункту приписан раздел («5. Регистрация актов гражданского состояния…»)
+                sects, head, sub = [], "", ""
+                for row in items:
+                    if re.match(r"\d+(?:\^\d+)?\.\s", row) and " | " not in row:
+                        head, sub = row, ""
+                        sects.append(row)
+                        continue
+                    lettered = re.match(r"[а-яёa-zʻ‘'ўқғҳ]{1,2}(?:\^\d+)?\)\s", row, re.I)
+                    if lettered:
+                        sub = row if " | " not in row else ""
+                    elif sub:
+                        row = f"{sub.rstrip(':')}: {row}"  # «по взаимному согласию…» под «б) за регистрацию расторжения брака»
+                    sects.append(f"{head.rstrip(':')}: {row}" if head else row)
+            for sect in sects:
                 part += 1
                 f = Fragment(code=code, act_id=act_id, article=cur_art[0], article_title=cur_art[1],
                              part=part, text=sect, language=language, source_url=source_url,

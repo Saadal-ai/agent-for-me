@@ -335,3 +335,19 @@ def test_fr23_gap_acts():
     assert "VUDS" in [h["code"] for h in search(con, "переехал из России, можно ли ездить по российским правам, как обменять", k=20)]
     assert "VODK" in [h["code"] for h in search(con, "сосед перекрыл арык, вода не доходит до моего огорода", k=20)]
     assert {"LEK", "APTK"} & {h["code"] for h in search(con, "в аптеке без спроса заменили лекарство по рецепту на дешёвый аналог", k=20)}
+
+
+def test_fr24_social_insurance_and_fees():
+    from src.core.knowledge import store
+    from src.core.retrieval.search import search
+    from src.core.verifier.citations import check_answer
+    con = store.connect()
+    if not store.get_part(con, "SSPOL", "24", language="uz") or not store.get_part(con, "GSS", "3", language="ru"):
+        pytest.skip("акты соцстрахования не загружены")
+    r = check_answer(con, "[ЗГСС ст. 3 ч. 6], [УП206 п. 2 ч. 9], [ПГСС п. 24 ч. 1 (uz)]")
+    assert r.ok, r.errors
+    codes = {h["code"] for h in search(con, "беременна, директор говорит декретные не платим, это дело государства", k=20)}
+    assert {"SSUP", "SSPOL", "GSS"} & codes
+    # ставки госпошлины теперь по строкам таблицы: развод в ЗАГСе находится отдельной частью
+    hits = search(con, "сколько госпошлина за регистрацию развода в ЗАГСе по взаимному согласию", k=20)
+    assert any(h["code"] == "GOSP" and h["article"] == "прил1" for h in hits)

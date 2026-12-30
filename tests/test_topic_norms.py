@@ -8,7 +8,7 @@ from src.core.knowledge import store, topic_norms
 from src.core.retrieval.search import search
 
 QUESTIONS = json.loads((Path(__file__).resolve().parents[1] / "eval/search_topics/questions.json").read_text("utf-8"))
-FIRST = {"police_refuse": ("OVD", "16"), "police_silent": ("UPK", "329"), "forced_quit": ("TK", "160"),
+FIRST = {"maternity": ("SSUP", "2"), "police_refuse": ("OVD", "16"), "police_silent": ("UPK", "329"), "forced_quit": ("TK", "160"),
          "withdraw": ("TK", "160"), "changed_terms": ("TK", "137"), "no_order": ("TK", "170"), "evict_adult": ("ZHK", "32"),
          "lent_money": ("GRK", "735"), "collectors": ("MFO", "37"), "flood": ("GRK", "985"),
          "tenant_out": ("GRK", "615"), "noise": ("KoAP", "192"), "no_alimony": ("SK", "99"),
