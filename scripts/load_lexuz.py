@@ -48,6 +48,11 @@ def export_markdown(code: str, lang: str, frags, structure: str = "articles") ->
 REPEALED_RE = re.compile(r"(?:Акт утратил силу|Ҳужжат кучини йўқотган|Hujjat kuchini yo.qotgan)(?:&nbsp;|\s)*[\d.]*")
 
 
+# 30.12.2026: закон об обращениях был загружен со страницы, где текст остановился на 2017 году: lex.uz ставит
+# предупреждение, а новая редакция лежит внутри закона, который её утвердил (embedded_edition).
+REPLACED_RE = re.compile(r"class=\"act_warning\"[^>]*>\s*(?:Акт изложен в новой редакции|Ҳужжат янги таҳрирда қабул қилинган|Hujjat yangi tahrirda qabul qilingan)")
+
+
 def load_pages(act: dict, lang: str, urls, *, from_raw: bool = False, raw_dir: Path = RAW):
     """Скачать (или взять из raw_dir) и разобрать все страницы акта на одном языке.
     Возвращает (фрагменты, meta первой страницы, склеенный html)."""
@@ -73,6 +78,9 @@ def load_pages(act: dict, lang: str, urls, *, from_raw: bool = False, raw_dir: P
             # 22.12.2026: ПКМ № 845 (прописка) был загружен как действующий, хотя утратил силу 06.05.2026
             raise ValueError(f"{name}: акт утратил силу ({re.sub(r'<[^>]+>|&nbsp;', ' ', m.group(0)).strip()}); "
                              "найдите новый акт и замените адрес в sources.yaml")
+        if REPLACED_RE.search(page):
+            raise ValueError(f"{name}: на странице прежняя редакция (lex.uz: «Акт изложен в новой редакции»); "
+                             "возьмите закон, утвердивший новую редакцию, и поставьте embedded_edition: true")
         if lang == "ru" and "Текст акта приводится на узбекском языке" in page:
             raise ValueError(f"{name}: русского текста нет (lex.uz: «Текст акта приводится на узбекском языке»); "
                              "оставьте в sources.yaml только uz")
