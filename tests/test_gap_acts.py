@@ -307,3 +307,17 @@ def test_fr21_employment_agency():
     assert check_answer(con, "[ЗЧАЗ ст. 13 ч. 10]").ok
     assert ("CHAZ", "13") in [(h["code"], h["article"]) for h in search(con, "фирма обещала работу в Корее, взяла деньги и пропала", k=15)]
     assert "CHAZ" not in [h["code"] for h in search(con, "муж уехал в Россию на заработки, как подать на алименты", k=15)]
+
+
+def test_fr22_gap_acts():
+    from src.core.knowledge import store
+    from src.core.retrieval.search import search
+    from src.core.verifier.citations import check_answer
+    con = store.connect()
+    if not store.get_part(con, "MSEK", "60", language="ru") or not store.get_part(con, "RYBA", "19", language="uz"):
+        pytest.skip("акты fr22 не загружены")
+    r = check_answer(con, "[ЗТЗ ст. 26 ч. 1], [ЗПЛИ ст. 1 ч. 1], [ПМСЭК п. 60 ч. 1], [ПЛР п. 19 ч. 1]")
+    assert r.ok, r.errors
+    assert ("MSEK", "60") in [(h["code"], h["article"]) for h in search(con, "отцу сняли инвалидность на переосвидетельствовании, как обжаловать", k=20)]
+    assert ("KoAP", "90") in [(h["code"], h["article"]) for h in search(con, "ловил рыбу удочкой в нерест, инспектор забрал удочку", k=20)]
+    assert "TZNAK" in [h["code"] for h in search(con, "другая фирма зарегистрировала моё название как товарный знак", k=20)]
