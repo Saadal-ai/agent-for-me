@@ -448,8 +448,12 @@ UZ_ONLY_TRIGGERS = {"MPOT": NARROW_ACTS["MPOT"], "SHNG": NARROW_ACTS["SHNG"], "D
                     # ПКМ № 244 и № 700: русского текста нет (29.12.2026)
                     "KM244": re.compile(r"беспошлин|без пошлин|посылк\w*[^.?!]{0,60}(?:таможн|пошлин)|(?:таможн|пошлин)\w*[^.?!]{0,60}посылк|норм\w* ввоз", re.I),
                     "POCHT": re.compile(r"посылк\w*[^.?!]{0,60}(?:таможн|задерж)|почтов\w* отправлен|курьерск\w* отправлен", re.I)}  # ПКМ № 704: русского текста нет
+<<<<<<< HEAD
 UZ_ONLY_BASE = {"MPOT": "muddati o'tgan qarzdorlik talabnoma telefon orqali og'zaki eslatma", "SHNG": "yer uchastkasi chegarasidan turar joy binosi devorigacha masofa",
                 "DETPOS": "bolalar nafaqasi yoki moddiy yordam", "NTEK": "sayyor soliq tekshiruvi nazorat xaridi bayonnoma", "ARIJ": "ko'chmas mulk ijara shartnomasi soliq organida hisobga qo'yish",
+=======
+UZ_ONLY_BASE = {"DETPOS": "bolalar nafaqasi yoki moddiy yordam", "NTEK": "sayyor soliq tekshiruvi nazorat xaridi bayonnoma", "ARIJ": "ko'chmas mulk ijara shartnomasi soliq organida hisobga qo'yish",
+>>>>>>> 18a37d3e92ecdb4cb91a943e7f7ff3b533595655
                 "AVIAP": "yo'lovchi tashuvchi parvoz", "MPLAT": "nobank kredit tashkiloti qarz yuki ko'rsatkichi 50 foizdan oshmasligi kerak", "BNORM": "qarz yuki ko'rsatkichi 50 foizdan oshmasligi lozim",
                 "ORDER": "himoya orderini berish uchun asos murojaat profilaktika inspektori", "LICT": "yo'lovchilarni tashish faoliyati litsenziya varaqalari", "NSCH": "baxtsiz hodisa tekshirish dalolatnoma ish beruvchi", "NSCH2": "sog'lig'iga yetkazilgan ziyon o'rnini qoplash",
                 "KM244": "bojsiz olib kirish normalari xalqaro pochta jo'natmalari orqali AQSh dollari", "POCHT": "xalqaro pochta va kuryerlik jo'natmalari bojxona nazorati",
