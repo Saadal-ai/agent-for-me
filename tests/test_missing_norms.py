@@ -42,3 +42,16 @@ def test_search(con, q, norm):
 def test_heating_discount_table(con):
     t = con.execute("select text from fragments where code='KOMU1' and article='прил1' and language='ru' and part=9").fetchone()[0]
     assert "0,15 процента" in t and "за каждый градус" in t
+
+
+@pytest.mark.parametrize("q", ["сколько долларов можно вывезти без декларации", "chet elga qancha dollar olib chiqsa bo'ladi",
+                               "чет элга қанча нақд пул олиб чиқиш мумкин"])
+def test_cash_export(con, q):
+    if ("NAQD", "ru") not in store.loaded_acts(con):
+        pytest.skip("NAQD не загружен")
+    assert ("NAQD", "5") in {(h["code"], str(h["article"])) for h in search(con, q, k=15)}
+    assert check_answer(con, "Есть правило [ПНВ п. 5 ч. 2] [T1] и [НВҚ 3-банд 1-қисм (uz)] [T1].").ok
+
+
+def test_company_registration_is_not_cash_rules(con):
+    assert [c["code"] for c in check_answer(con, "Есть [ПКМ66 п. 1 ч. 1] [T1].").citations] == ["REGB"]
