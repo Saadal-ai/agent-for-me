@@ -1,6 +1,30 @@
 {
- "changed": [],
+ "changed": [
+  "KoAP_ru",
+  "KoAP_uz",
+  "OVD_uz",
+  "UK_ru",
+  "UK_uz",
+  "UPK_ru",
+  "UPK_uz",
+  "PROK_uz",
+  "TORG_uz",
+  "GOSP_ru",
+  "GRADK_ru",
+  "GRADK_uz",
+  "SHKOLA_uz",
+  "LIC_ru",
+  "LIC_uz",
+  "LICP_uz",
+  "NSCH_uz",
+  "REGB_ru",
+  "GSL_uz"
+ ],
  "errors": [],
- "future": [],
- "pending_done": []
+ "future": [
+  "UPK_ru: 05.02.2027",
+  "UPK_uz: 05.02.2027"
+ ],
+ "pending_done": [],
+ "date": "2026-12-30"
 }
