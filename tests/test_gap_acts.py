@@ -295,3 +295,15 @@ def test_fr20_customs_copyright():
     assert r.ok, r.errors
     assert "TAMK" in [h["code"] for h in search(con, "посылку из Китая задержали на таможне, какой лимит без пошлины", k=15)]
     assert "AVTP" in [h["code"] for h in search(con, "в кафе включаю музыку, требуют платить за авторские права", k=15)]
+
+
+def test_fr21_employment_agency():
+    from src.core.knowledge import store
+    from src.core.retrieval.search import search
+    from src.core.verifier.citations import check_answer
+    con = store.connect()
+    if not store.get_part(con, "CHAZ", "13", language="ru"):
+        pytest.skip("CHAZ не загружен")
+    assert check_answer(con, "[ЗЧАЗ ст. 13 ч. 10]").ok
+    assert ("CHAZ", "13") in [(h["code"], h["article"]) for h in search(con, "фирма обещала работу в Корее, взяла деньги и пропала", k=15)]
+    assert "CHAZ" not in [h["code"] for h in search(con, "муж уехал в Россию на заработки, как подать на алименты", k=15)]
