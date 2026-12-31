@@ -351,3 +351,16 @@ def test_fr24_social_insurance_and_fees():
     # ставки госпошлины теперь по строкам таблицы: развод в ЗАГСе находится отдельной частью
     hits = search(con, "сколько госпошлина за регистрацию развода в ЗАГСе по взаимному согласию", k=20)
     assert any(h["code"] == "GOSP" and h["article"] == "прил1" for h in hits)
+
+
+def test_fr25_citizenship():
+    from src.core.knowledge import store
+    from src.core.retrieval.search import search
+    from src.core.verifier.citations import check_answer
+    con = store.connect()
+    if not store.get_part(con, "GRAZ", "14", language="ru"):
+        pytest.skip("GRAZ не загружен")
+    assert check_answer(con, "[ЗГР ст. 14 ч. 1]").ok
+    hits = search(con, "дочь родилась в Москве, есть только российское свидетельство, как оформить гражданство Узбекистана", k=20)
+    assert ("GRAZ", "14") in [(h["code"], h["article"]) for h in hits]
+    assert "GRAZ" not in [h["code"] for h in search(con, "иностранец без гражданства работает без разрешения, какой штраф", k=20)][:3]
