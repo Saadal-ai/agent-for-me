@@ -382,7 +382,7 @@ def main(argv=None) -> int:
                       + (f"  ({r['source_url']})" if args.article else ""))
             if args.article:
                 print(f"  ч. {r['part']}: {r['text']}")
-        print(f"ПРЕЖНИЕ редакции: только для событий тех лет. Ссылка: [НК ст. 467 ч. 2 ред. {rows[-1]['edition']}]")
+        print(f"ПРЕЖНИЕ редакции: только для событий тех лет. К ссылке добавь « ред. {rows[-1]['edition']}» перед «]», например [НК ст. 467 ч. 2 ред. 01.01.2025]")
         return 0
     if args.cmd == "article":
         rows = store.get_part(con, args.code, args.article, language=args.lang)
