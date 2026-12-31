@@ -403,6 +403,13 @@ def main(argv=None) -> int:
                       "ссылка с пометкой (uz)."); return 1
             if store.scan_editions(args.code, args.article):
                 print(f"Новая статья, текст пока только узбекский: src.cli article {args.code} {args.article} --lang uz"); return 1
+            from .core.pending import pending_for
+            new = pending_for(args.code, args.article)
+            if new:  # новая статья, текста которой на lex.uz ещё нет: только краткое изложение
+                for ch in new:
+                    print(f"Новая статья, текста в базе нет, только изложение: {ch['law']} ({ch['source_url']}), "
+                          f"вступает: {ch['in_force']}. {ch['summary']}")
+                return 1
             print("Нет в базе."); return 1
         if not rows:
             print(f"{args.code} ст. {args.article}: в действующей редакции такой статьи нет.")
@@ -428,7 +435,7 @@ def main(argv=None) -> int:
                     state = "УЖЕ ДЕЙСТВУЕТ вместо тех же частей выше" if _passed(last) else "принято, ещё не действует"
                     print(f"  ИЗМЕНЕНИЕ С {last}, {state} ({r['law']}, {r['source_url']}; lex.uz ещё не внёс его в текст). "
                           f"Остальные части статьи прежние. К событиям и налогам до {last} применяй прежний текст. "
-                          f"Ссылка: [НК ст. {r['article']} ч. {r['part']} ред. {last} (uz)], текст только узбекский:")
+                          f"Ссылка: [{'ЗГП' if args.code == 'GOSP' else 'НК'} ст. {r['article']} ч. {r['part']} ред. {last} (uz)], текст только узбекский:")
                     print("\n".join(f"    ч. {x['part']}: {x['text']}" for x in future if x["effective_from"] == last))
                     continue
                 if _passed(last):

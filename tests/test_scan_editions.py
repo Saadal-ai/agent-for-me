@@ -91,3 +91,12 @@ def test_citation_and_cli(con, capsys):
 def test_pending_lists_minor_changes():
     assert any("ЗРУ-1216" in c["law"] for c in pending_for("NK", "289^3", language="ru"))
     assert pending_for("GOSP", "9", language="uz")
+
+
+def test_new_article_without_text_and_fee_label(con, capsys):
+    """Новая статья без текста показывает изложение, а ссылка на закон о госпошлине подписана ЗГП, не НК."""
+    cli.main(["article", "NK", "138^1", "--lang", "uz"])
+    assert "Новая статья, текста в базе нет" in capsys.readouterr().out
+    cli.main(["article", "GOSP", "18", "--lang", "uz"])
+    assert "[ЗГП ст. 18 ч. 21 ред. 01.01.2027 (uz)]" in capsys.readouterr().out
+    assert any("2030" in c["summary"] for c in pending_for("NK", "274^3"))
