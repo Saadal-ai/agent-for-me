@@ -460,7 +460,7 @@ def expand_query(q: str, language: str) -> str:
 
 # Акты только на узбекском (перечень самозанятых ПФ-50): на русский вопрос с ключевым словом ищем ещё и в них
 # по узбекскому переводу слов вопроса и ставим лучшее совпадение в начало выдачи (17.12.2026, подбор по train и dev).
-UZ_ONLY_TRIGGERS = {"SSPOL": re.compile(r"декрет|беременност\w*[^.?!]{0,30}(?:пособи|выплат|деньг)|пособи\w* по беременност|больничн\w*[^.?!]{0,30}(?:кто плат|оплат|фонд)|соцстрах|социальн\w* страхован|homilador|ҳомиладор|dekret|декрет", re.I), "MPOT": NARROW_ACTS["MPOT"], "SHNG": NARROW_ACTS["SHNG"], "DETPOS": re.compile(r"детск\w* пособи|пособи\w* на (?:реб|дет)|социальн\w* реестр", re.I), "NTEK": TAX_CHECK_RE, "ARIJ": RENT_OUT_RE,
+UZ_ONLY_TRIGGERS = {"SSPOL": re.compile(r"больничн|нетрудоспособност|kasallik varaqa|касаллик варақа|mehnatga layoqatsiz|меҳнатга лаёқатсиз|декрет|беременност\w*[^.?!]{0,30}(?:пособи|выплат|деньг)|пособи\w* по беременност|больничн\w*[^.?!]{0,30}(?:кто плат|оплат|фонд)|соцстрах|социальн\w* страхован|homilador|ҳомиладор|dekret|декрет", re.I), "MPOT": NARROW_ACTS["MPOT"], "SHNG": NARROW_ACTS["SHNG"], "DETPOS": re.compile(r"детск\w* пособи|пособи\w* на (?:реб|дет)|социальн\w* реестр", re.I), "NTEK": TAX_CHECK_RE, "ARIJ": RENT_OUT_RE,
                     "SELF": re.compile(r"самозанят", re.I),
                     # разрешение на работу иностранцу: ПКМ № 86, прил. 20 (23.12.2026)
                     "RAZR": re.compile(r"иностран\w* (?:работник|рабоч|сотрудник|специалист|граждан|повар)|работник\w*[- ]иностран|нанять иностран", re.I),
@@ -474,7 +474,7 @@ UZ_ONLY_TRIGGERS = {"SSPOL": re.compile(r"декрет|беременност\w*
                     # ПКМ № 244 и № 700: русского текста нет (29.12.2026)
                     "KM244": re.compile(r"беспошлин|без пошлин|посылк\w*[^.?!]{0,60}(?:таможн|пошлин)|(?:таможн|пошлин)\w*[^.?!]{0,60}посылк|норм\w* ввоз", re.I),
                     "POCHT": re.compile(r"посылк\w*[^.?!]{0,60}(?:таможн|задерж)|почтов\w* отправлен|курьерск\w* отправлен", re.I)}  # ПКМ № 704: русского текста нет
-UZ_ONLY_BASE = {"SSPOL": "homiladorlik va tug'ish nafaqasi sug'urta staji", "MPOT": "muddati o'tgan qarzdorlik talabnoma telefon orqali og'zaki eslatma", "SHNG": "yer uchastkasi chegarasidan turar joy binosi devorigacha masofa",
+UZ_ONLY_BASE = {"SSPOL": "vaqtincha mehnatga layoqatsizlik nafaqasi, homiladorlik va tug'ish nafaqasi, sug'urta staji koeffitsienti", "MPOT": "muddati o'tgan qarzdorlik talabnoma telefon orqali og'zaki eslatma", "SHNG": "yer uchastkasi chegarasidan turar joy binosi devorigacha masofa",
                 "DETPOS": "bolalar nafaqasi yoki moddiy yordam", "NTEK": "sayyor soliq tekshiruvi nazorat xaridi bayonnoma", "ARIJ": "ko'chmas mulk ijara shartnomasi soliq organida hisobga qo'yish",
                 "AVIAP": "yo'lovchi tashuvchi parvoz", "MPLAT": "nobank kredit tashkiloti qarz yuki ko'rsatkichi 50 foizdan oshmasligi kerak", "BNORM": "qarz yuki ko'rsatkichi 50 foizdan oshmasligi lozim",
                 "ORDER": "himoya orderini berish uchun asos murojaat profilaktika inspektori", "LICT": "yo'lovchilarni tashish faoliyati litsenziya varaqalari", "NSCH": "baxtsiz hodisa tekshirish dalolatnoma ish beruvchi", "NSCH2": "sog'lig'iga yetkazilgan ziyon o'rnini qoplash",
