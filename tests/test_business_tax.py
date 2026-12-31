@@ -11,8 +11,8 @@ DB = Path("knowledge/laws/laws.sqlite")
 def test_arithmetic():
     assert bt.turnover_tax(50_000_000).amount == 2_000_000
     assert bt.turnover_tax(50_000_000, category="ip_selfemployed").amount == 500_000
-    c = bt.turnover_tax(10, year_income=1_200_000_000)
-    assert "NK 462:7" in c.cites
+    c = bt.turnover_tax(10, year_income=6_000_000_000, year=2026)
+    assert "NK 462:7 ред. 01.06.2026 (uz)" in c.cites
     assert bt.vat(100_000_000, 7_000_000).amount == 5_000_000
     assert bt.vat(10_000_000, 2_000_000).amount == -800_000 and "NK 272:3" in bt.vat(10_000_000, 2_000_000).cites
     assert bt.vat_from_gross(112_000_000).amount == 12_000_000
@@ -65,13 +65,13 @@ def test_legal_land_rates_match_law_text():
 
 
 def test_legal_land_tax():
-    r = bt.legal_land_tax(2000, "tashkent_3", turnover_payer=True)
+    r = bt.legal_land_tax(2000, "tashkent_3", turnover_payer=True, year=2026)
     assert r.amount == 39_320_000 and [v for _, v in r.schedule] == [9_830_000] * 4
-    assert bt.legal_land_tax(2000, "tashkent_3", unfinished=True).amount == 78_640_000
-    assert bt.legal_land_tax(2000, "tashkent_3", no_docs=True).amount == 157_280_000
-    m = bt.legal_land_tax(10_000, "samarkand")  # 1 га × 51,8 млн
+    assert bt.legal_land_tax(2000, "tashkent_3", unfinished=True, year=2026).amount == 78_640_000
+    assert bt.legal_land_tax(2000, "tashkent_3", no_docs=True, year=2026).amount == 157_280_000
+    m = bt.legal_land_tax(10_000, "samarkand", year=2026)  # 1 га × 51,8 млн
     assert m.amount == 51_800_000 and m.schedule[0] == ("до 20 января", 4_316_666)
-    ind = bt.legal_land_tax(500, "fergana", individual_business=True)
+    ind = bt.legal_land_tax(500, "fergana", individual_business=True, year=2026)
     assert ind.amount == 2_175_000 and [w for w, _ in ind.schedule] == ["до 15 апреля", "до 15 октября"]
     with pytest.raises(ValueError):
         bt.legal_land_tax(1, "mars")

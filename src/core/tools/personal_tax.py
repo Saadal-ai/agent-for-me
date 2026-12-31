@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import csv
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 REFI_CSV = Path("knowledge/reference/cbu_refinancing.csv")
@@ -28,6 +28,27 @@ class Calc:
     schedule: list[tuple[str, int]] = field(default_factory=list)
 
 
+NEW_LAW = "ЗРУ-1216 от 29.12.2026"  # ставки с 01.01.2027; текст только в скане, knowledge/reference/scan_editions.yaml
+
+
+def tax_year(year: int | None) -> int:
+    """Год, за который считают налог: по умолчанию текущий в Ташкенте. Ставок имущества и земли до 2026 года в коде нет."""
+    year = year or datetime.now(timezone(timedelta(hours=5))).year
+    if year < 2026:
+        raise ValueError(f"ставок за {year} год в расчёте нет, только с 2026 года")
+    return year
+
+
+def by_year(table: dict, year: int, cite: str, what: str) -> tuple:
+    """(ставки года, ссылка на норму, предупреждения). table: {2026: …, 2027: …}, ставки действуют с 1 января."""
+    if year == 2026:
+        return table[2026], cite, [f"{what} за 2027 год другие ({NEW_LAW}): считайте с --year 2027."]
+    warn = [f"{what} за {year} год по {NEW_LAW}: на lex.uz пока только скан закона, в самом тексте НК ещё прежние."]
+    if year > 2027:
+        warn.append(f"[?] Взяты ставки 2027 года: проверьте, не изменил ли их закон на {year} год.")
+    return table[2027], cite + " ред. 01.01.2027 (uz)", warn
+
+
 def _round(x: float) -> int:
     return int(round(x))
 
@@ -42,32 +63,38 @@ def ndfl(income: int, *, kind: str = "general") -> Calc:
                  "[?] Ставки для нерезидентов другие (НК ст. 382)."])
 
 
-def property_rate(area_m2: float, *, in_city: bool, business: bool) -> tuple[float, str]:
+# до 200 кв. м; в городе до 500; в городе свыше 500; не в городе свыше 200; бизнес
+PROPERTY_RATES = {2026: (0.36, 0.48, 0.64, 0.48, 1.5), 2027: (0.38, 0.5, 0.68, 0.5, 1.5)}
+
+
+def property_rate(area_m2: float, *, in_city: bool, business: bool, year: int = 2026) -> tuple[float, str]:
+    small, mid, big, rural, biz = PROPERTY_RATES[min(year, 2027)]
     if business:
-        return 1.5, "NK 422:2 (п. 4)"
+        return biz, "NK 422:2 (п. 4)"
     if area_m2 <= 200:
-        return 0.36, "NK 422:2 (п. 1)"
+        return small, "NK 422:2 (п. 1)"
     if not in_city:
-        return 0.48, "NK 422:2 (п. 3)"
-    return (0.48, "NK 422:2 (п. 2)") if area_m2 <= 500 else (0.64, "NK 422:2 (п. 2)")
+        return rural, "NK 422:2 (п. 3)"
+    return (mid, "NK 422:2 (п. 2)") if area_m2 <= 500 else (big, "NK 422:2 (п. 2)")
 
 
 def property_tax(cadastral_value: int, area_m2: float, *, in_city: bool = True, business: bool = False,
-                 months: int = 12, coefficient: float = 1.0) -> Calc:
+                 months: int = 12, coefficient: float = 1.0, year: int | None = None) -> Calc:
     """Налог на имущество физлиц за год: база × ставка × коэффициент × месяцы/12; оплата двумя частями."""
     if not 0 < months <= 12:
         raise ValueError("месяцев владения от 1 до 12")
     if not 0.7 <= coefficient <= 1.3:
         raise ValueError("коэффициент области от 0,7 до 1,3 (НК ст. 422 ч. 4)")
-    warnings = []
+    year = tax_year(year)
+    _, _, warnings = by_year(PROPERTY_RATES, year, "", "Ставки налога на имущество")
     base = cadastral_value
     cites = ["NK 420:1"]
     if not business and cadastral_value < PROPERTY_MIN_BASE:
         base = PROPERTY_MIN_BASE
         cites.append("NK 420:3")
         warnings.append("Кадастровая стоимость ниже минимума: база взята 42 000 000 сумов.")
-    rate, rcite = property_rate(area_m2, in_city=in_city, business=business)
-    cites.append(rcite)
+    rate, rcite = property_rate(area_m2, in_city=in_city, business=business, year=year)
+    cites.append(rcite + (" ред. 01.01.2027 (uz)" if year > 2026 else ""))
     if coefficient != 1.0:
         cites.append("NK 422:4")
     else:
@@ -122,24 +149,30 @@ def penya(unpaid: int, due: date, paid: date, *, path: Path = REFI_CSV) -> Calc:
 
 
 # НК ст. 437 ч. 1 (в базе ч. 2, таблица): базовые ставки земельного налога с физлиц, сумов за 1 кв. м
-LAND_BASE_RATES = {
+LAND_RATES = {2026: {
     "tashkent_1": 1856, "tashkent_2": 1574, "tashkent_3": 1290, "tashkent_4": 1014, "tashkent_5": 725,
     "karakalpakstan": 377, "andijan": 463, "bukhara": 377, "jizzakh": 377, "kashkadarya": 377, "navoi": 377,
     "namangan": 463, "samarkand": 463, "surkhandarya": 353, "syrdarya": 297, "tashkent_region": 392,
     "fergana": 392, "khorezm": 377,
-}
+}, 2027: {
+    "tashkent_1": 1967, "tashkent_2": 1668, "tashkent_3": 1367, "tashkent_4": 1075, "tashkent_5": 768,
+    "karakalpakstan": 400, "andijan": 491, "bukhara": 400, "jizzakh": 400, "kashkadarya": 400, "navoi": 400,
+    "namangan": 491, "samarkand": 491, "surkhandarya": 374, "syrdarya": 315, "tashkent_region": 415,
+    "fergana": 415, "khorezm": 400,
+}}
+LAND_BASE_RATES = LAND_RATES[2026]
 
 
 def land_tax(area_m2: float, region: str, *, coefficient: float = 1.0, months: int = 12,
-             triple: bool = False) -> Calc:
+             triple: bool = False, year: int | None = None) -> Calc:
     """Земельный налог с физлица (земли несельхозназначения): площадь × базовая ставка × местный коэффициент."""
     if region not in LAND_BASE_RATES:
         raise ValueError("регион: " + ", ".join(LAND_BASE_RATES))
     if not 0 < months <= 12:
         raise ValueError("месяцев от 1 до 12")
-    rate = LAND_BASE_RATES[region]
-    cites = ["NK 435:1", "NK 437:2"]
-    warns = []
+    rates, cite, warns = by_year(LAND_RATES, tax_year(year), "NK 437:2", "Ставки земельного налога")
+    rate = rates[region]
+    cites = ["NK 435:1", cite]
     if coefficient != 1.0:
         cites += ["NK 437:4", "NK 437:5"]
     else:

@@ -41,7 +41,9 @@ def test_refuses_what_it_cannot_count(income, start, costs):
 
 
 def test_over_a_billion_is_flagged():
-    assert any("НДС" in x for x in unregistered(1_100_000_000, START, TODAY).lines)
+    assert any("доход за 2026 год больше" in x for x in unregistered(5_000_000_000, START, TODAY).lines)
+    # ЗРУ-1216: предел 12 000 БРВ с 01.06.2026, но превышение 1 млрд до июня считали по-старому
+    assert any("меньше нового предела 4 944 000 000" in x for x in unregistered(1_100_000_000, START, TODAY).lines)
 
 
 @pytest.fixture(scope="module")

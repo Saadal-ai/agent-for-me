@@ -29,7 +29,7 @@ def run(item: dict) -> pt.Calc:
     if item["tool"] == "property":
         return pt.property_tax(a["cadastral_value"], a["area_m2"], in_city=a.get("in_city", True),
                                business=a.get("business", False), months=a.get("months", 12),
-                               coefficient=a.get("coefficient", 1.0))
+                               coefficient=a.get("coefficient", 1.0), year=a.get("year", 2026))
     if item["tool"] == "ndfl_exempt":
         return pt.ndfl_exempt(a["kind"], a["amount"], _d(a["date"]))
     if item["tool"] == "ndfl_benefit":
@@ -50,23 +50,26 @@ def run(item: dict) -> pt.Calc:
         return bt.legal_land_tax(a["area_m2"], a["region"], coefficient=a.get("coefficient", 1.0), months=a.get("months", 12),
                                  unfinished=a.get("unfinished", False), no_docs=a.get("no_docs", False),
                                  turnover_payer=a.get("turnover_payer", False),
-                                 individual_business=a.get("individual_business", False))
+                                 individual_business=a.get("individual_business", False),
+                                 year=a.get("year", 2026))
     if item["tool"] == "land":
         return pt.land_tax(a["area_m2"], a["region"], coefficient=a.get("coefficient", 1.0), months=a.get("months", 12),
-                           triple=a.get("triple", False))
+                           triple=a.get("triple", False), year=a.get("year", 2026))
     if item["tool"] == "penya":
         return pt.penya(a["unpaid"], _d(a["due"]), _d(a["paid"]), path=ROOT / pt.REFI_CSV)
     if item["tool"] == "turnover":
-        return bt.turnover_tax(a["turnover"], category=a.get("category", "general"), year_income=a.get("year_income"))
+        return bt.turnover_tax(a["turnover"], category=a.get("category", "general"), year_income=a.get("year_income"),
+                               year=a.get("year", 2026))
     if item["tool"] == "vat":
         return bt.vat(a["sales_base"], a.get("input_vat", 0))
     if item["tool"] == "vat_from_gross":
         return bt.vat_from_gross(a["gross"])
     if item["tool"] == "profit":
-        return bt.profit_tax(a["profit"], category=a.get("category", "general"))
+        return bt.profit_tax(a["profit"], category=a.get("category", "general"), year=a.get("year", 2026))
     if item["tool"] == "legal_property":
         return bt.legal_property_tax(a["value"], a.get("area_m2", 0), location=a.get("location", "tashkent"),
-                                     kind=a.get("kind", "general"), turnover_payer=a.get("turnover_payer", False))
+                                     kind=a.get("kind", "general"), turnover_payer=a.get("turnover_payer", False),
+                                     year=a.get("year", 2026))
     return bt.social_tax(a["payroll"], category=a.get("category", "general"))
 
 
