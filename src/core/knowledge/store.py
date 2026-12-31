@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import sqlite3
+from functools import lru_cache
 from pathlib import Path
 
 from .normalize import normalize
@@ -132,8 +133,33 @@ def future_loaded(con: sqlite3.Connection) -> set[tuple[str, str, str]]:
         "SELECT DISTINCT code, language, effective_from FROM future_fragments")}
 
 
+SCAN_EDITIONS = Path("knowledge/reference/scan_editions.yaml")
+
+
+@lru_cache(maxsize=4)
+def _scan_rows(path: Path, mtime: float) -> tuple[dict, ...]:
+    import yaml
+    out = []
+    for law in yaml.safe_load(path.read_text("utf-8")) or []:
+        for ed in law["editions"]:
+            for p in ed["parts"]:
+                out.append(dict(code=law["act"], language=law["language"], effective_from=ed["effective_from"],
+                                article=str(p["article"]), part=p["part"], kind=p["kind"],
+                                article_title=p.get("title", ""), text=p["text"], source_url=law["source_url"],
+                                fetched_at=law["checked"], law=law["law"], scan=True))
+    return tuple(out)
+
+
+def scan_editions(code: str, article: str | None = None, path: Path = SCAN_EDITIONS) -> list[dict]:
+    """Изменения, которые lex.uz опубликовал только сканом (31.12.2026): текст изменённых частей, узбекский."""
+    if not path.exists():
+        return []
+    return [dict(r) for r in _scan_rows(path, path.stat().st_mtime)
+            if r["code"] == code and (article is None or r["article"] == str(article))]
+
+
 def get_future(con: sqlite3.Connection, code: str, article: str | None = None, language: str = "ru",
-               part: int | None = None, effective_from: str | None = None) -> list[sqlite3.Row]:
+               part: int | None = None, effective_from: str | None = None) -> list[dict]:
     """Будущие редакции статьи (или всего акта), по возрастанию даты вступления."""
     q, args = "SELECT * FROM future_fragments WHERE code=? AND language=? AND kind!='none'", [code, language]
     if article is not None:
@@ -142,7 +168,11 @@ def get_future(con: sqlite3.Connection, code: str, article: str | None = None, l
         q += " AND part=?"; args.append(part)
     if effective_from:
         q += " AND effective_from=?"; args.append(effective_from)
-    rows = list(con.execute(q, args))
+    rows = [dict(r, scan=False) for r in con.execute(q, args)]
+    have = {(r["effective_from"], r["article"], r["part"]) for r in rows}
+    rows += [r for r in scan_editions(code, article) if r["language"] == language
+             and (part is None or r["part"] == part) and (not effective_from or r["effective_from"] == effective_from)
+             and (r["effective_from"], r["article"], r["part"]) not in have]
     return sorted(rows, key=lambda r: (_date_key(r["effective_from"]), r["article"], r["part"]))
 
 

@@ -16,13 +16,13 @@ def test_ndfl():
 
 
 def test_property_tax_min_base_and_schedule():
-    c = pt.property_tax(30_000_000, 70)
+    c = pt.property_tax(30_000_000, 70, year=2026)
     assert c.amount == round(42_000_000 * 0.36 / 100) and "NK 420:3" in c.cites
     assert sum(x for _, x in c.schedule) == c.amount and c.schedule[0][0] == "до 15 апреля"
     assert pt.property_rate(300, in_city=True, business=False)[0] == 0.48
     assert pt.property_rate(600, in_city=True, business=False)[0] == 0.64
     assert pt.property_rate(600, in_city=False, business=False)[0] == 0.48
-    half = pt.property_tax(100_000_000, 70, months=6, coefficient=1.2)
+    half = pt.property_tax(100_000_000, 70, months=6, coefficient=1.2, year=2026)
     assert half.amount == round(100_000_000 * 0.0036 * 1.2 * 0.5)
     with pytest.raises(ValueError):
         pt.property_tax(1, 1, coefficient=2.0)

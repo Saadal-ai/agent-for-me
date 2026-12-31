@@ -124,6 +124,8 @@ def main(argv=None) -> int:
     c9.add_argument("--location", default="tashkent", choices=["tashkent", "center", "other"])
     c9.add_argument("--kind", default="general", choices=["general", "unfinished", "infrastructure"])
     c9.add_argument("--turnover-payer", action="store_true"); c9.add_argument("--min-coef", type=float, default=1.0)
+    for c in (c2, c4, c7, c9, c10, c13):
+        c.add_argument("--year", type=int, default=None, choices=range(2026, 2036), metavar="ГГГГ", help="за какой год налог (по умолчанию текущий); ставки 2026 и 2027 разные")
     args = ap.parse_args(argv)
 
     if args.cmd == "ref":
@@ -203,25 +205,25 @@ def main(argv=None) -> int:
         elif args.what == "legal-land":
             res = bt.legal_land_tax(args.area, args.region, coefficient=args.coef, months=args.months,
                                     unfinished=args.unfinished, no_docs=args.no_docs, turnover_payer=args.turnover_payer,
-                                    individual_business=args.individual_business)
+                                    individual_business=args.individual_business, year=args.year)
         elif args.what == "property":
             res = pt.property_tax(args.value, args.area, in_city=not args.village, business=args.business,
-                                  months=args.months, coefficient=args.coef)
+                                  months=args.months, coefficient=args.coef, year=args.year)
         elif args.what == "penya":
             res = pt.penya(args.unpaid, _d(args.due), _d(args.paid))
         elif args.what == "land":
-            res = pt.land_tax(args.area, args.region, coefficient=args.coef, months=args.months, triple=args.triple)
+            res = pt.land_tax(args.area, args.region, coefficient=args.coef, months=args.months, triple=args.triple, year=args.year)
         elif args.what == "turnover":
-            res = bt.turnover_tax(args.turnover, category=args.category, year_income=args.year_income)
+            res = bt.turnover_tax(args.turnover, category=args.category, year_income=args.year_income, year=args.year)
         elif args.what == "vat":
             res = bt.vat(args.sales_base, args.input_vat)
         elif args.what == "vat-from-gross":
             res = bt.vat_from_gross(args.gross)
         elif args.what == "profit":
-            res = bt.profit_tax(args.profit, category=args.category)
+            res = bt.profit_tax(args.profit, category=args.category, year=args.year)
         elif args.what == "legal-property":
             res = bt.legal_property_tax(args.value, args.area, location=args.location, kind=args.kind,
-                                        turnover_payer=args.turnover_payer, min_coef=args.min_coef)
+                                        turnover_payer=args.turnover_payer, min_coef=args.min_coef, year=args.year)
         else:
             res = bt.social_tax(args.payroll, category=args.category)
         sp = lambda n: f"{n:,}".replace(",", " ")
@@ -318,8 +320,14 @@ def main(argv=None) -> int:
             if r["language"] == "ru" and ru_lag(con, r["code"], r["article"]):
                 mark += " (русский текст, возможно, отстал: см. article)"
             fut = sorted({x["effective_from"] for x in store.get_future(con, r["code"], r["article"], language=lang)})
-            if fut:
-                mark += f" (принята новая редакция с {', '.join(fut)}: см. article)"
+            now, later = [d for d in fut if _passed(d)], [d for d in fut if not _passed(d)]
+            if now:
+                mark += f" (ТЕКСТ УСТАРЕЛ, уже действует редакция с {', '.join(now)}: см. article)"
+            if later:
+                mark += f" (принята новая редакция с {', '.join(later)}: см. article)"
+            scan = sorted({x["effective_from"] for x in store.scan_editions(r["code"], r["article"])}, key=lambda d: d[6:] + d[3:5])
+            if lang == "ru" and scan:
+                mark += f" (статья изменена с {', '.join(scan)}, текст только узбекский: article {r['code']} {r['article']} --lang uz)"
             unit = "п." if r["code"] == "PDD" else "ст."
             print(f"[{r['code']} {unit} {r['article']} ч. {r['part']}]{mark} {r['article_title']}\n    {r['text'][:300]}")
             for line in _criminal_lines(r["article"], args.query) if r["code"] == "KoAP" else []:
@@ -366,7 +374,7 @@ def main(argv=None) -> int:
             if key in seen or (args.grep and args.grep.lower() not in (r["article_title"] + r["text"]).lower()):
                 continue
             seen.add(key)
-            kind = {"changed": "изменена", "new": "новая", "repealed": "исключается"}[r["kind"]]
+            kind = {"changed": "изменена", "new": "новая", "repealed": "исключается", "removed": "часть исключена"}[r["kind"]]
             print(f"с {r['effective_from']}: ст. {r['article']} ({kind}) {r['article_title'] or ''}")
         print("Текст: src.cli article <КОД> <статья>; ссылка на будущую редакцию: [КоАП ст. N ч. M ред. ДД.ММ.ГГГГ]")
         return 0
@@ -393,6 +401,8 @@ def main(argv=None) -> int:
             if lag:
                 print(f"На русском нет, но есть в официальном узбекском тексте: src.cli article {args.code} {args.article} --lang uz, "
                       "ссылка с пометкой (uz)."); return 1
+            if store.scan_editions(args.code, args.article):
+                print(f"Новая статья, текст пока только узбекский: src.cli article {args.code} {args.article} --lang uz"); return 1
             print("Нет в базе."); return 1
         if not rows:
             print(f"{args.code} ст. {args.article}: в действующей редакции такой статьи нет.")
@@ -413,8 +423,15 @@ def main(argv=None) -> int:
         for r in future:
             if r["effective_from"] != last:
                 last = r["effective_from"]
-                import datetime as _dt
-                if _dt.date(int(last[6:]), int(last[3:5]), int(last[:2])) <= _dt.date.today():
+                if r["scan"]:
+                    # Изменение есть только в скане закона (scan_editions.yaml): показаны изменённые части, остальные прежние
+                    state = "УЖЕ ДЕЙСТВУЕТ вместо тех же частей выше" if _passed(last) else "принято, ещё не действует"
+                    print(f"  ИЗМЕНЕНИЕ С {last}, {state} ({r['law']}, {r['source_url']}; lex.uz ещё не внёс его в текст). "
+                          f"Остальные части статьи прежние. К событиям и налогам до {last} применяй прежний текст. "
+                          f"Ссылка: [НК ст. {r['article']} ч. {r['part']} ред. {last} (uz)], текст только узбекский:")
+                    print("\n".join(f"    ч. {x['part']}: {x['text']}" for x in future if x["effective_from"] == last))
+                    continue
+                if _passed(last):
                     print(f"  РЕДАКЦИЯ С {last} УЖЕ ВСТУПИЛА В СИЛУ: текст выше устарел, действует этот "
                           f"(база отстала, перезагрузите акт: scripts/load_lexuz.py --code {args.code}):")
                     print("\n".join(f"    ч. {x['part']}: {x['text']}" for x in future
@@ -422,8 +439,13 @@ def main(argv=None) -> int:
                     continue
                 print(f"  БУДУЩАЯ РЕДАКЦИЯ с {last} (принята, ещё не действует; {r['source_url']}); "
                       f"ссылка как на действующую норму, но с « ред. {last}» перед «]», например [КоАП ст. 211 ч. 1 ред. {last}]:")
-            if not (last and _passed(last)):
+            if not (r["scan"] or _passed(last)):
                 print(f"    ч. {r['part']}: {r['text']}" if r["kind"] != "repealed" else "    статья исключается")
+        scan = [] if args.lang == "uz" else store.scan_editions(args.code, args.article)
+        if scan:
+            dates = sorted({x["effective_from"] for x in scan}, key=lambda d: d[6:] + d[3:5])
+            print(f"  ВНИМАНИЕ: статья изменена ({scan[0]['law']}), новые части действуют с {', '.join(dates)}; "
+                  f"этот текст их не содержит. Открой: src.cli article {args.code} {args.article} --lang uz, ссылка с « ред. ДД.ММ.ГГГГ (uz)».")
         if lag:
             print(f"  ВНИМАНИЕ: {describe(lag)}. Сверь: src.cli article {args.code} {args.article} --lang uz; "
                   "при расхождении действует узбекский текст, ссылка с пометкой (uz).")

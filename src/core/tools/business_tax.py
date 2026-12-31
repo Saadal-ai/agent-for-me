@@ -7,9 +7,19 @@
 """
 from __future__ import annotations
 
-from .personal_tax import Calc, _round
+from datetime import date
 
-TURNOVER_THRESHOLD = 1_000_000_000  # НК ст. 461 ч. 1 п. 1 и 2 (в базе ч. 2 и 3): один миллиард сумов
+from .brv import brv_on
+from .personal_tax import NEW_LAW, Calc, _round, by_year, tax_year
+
+TURNOVER_THRESHOLD = 1_000_000_000  # НК ст. 461 ч. 1 п. 1 и 2 (в базе ч. 2 и 3) до 01.06.2026: один миллиард сумов
+THRESHOLD_BRV = 12_000  # с 01.06.2026 (ЗРУ-1216): 12 000 БРВ, БРВ на 1 января года, в течение года не пересчитывается
+
+
+def turnover_threshold(year: int) -> int:
+    """Предел дохода для налога с оборота: до 2026 года 1 млрд, дальше 12 000 БРВ на 1 января.
+    Новое правило действует на отношения с 01.06.2026; для превышения 1 млрд до июня 2026 года см. предупреждение."""
+    return TURNOVER_THRESHOLD if year < 2026 else THRESHOLD_BRV * brv_on(date(year, 1, 1)).value
 
 # НК ст. 467 ч. 1 (в базе ч. 2, таблица)
 TURNOVER_RATES = {
@@ -28,17 +38,25 @@ def _sp(n: int) -> str:
     return f"{n:,}".replace(",", " ")
 
 
-def turnover_tax(turnover: int, *, category: str = "general", year_income: int | None = None) -> Calc:
+def turnover_tax(turnover: int, *, category: str = "general", year_income: int | None = None,
+                 year: int | None = None) -> Calc:
     """Налог с оборота за месяц (отчётный период: месяц, НК ст. 469)."""
     rate, item = TURNOVER_RATES[category]
     cites = [f"NK 467:2 ({item})", "NK 470:4", "NK 470:7"]
     warn = []
     # Таблица ставок (ч. 1 ст. 467) в редакции ЗРУ-1108 от 25.12.2025, в силе с 01.01.2026 (комментарий LexUz);
     # утратившие силу «части вторая — четвертая» это прежние части после таблицы, в базе их уже нет.
-    if year_income is not None and year_income > TURNOVER_THRESHOLD:
-        cites += ["NK 461:2", "NK 462:7"]
-        warn.append(f"Доход за год {_sp(year_income)} сум больше 1 млрд: со дня превышения уплачиваются НДС и налог "
-                    "на прибыль вместо налога с оборота.")
+    year = tax_year(year)
+    limit = turnover_threshold(year)
+    if year_income is not None and year_income > limit:
+        cites += ["NK 461:2 ред. 01.06.2026 (uz)", "NK 462:7 ред. 01.06.2026 (uz)"]
+        warn.append(f"Доход за год {_sp(year_income)} сум больше {_sp(limit)} (12 000 БРВ на 1 января {year}): со дня превышения "
+                    "уплачиваются НДС и налог на прибыль вместо налога с оборота.")
+    elif year_income is not None and year_income > TURNOVER_THRESHOLD:
+        cites += ["NK 461:2 ред. 01.06.2026 (uz)", "NK 461:20 ред. 01.06.2026 (uz)"]
+        warn.append(f"Предел теперь 12 000 БРВ, за {year} год {_sp(limit)} сум ({NEW_LAW}, на отношения с 01.06.2026), прежний 1 млрд не действует."
+                    + (" [?] Если доход перешёл 1 млрд до 01.06.2026, тогда действовал прежний предел (НК ст. 462 ч. 7): "
+                       "как вернуться на налог с оборота, уточните в налоговой." if year == 2026 else ""))
     warn.append("Отчётность и уплата: до 15 числа следующего месяца, годовая до 15 февраля.")
     return Calc(_round(turnover * rate / 100), f"{turnover} × {rate}%", cites, warn)
 
@@ -62,7 +80,9 @@ def vat_from_gross(gross: int) -> Calc:
                 ["NK 258:1", "NK 248:1"], ["Арифметика выделения налога из цены; база по НК ст. 248 без НДС."])
 
 
-def profit_tax(profit: int, *, category: str = "general") -> Calc:
+def profit_tax(profit: int, *, category: str = "general", year: int | None = None) -> Calc:
+    if category == "markets" and tax_year(year) > 2026:
+        raise ValueError(f"особой ставки для рынков с 2027 года нет ({NEW_LAW}): считайте category general")
     rate, item = PROFIT_RATES[category]
     cites = [f"NK 337:2 ({item})", "NK 339:6", "NK 339:7", "NK 340:1"]
     warn = ["[?] Налогооблагаемая прибыль (доходы минус вычеты по правилам НК) берётся как ввод: код её не считает.",
@@ -81,21 +101,28 @@ def social_tax(payroll: int, *, category: str = "general") -> Calc:
 
 
 # НК ст. 412 ч. 1 п. 1 (в базе ч. 5–7): минимальная стоимость 1 кв. м для базы налога на имущество юрлиц
-LEGAL_PROPERTY_MIN_M2 = {"tashkent": (3_530_000, "NK 412:5"), "center": (2_350_000, "NK 412:6"),
-                         "other": (1_390_000, "NK 412:7")}
+LEGAL_PROPERTY_MIN = {2026: {"tashkent": (3_530_000, "NK 412:5"), "center": (2_350_000, "NK 412:6"), "other": (1_390_000, "NK 412:7")},
+                      2027: {"tashkent": (3_740_000, "NK 412:5"), "center": (2_490_000, "NK 412:6"), "other": (1_475_000, "NK 412:7")}}
 LEGAL_PROPERTY_RATES = {"general": (1.5, "NK 415:1"), "unfinished": (3, "NK 415:2"), "infrastructure": (0.7, "NK 415:3")}
+INFRASTRUCTURE_RATE_2027 = 0.74
 MONTHS = ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"]
 
 
 def legal_property_tax(avg_residual_value: int, area_m2: float = 0, *, location: str = "tashkent",
-                       kind: str = "general", turnover_payer: bool = False, min_coef: float = 1.0) -> Calc:
+                       kind: str = "general", turnover_payer: bool = False, min_coef: float = 1.0,
+                       year: int | None = None) -> Calc:
     """Налог на имущество юрлиц за год и авансовые платежи (НК ст. 412, 415, 417)."""
     if not 0.5 <= min_coef <= 1.0:
         raise ValueError("понижающий коэффициент к минимальной стоимости от 0,5 до 1 (НК ст. 412)")
     rate, rcite = LEGAL_PROPERTY_RATES[kind]
-    base, cites, warn = avg_residual_value, ["NK 412:2", rcite], []
+    minimums, _, warn = by_year(LEGAL_PROPERTY_MIN, tax_year(year), "", "Минимальная стоимость 1 кв. м и ставка для инфраструктуры")
+    ed = "" if minimums is LEGAL_PROPERTY_MIN[2026] else " ред. 01.01.2027 (uz)"
+    if ed and kind == "infrastructure":
+        rate, rcite = INFRASTRUCTURE_RATE_2027, rcite + ed
+    base, cites = avg_residual_value, ["NK 412:2", rcite]
     if kind == "general" and area_m2 > 0:
-        per_m2, mcite = LEGAL_PROPERTY_MIN_M2[location]
+        per_m2, mcite = minimums[location]
+        mcite += ed
         minimum = _round(per_m2 * min_coef * area_m2)
         if avg_residual_value < minimum:
             base = minimum
@@ -123,17 +150,23 @@ def legal_property_tax(avg_residual_value: int, area_m2: float = 0, *, location:
 
 # НК ст. 429 ч. 1 (в базе ч. 2, таблица; русский текст неофициальный): базовые ставки земельного налога
 # с юрлиц за земли несельскохозяйственного назначения, млн сум за 1 гектар.
-LEGAL_LAND_RATES_HA = {
+LEGAL_LAND_RATES = {2026: {
     "tashkent_1": 319.0, "tashkent_2": 254.2, "tashkent_3": 196.6, "tashkent_4": 130.6, "tashkent_5": 65.9,
     "karakalpakstan": 41.2, "andijan": 51.8, "bukhara": 42.4, "jizzakh": 42.4, "kashkadarya": 42.4, "navoi": 42.4,
     "namangan": 51.8, "samarkand": 51.8, "surkhandarya": 37.7, "syrdarya": 31.8, "tashkent_region": 43.5,
     "fergana": 43.5, "khorezm": 42.4,
-}
+}, 2027: {
+    "tashkent_1": 338.1, "tashkent_2": 269.4, "tashkent_3": 208.4, "tashkent_4": 138.4, "tashkent_5": 69.8,
+    "karakalpakstan": 43.6, "andijan": 54.9, "bukhara": 44.9, "jizzakh": 44.9, "kashkadarya": 44.9, "navoi": 44.9,
+    "namangan": 54.9, "samarkand": 54.9, "surkhandarya": 39.9, "syrdarya": 33.7, "tashkent_region": 46.1,
+    "fergana": 46.1, "khorezm": 44.9,
+}}
+LEGAL_LAND_RATES_HA = LEGAL_LAND_RATES[2026]
 
 
 def legal_land_tax(area_m2: float, region: str, *, coefficient: float = 1.0, months: int = 12,
                    unfinished: bool = False, no_docs: bool = False, turnover_payer: bool = False,
-                   individual_business: bool = False) -> Calc:
+                   individual_business: bool = False, year: int | None = None) -> Calc:
     """Земельный налог с юрлиц, земли несельскохозяйственного назначения (НК ст. 427, 429, 431, 432).
     individual_business: физлицо платит по ставкам юрлиц за участок под бизнес или сданный в аренду (НК ст. 437 ч. 10),
     но в сроки для физлиц (ст. 440)."""
@@ -141,11 +174,12 @@ def legal_land_tax(area_m2: float, region: str, *, coefficient: float = 1.0, mon
         raise ValueError("регион: " + ", ".join(LEGAL_LAND_RATES_HA))
     if not 1 <= months <= 12:
         raise ValueError("months от 1 до 12")
-    rate_ha = LEGAL_LAND_RATES_HA[region]
+    rates, rcite, ywarn = by_year(LEGAL_LAND_RATES, tax_year(year), "NK 429:2", "Ставки земельного налога")
+    rate_ha = rates[region]
     mult = 4 if no_docs else (2 if unfinished else 1)
     amount = _round(rate_ha * 1_000_000 * area_m2 / 10_000 * coefficient * mult * months / 12)
-    cites = ["NK 435:1" if individual_business else "NK 427:2", "NK 429:2"]
-    warn = ["Русский текст таблицы ставок (НК ст. 429 ч. 2 в базе) неофициальный перевод; ставки совпадают с официальным узбекским (сверено тестом): в ответе на русском метка [T2].",
+    cites = ["NK 435:1" if individual_business else "NK 427:2", rcite]
+    warn = ywarn + ["Русский текст таблицы ставок (НК ст. 429 ч. 2 в базе) неофициальный перевод; ставки совпадают с официальным узбекским (сверено тестом): в ответе на русском метка [T2].",
             "[?] Коэффициент района или махалли (0,7–3,0 для Ташкента, НК ст. 429 ч. 5; для областей ещё 0,5–2,0, ч. 4) "
             "задаёт Кенгаш: без него расчёт по базовой ставке."]
     if coefficient != 1.0:
