@@ -112,3 +112,27 @@ def test_drug_law_is_current_edition():
     if not rows:
         pytest.skip("LEK не загружен")
     assert "только аптеками" in rows[0]["text"]
+
+
+def test_construction_fine_before_and_after_permit():
+    """До 30.12.2026 штраф за стройку без уведомления, после: без разрешения; сумма одна."""
+    import pytest
+    from src.core.knowledge import store
+    db = ROOT / store.DEFAULT_DB
+    if not db.exists():
+        pytest.skip("нет базы законов")
+    con = store.connect(db)
+    old = store.get_past(con, "KoAP", "99", language="ru", part=17, edition="11.12.2026")
+    if not old:
+        pytest.skip("прежняя редакция не загружена")
+    assert "без уведомления" in old[0]["text"]
+    assert "без разрешения" in store.get_part(con, "KoAP", "99", 17)[0]["text"]
+    assert "ста пятидесяти" in store.get_past(con, "KoAP", "99", language="ru", part=18, edition="11.12.2026")[0]["text"]
+
+
+def test_fee_citations_point_to_a_rate_not_to_a_heading():
+    """Строка 1 приложения о госпошлине теперь заголовок: ставка в ответе должна ссылаться на свою строку."""
+    import re
+    bad = re.compile(r"\[(?:ЗГП прил\. 1 ч\. 1|DBTQ (?:1-ilova|ilova 1,?|ilova 1-modda) 1-qism|ДБТҚ (?:илова 1|прил\. 1) (?:ч\. 1|1-қисм))(?: \(uz\))?\]")
+    found = [p.name for p in (ROOT / "outbox").rglob("*.md") if bad.search(p.read_text(encoding="utf-8"))]
+    assert found == []
